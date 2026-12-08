@@ -49,3 +49,14 @@ CREATE TABLE IF NOT EXISTS api_rate_limits (
     window_start TIMESTAMPTZ NOT NULL,
     request_count INTEGER NOT NULL CHECK (request_count >= 1)
 );
+
+CREATE TABLE IF NOT EXISTS cloud_audio_consent_events (
+    id UUID PRIMARY KEY,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    accepted BOOLEAN NOT NULL,
+    disclosure_version TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS cloud_audio_consent_events_user_created_idx
+    ON cloud_audio_consent_events (user_id, created_at DESC);
