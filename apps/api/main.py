@@ -338,6 +338,20 @@ async def transcribe(
     provider_id = "sarvam_saaras_v4"
     usage_language = language_code
 
+    # Reserve a metadata-only usage row before calling the billable provider.
+    # If the process stops mid-request, the attempt is still visible in usage.
+    try:
+        await database.record_usage_event(
+            request_id, uuid.UUID(user.id), provider_id, usage_language,
+            audio_metadata.duration_ms, 0, "failed",
+        )
+    except Exception:
+        logger.exception("failed to reserve ASR usage event")
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "USAGE_METERING_UNAVAILABLE", "message": "Transcription is temporarily unavailable because usage metering is offline."},
+        ) from None
+
     try:
         result = await sarvam_provider.transcribe(
             request.app.state.http_client,
@@ -348,12 +362,11 @@ async def transcribe(
     except SarvamProviderError as exc:
         processing_ms = int((time.perf_counter() - started) * 1000)
         try:
-            await database.record_usage_event(
-                request_id, uuid.UUID(user.id), provider_id, usage_language,
-                audio_metadata.duration_ms, processing_ms, "failed",
+            await database.update_usage_event(
+                request_id, usage_language, processing_ms, "failed",
             )
         except Exception:
-            logger.exception("failed to persist failed ASR usage event")
+            logger.exception("failed to finalize failed ASR usage event")
         raise HTTPException(
             status_code=exc.status_code,
             detail={"code": exc.code, "message": exc.message},
@@ -366,16 +379,13 @@ async def transcribe(
     usage_language = detected_language or "unknown"
 
     try:
-        await database.record_usage_event(
-            request_id, uuid.UUID(user.id), provider_id, usage_language,
-            audio_metadata.duration_ms, processing_ms, "succeeded",
+        await database.update_usage_event(
+            request_id, usage_language, processing_ms, "succeeded",
         )
     except Exception:
-        logger.exception("failed to persist successful ASR usage event")
-        raise HTTPException(
-            status_code=503,
-            detail={"code": "USAGE_METERING_UNAVAILABLE", "message": "The transcription completed but usage could not be recorded. Please contact support with the request ID."},
-        ) from None
+        # The pre-call usage row remains counted as a failed attempt. Do not
+        # discard a successful transcript because final metadata update failed.
+        logger.exception("failed to finalize successful ASR usage event")
 
     # Audio bytes are request-scoped memory only; no audio or transcript is logged.
     return TranscriptionResponse(
