@@ -2,6 +2,7 @@ name: Dwani API tests
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
     paths:
       - "apps/api/**"
       - ".github/workflows/dwani-api-tests.yml"
