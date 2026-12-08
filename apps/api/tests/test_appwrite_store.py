@@ -24,7 +24,8 @@ class AppwriteStoreTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.db._request.await_count, 2)
         create_call = self.db._request.await_args_list[1]
         self.assertEqual(create_call.args[0], "POST")
-        self.assertIn("/tables/user_profiles/rows/appwrite-user-1", create_call.args[1])
+        self.assertTrue(create_call.args[1].endswith("/tables/user_profiles/rows"))
+        self.assertEqual(create_call.kwargs["json_body"]["rowId"], "appwrite-user-1")
         self.assertEqual(create_call.kwargs["json_body"]["data"]["created_at"][-1], "Z")
 
     async def test_rate_limit_initial_row_then_atomic_increment(self):
@@ -36,7 +37,8 @@ class AppwriteStoreTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.db.consume_user_rate_limit("user-1"), 1)
         self.assertEqual(await self.db.consume_user_rate_limit("user-1"), 2)
         increment = self.db._request.await_args_list[2]
-        self.assertIn("/increment/request_count", increment.args[1])
+        self.assertEqual(increment.args[0], "PATCH")
+        self.assertIn("/request_count/increment", increment.args[1])
         self.assertEqual(increment.kwargs["json_body"], {"value": 1})
 
     async def test_usage_summary_preserves_api_contract(self):
