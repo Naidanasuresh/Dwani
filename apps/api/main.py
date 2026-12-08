@@ -1,30 +1,118 @@
 """Dwani Cloud API v1 runtime.
 
-The ASR endpoint remains unavailable until a server-side provider adapter is
-configured. It deliberately does not accept or persist audio in this stage.
+The cloud ASR path is disabled by default. When explicitly enabled, audio is
+validated in memory and sent to the configured server-side provider without
+being written to Dwani's persistent storage.
 """
 from __future__ import annotations
 
+import json
 import logging
 import os
+import time
 import uuid
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timezone
 from typing import AsyncIterator
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Request
+import httpx
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from auth import AuthenticatedUser, require_user
 from db import database
+from sarvam_provider import (
+    SarvamProvider,
+    SarvamProviderError,
+    inspect_wav,
+    resolve_sarvam_options,
+)
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("dwani.api")
+sarvam_provider = SarvamProvider()
+
+
+class RequestBodyTooLarge(Exception):
+    pass
+
+
+class RequestBodyLimitMiddleware:
+    """Bound multipart upload bytes before FastAPI parses/spools the file."""
+
+    def __init__(self, app, max_body_bytes: int) -> None:
+        self.app = app
+        self.max_body_bytes = max_body_bytes
+
+    async def __call__(self, scope, receive, send):
+        if (
+            scope["type"] != "http"
+            or scope.get("method") != "POST"
+            or scope.get("path") != "/v1/transcriptions"
+        ):
+            await self.app(scope, receive, send)
+            return
+
+        request_id = str(uuid.uuid4())
+        headers = dict(scope.get("headers", []))
+        try:
+            declared_length = int(headers.get(b"content-length", b"0"))
+        except (TypeError, ValueError):
+            declared_length = 0
+
+        async def reject() -> None:
+            body = json.dumps({
+                "code": "PAYLOAD_TOO_LARGE",
+                "message": "The audio upload exceeds the configured request limit.",
+                "requestId": request_id,
+            }).encode("utf-8")
+            await send({
+                "type": "http.response.start",
+                "status": 413,
+                "headers": [
+                    (b"content-type", b"application/json"),
+                    (b"content-length", str(len(body)).encode("ascii")),
+                    (b"x-request-id", request_id.encode("ascii")),
+                ],
+            })
+            await send({"type": "http.response.body", "body": body})
+
+        if declared_length > self.max_body_bytes:
+            await reject()
+            return
+
+        received = 0
+        response_started = False
+
+        async def limited_receive():
+            nonlocal received
+            message = await receive()
+            if message["type"] == "http.request":
+                received += len(message.get("body", b""))
+                if received > self.max_body_bytes:
+                    raise RequestBodyTooLarge()
+            return message
+
+        async def tracked_send(message):
+            nonlocal response_started
+            if message["type"] == "http.response.start":
+                response_started = True
+            await send(message)
+
+        try:
+            await self.app(scope, limited_receive, tracked_send)
+        except RequestBodyTooLarge:
+            if not response_started:
+                await reject()
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    app.state.http_client = httpx.AsyncClient(
+        timeout=httpx.Timeout(60.0, connect=5.0),
+        follow_redirects=False,
+    )
     try:
         await database.connect()
         logger.info("database pool initialized")
@@ -33,6 +121,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         logger.error("database initialization failed: %s", type(exc).__name__)
     yield
     await database.close()
+    await app.state.http_client.aclose()
 
 
 app = FastAPI(
@@ -43,6 +132,15 @@ app = FastAPI(
     redoc_url=None,
     lifespan=lifespan,
 )
+try:
+    _max_audio_bytes = int(os.getenv("MAX_AUDIO_BYTES", "10485760"))
+except ValueError:
+    _max_audio_bytes = 10 * 1024 * 1024
+app.add_middleware(
+    RequestBodyLimitMiddleware,
+    max_body_bytes=max(1, _max_audio_bytes) + 256 * 1024,
+)
+
 
 def resolve_usage_period(
     period_start: date | None,
@@ -57,7 +155,6 @@ def resolve_usage_period(
     if (end - start).days > 366:
         raise ValueError("Usage queries are limited to 367 calendar days.")
     return start, end
-
 
 
 class Liveness(BaseModel):
@@ -77,14 +174,23 @@ class UsageSummary(BaseModel):
     estimatedCostMicrousd: int | None
 
 
+class TranscriptionResponse(BaseModel):
+    requestId: uuid.UUID
+    transcript: str
+    language: str | None
+    languageProbability: float | None
+    provider: str
+    providerRequestId: str | None
+    outputMode: str
+    processingMs: int
+    audioDurationMs: int
+
+
 @app.middleware("http")
 async def request_id_middleware(request: Request, call_next):
-    request_id = request.headers.get("x-request-id")
-    try:
-        request_id = str(uuid.UUID(request_id)) if request_id else str(uuid.uuid4())
-    except (ValueError, TypeError, AttributeError):
-        request_id = str(uuid.uuid4())
-
+    # Always generate a server-owned ID: client-supplied IDs must not collide
+    # with the unique usage_events.request_id key.
+    request_id = str(uuid.uuid4())
     request.state.request_id = request_id
     response = await call_next(request)
     response.headers["X-Request-ID"] = request_id
@@ -147,14 +253,131 @@ async def get_my_usage(
     return result
 
 
-@app.post("/v1/transcriptions", tags=["Transcription"])
-async def transcribe(_: AuthenticatedUser = Depends(require_user)):
-    raise HTTPException(
-        status_code=503,
-        detail={
-            "code": "ASR_PROVIDER_NOT_CONFIGURED",
-            "message": "Cloud transcription is not enabled yet. Use the available local speech provider.",
-        },
+@app.post(
+    "/v1/transcriptions",
+    response_model=TranscriptionResponse,
+    tags=["Transcription"],
+)
+async def transcribe(
+    request: Request,
+    audio: UploadFile = File(...),
+    language: str = Form(...),
+    output_mode: str | None = Form(default=None, alias="outputMode"),
+    user: AuthenticatedUser = Depends(require_user),
+):
+    if os.getenv("CLOUD_ASR_ENABLED", "false").strip().lower() not in {"1", "true", "yes"}:
+        await audio.close()
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "code": "CLOUD_ASR_DISABLED",
+                "message": "Cloud transcription is currently disabled. Use the available local speech provider.",
+            },
+        )
+
+    try:
+        user_rpm = max(1, int(os.getenv("CLOUD_ASR_USER_RPM", "10")))
+        max_audio_bytes = max(1, int(os.getenv("MAX_AUDIO_BYTES", "10485760")))
+    except ValueError:
+        await audio.close()
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "CLOUD_ASR_CONFIGURATION_INVALID", "message": "Cloud transcription is not configured correctly."},
+        ) from None
+
+    try:
+        request_count = await database.consume_user_rate_limit(uuid.UUID(user.id))
+    except Exception:
+        await audio.close()
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "DATABASE_UNAVAILABLE", "message": "The service is temporarily unavailable."},
+        ) from None
+
+    if request_count > user_rpm:
+        await audio.close()
+        retry_after = max(1, 60 - datetime.now(timezone.utc).second)
+        raise HTTPException(
+            status_code=429,
+            detail={"code": "USER_RATE_LIMITED", "message": "Too many transcription requests. Please retry shortly."},
+            headers={"Retry-After": str(retry_after)},
+        )
+
+    try:
+        audio_bytes = await audio.read(max_audio_bytes + 1)
+    finally:
+        await audio.close()
+
+    if len(audio_bytes) > max_audio_bytes:
+        raise HTTPException(
+            status_code=413,
+            detail={"code": "AUDIO_TOO_LARGE", "message": "The audio file exceeds the configured upload limit."},
+        )
+
+    try:
+        audio_metadata = inspect_wav(audio_bytes)
+        language_code, resolved_mode = resolve_sarvam_options(language, output_mode)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "INVALID_TRANSCRIPTION_INPUT", "message": str(exc)},
+        ) from None
+
+    started = time.perf_counter()
+    request_id = uuid.UUID(request.state.request_id)
+    provider_id = "sarvam_saaras_v4"
+    usage_language = language_code
+
+    try:
+        result = await sarvam_provider.transcribe(
+            request.app.state.http_client,
+            audio_bytes,
+            language_code,
+            resolved_mode,
+        )
+    except SarvamProviderError as exc:
+        processing_ms = int((time.perf_counter() - started) * 1000)
+        try:
+            await database.record_usage_event(
+                request_id, uuid.UUID(user.id), provider_id, usage_language,
+                audio_metadata.duration_ms, processing_ms, "failed",
+            )
+        except Exception:
+            logger.exception("failed to persist failed ASR usage event")
+        raise HTTPException(
+            status_code=exc.status_code,
+            detail={"code": exc.code, "message": exc.message},
+        ) from None
+
+    processing_ms = int((time.perf_counter() - started) * 1000)
+    detected_language = result.language_code or (
+        None if language_code == "unknown" else language_code
+    )
+    usage_language = detected_language or "unknown"
+
+    try:
+        await database.record_usage_event(
+            request_id, uuid.UUID(user.id), provider_id, usage_language,
+            audio_metadata.duration_ms, processing_ms, "succeeded",
+        )
+    except Exception:
+        logger.exception("failed to persist successful ASR usage event")
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "USAGE_METERING_UNAVAILABLE", "message": "The transcription completed but usage could not be recorded. Please contact support with the request ID."},
+        ) from None
+
+    # Audio bytes are request-scoped memory only; no audio or transcript is logged.
+    return TranscriptionResponse(
+        requestId=request_id,
+        transcript=result.transcript,
+        language=detected_language,
+        languageProbability=result.language_probability,
+        provider=provider_id,
+        providerRequestId=result.provider_request_id,
+        outputMode=resolved_mode,
+        processingMs=processing_ms,
+        audioDurationMs=audio_metadata.duration_ms,
     )
 
 
