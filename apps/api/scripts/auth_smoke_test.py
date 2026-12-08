@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import getpass
 import os
-import sys
 
 import httpx
 
@@ -51,10 +50,11 @@ def main() -> int:
             )
             require_status(login, 201, "Appwrite test-user sign-in")
 
+            # The current Appwrite session cookie identifies the session.
             jwt_response = client.post(
                 f"{APPWRITE_ENDPOINT}/account/jwts",
                 headers=headers,
-                json={"sessionId": "current"},
+                json={},
             )
             require_status(jwt_response, 201, "Appwrite short-lived JWT creation")
             token = jwt_response.json().get("jwt")
