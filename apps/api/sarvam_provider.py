@@ -158,6 +158,18 @@ class SarvamProvider:
                 "The speech provider rate limit was reached. Please retry shortly.",
                 503,
             )
+        if response.status_code == 402:
+            raise SarvamProviderError(
+                "ASR_PROVIDER_QUOTA_EXHAUSTED",
+                "The server-side speech provider has insufficient credits.",
+                503,
+            )
+        if response.status_code == 413:
+            raise SarvamProviderError(
+                "ASR_PROVIDER_REJECTED_AUDIO",
+                "The speech provider rejected the audio size or duration.",
+                413,
+            )
         if response.status_code >= 500:
             raise SarvamProviderError(
                 "ASR_PROVIDER_UNAVAILABLE",
