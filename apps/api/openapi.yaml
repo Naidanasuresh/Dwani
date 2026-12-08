@@ -1,0 +1,235 @@
+openapi: 3.1.0
+info:
+  title: Dwani Cloud API
+  version: 1.0.0
+  description: >
+    Provider-neutral API contract for Dwani cloud speech processing and usage.
+    Audio and transcript data are not retained by default.
+servers:
+  - url: https://api.dwani.example
+    description: Placeholder production hostname; replace before deployment.
+  - url: http://127.0.0.1:8787
+    description: Local development
+tags:
+  - name: Health
+  - name: Transcription
+  - name: Usage
+paths:
+  /health/live:
+    get:
+      tags: [Health]
+      summary: Process liveness
+      security: []
+      responses:
+        "200":
+          description: API process is alive.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Liveness"
+  /health/ready:
+    get:
+      tags: [Health]
+      summary: Dependency readiness
+      security: []
+      responses:
+        "200":
+          description: Required dependencies are ready.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Readiness"
+        "503":
+          description: One or more required dependencies are unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Readiness"
+  /v1/transcriptions:
+    post:
+      tags: [Transcription]
+      summary: Transcribe an audio recording
+      description: >
+        Authenticated synchronous transcription. The server must enforce
+        configured byte and duration limits, avoid logging request bodies,
+        and avoid retaining audio after processing unless the user explicitly
+        opted in through a separately documented consent flow.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [audio, language, processingMode]
+              properties:
+                audio:
+                  type: string
+                  format: binary
+                  description: WAV audio; accepted codecs and limits are deployment-configured.
+                language:
+                  type: string
+                  description: BCP-47 language tag or Dwani mode such as tenglish/hinglish.
+                  examples: [te-IN, en-US, tenglish]
+                processingMode:
+                  type: string
+                  enum: [raw, clean, auto, translate]
+                translationTarget:
+                  type: string
+                  description: Required only when processingMode is translate.
+      responses:
+        "200":
+          description: Transcription completed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranscriptionResult"
+        "400":
+          description: Invalid audio or request fields.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Missing or invalid access token.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Audio exceeds configured upload limit.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Rate or usage limit exceeded.
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: No eligible ASR provider is currently available.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/usage/me:
+    get:
+      tags: [Usage]
+      summary: Get the authenticated user's usage summary
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Usage totals for the requested period.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsageSummary"
+        "401":
+          description: Missing or invalid access token.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Liveness:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          const: alive
+    Readiness:
+      type: object
+      required: [status, dependencies]
+      properties:
+        status:
+          type: string
+          enum: [ready, not_ready]
+        dependencies:
+          type: object
+          additionalProperties:
+            type: string
+            enum: [up, down, not_configured]
+    TranscriptionResult:
+      type: object
+      required: [requestId, rawText, processedText, language, provider, processingMs, audioDurationMs]
+      properties:
+        requestId:
+          type: string
+          format: uuid
+        rawText:
+          type: string
+        processedText:
+          type: string
+        language:
+          type: string
+        provider:
+          type: string
+          description: Server-selected provider identifier.
+        processingMs:
+          type: integer
+          minimum: 0
+        audioDurationMs:
+          type: integer
+          minimum: 0
+        translationStatus:
+          type: string
+          enum: [not_requested, translated, unavailable]
+    UsageSummary:
+      type: object
+      required: [periodStart, periodEnd, requestCount, audioDurationMs]
+      properties:
+        periodStart:
+          type: string
+          format: date
+        periodEnd:
+          type: string
+          format: date
+        requestCount:
+          type: integer
+          minimum: 0
+        audioDurationMs:
+          type: integer
+          minimum: 0
+        estimatedCostMicrousd:
+          type: integer
+          minimum: 0
+          nullable: true
+    Error:
+      type: object
+      required: [code, message, requestId]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        requestId:
+          type: string
+          format: uuid
