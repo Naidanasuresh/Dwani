@@ -94,3 +94,15 @@ The unit tests mock Appwrite HTTP calls; no live Appwrite API key or user data i
 - Benchmark Telugu/Tenglish and Indian English against the existing local ASR path.
 
 This PR changes only the cloud backend persistence/authentication adapter. Local ASR and existing Windows functionality are untouched.
+
+## Windows desktop client connection
+
+The Windows client uses the public Appwrite project endpoint/project ID and the Dwani API URL. Copy `apps/windows/.env.example` to `apps/windows/.env.local` and set the API URL for the machine running FastAPI. These values are public client configuration; never place `APPWRITE_API_KEY` in this file.
+
+In Appwrite Console, add the desktop WebView origins as Web platforms for the `dwani` project:
+- `tauri.localhost` for the packaged Windows Tauri WebView
+- `localhost` for the Vite development WebView
+
+The FastAPI service allows only the configured desktop origins through `DWANI_CORS_ORIGINS`. Its default allow-list is `http://localhost:1420,http://tauri.localhost,http://localhost`; override it with a comma-separated list for deployment. Authentication uses a short-lived user JWT in the Authorization header, not cookies.
+
+The Settings screen supports Appwrite sign-in, usage lookup, explicit versioned consent grant and consent revocation. It does not upload audio. Cloud transcription remains a separate future feature and stays disabled until provider compliance and client-side audio controls are completed.
