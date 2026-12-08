@@ -17,6 +17,7 @@ from typing import AsyncIterator
 
 import httpx
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
@@ -128,6 +129,24 @@ app = FastAPI(
     title="Dwani Cloud API",
     version="1.0.0",
     description="Cloud API for Dwani multilingual speech productivity.",
+)
+ 
+# The desktop WebView calls the loopback API with a bearer JWT. No cookies or
+# wildcard origins are needed; keep the allow-list explicit and configurable.
+_default_cors_origins = "http://localhost:1420,http://tauri.localhost,http://localhost"
+_cors_origins = [
+    origin.strip()
+    for origin in os.getenv("DWANI_CORS_ORIGINS", _default_cors_origins).split(",")
+    if origin.strip()
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_cors_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept"],
+)
+
     docs_url="/docs" if os.getenv("API_DOCS_ENABLED", "false").lower() == "true" else None,
     redoc_url=None,
     lifespan=lifespan,
