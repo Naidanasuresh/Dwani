@@ -26,7 +26,8 @@ from db import AppwriteError, Database
 
 async def main() -> int:
     db = Database()
-    user_id = f"smoke-{uuid.uuid4()}"
+    # Appwrite row IDs are limited to 36 characters; a UUID fits exactly.
+    user_id = str(uuid.uuid4())
     request_id = uuid.uuid4()
     rate_row_ids: set[str] = set()
     profile_created = False
