@@ -66,6 +66,53 @@ class JwtAuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(user.subject, "user-123")
         ensure_user.assert_awaited_once_with("https://identity.example.test/", "user-123")
 
+    async def test_wrong_audience_is_rejected(self) -> None:
+        token = self.make_token(aud="another-api")
+        jwks = Mock()
+        jwks.get_signing_key_from_jwt.return_value = SimpleNamespace(key=self.public_key)
+
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "AUTH_ISSUER": "https://identity.example.test/",
+                    "AUTH_AUDIENCE": "dwani-api",
+                    "AUTH_JWKS_URL": "https://identity.example.test/.well-known/jwks.json",
+                },
+            ),
+            patch("auth._jwks_client", return_value=jwks),
+        ):
+            with self.assertRaises(HTTPException) as raised:
+                await require_user(
+                    HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
+                )
+
+        self.assertEqual(raised.exception.status_code, 401)
+
+    async def test_jwks_network_failure_returns_503(self) -> None:
+        token = self.make_token()
+        jwks = Mock()
+        jwks.get_signing_key_from_jwt.side_effect = jwt.PyJWKClientConnectionError("offline")
+
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "AUTH_ISSUER": "https://identity.example.test/",
+                    "AUTH_AUDIENCE": "dwani-api",
+                    "AUTH_JWKS_URL": "https://identity.example.test/.well-known/jwks.json",
+                },
+            ),
+            patch("auth._jwks_client", return_value=jwks),
+        ):
+            with self.assertRaises(HTTPException) as raised:
+                await require_user(
+                    HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
+                )
+
+        self.assertEqual(raised.exception.status_code, 503)
+        self.assertEqual(raised.exception.detail["code"], "AUTH_PROVIDER_UNAVAILABLE")
+
     async def test_invalid_signature_is_rejected(self) -> None:
         token = self.make_token()
         other_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
