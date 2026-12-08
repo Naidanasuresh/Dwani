@@ -79,7 +79,8 @@ class TranscriptionRouteTests(unittest.IsolatedAsyncioTestCase):
                 },
             ),
             patch.object(database, "consume_user_rate_limit", new=AsyncMock(return_value=1)),
-            patch.object(database, "record_usage_event", new=AsyncMock()) as record_usage,
+            patch.object(database, "record_usage_event", new=AsyncMock()) as reserve_usage,
+            patch.object(database, "update_usage_event", new=AsyncMock()) as finalize_usage,
             patch.object(main.sarvam_provider, "transcribe", new=AsyncMock(return_value=provider_result)),
         ):
             async with httpx.AsyncClient(
@@ -96,8 +97,10 @@ class TranscriptionRouteTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(payload["provider"], "sarvam_saaras_v4")
         self.assertEqual(payload["audioDurationMs"], 1000)
         self.assertTrue(payload["requestId"])
-        record_usage.assert_awaited_once()
-        self.assertEqual(record_usage.await_args.args[-1], "succeeded")
+        reserve_usage.assert_awaited_once()
+        self.assertEqual(reserve_usage.await_args.args[-1], "failed")
+        finalize_usage.assert_awaited_once()
+        self.assertEqual(finalize_usage.await_args.args[-1], "succeeded")
 
     async def test_per_user_rate_limit_returns_429(self) -> None:
         with (
