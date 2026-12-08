@@ -420,12 +420,26 @@ pub fn reprocess_transcript(
     let lang_cfg = router.resolve_language(language.as_deref());
     let mode = processing_mode.unwrap_or(ProcessingMode::Auto);
     let pipeline = ProcessingPipeline::default();
-    pipeline.process(
-        &raw_text,
+
+    // Initial Tenglish transcription normalizes Telugu-script English loanwords
+    // before processing. Reapply the same deterministic transform when the user
+    // changes processing mode so reprocessing matches the initial transcript.
+    let processing_text = match lang_cfg.provider {
+        ProviderId::IndicConformerTenglish => normalize_english_loanwords(&raw_text),
+        _ => raw_text,
+    };
+
+    let mut processed = pipeline.process(
+        &processing_text,
         lang_cfg.mode_code,
         "unknown",
         mode,
         translation_target.as_deref(),
         session_state.inner(),
-    )
+    );
+
+    // Keep the original ASR transcript in the response; only the processing
+    // input receives the deterministic Tenglish normalization.
+    processed.raw_text = raw_text;
+    processed
 }
