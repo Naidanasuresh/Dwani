@@ -429,12 +429,17 @@ pub fn reprocess_transcript(
         _ => raw_text,
     };
 
-    pipeline.process(
+    let mut processed = pipeline.process(
         &processing_text,
         lang_cfg.mode_code,
         "unknown",
         mode,
         translation_target.as_deref(),
         session_state.inner(),
-    )
+    );
+
+    // Keep the original ASR transcript in the response; only the processing
+    // input receives the deterministic Tenglish normalization.
+    processed.raw_text = raw_text;
+    processed
 }
