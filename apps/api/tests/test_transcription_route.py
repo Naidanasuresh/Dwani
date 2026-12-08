@@ -48,66 +48,62 @@ class TranscriptionRouteTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_cloud_audio_consent_can_be_granted_and_revoked(self) -> None:
-        with (
-            patch.object(
-                database,
-                "set_cloud_audio_consent",
-                new=AsyncMock(return_value={
-                    "accepted": True,
-                    "disclosureVersion": "dwani-cloud-audio-v1",
-                    "consentedAt": "2026-12-08T10:00:00+00:00",
-                }),
-            ) as save_consent,
-            httpx.AsyncClient(
+        with patch.object(
+            database,
+            "set_cloud_audio_consent",
+            new=AsyncMock(return_value={
+                "accepted": True,
+                "disclosureVersion": "dwani-cloud-audio-v1",
+                "consentedAt": "2026-12-08T10:00:00+00:00",
+            }),
+        ) as save_consent:
+            async with httpx.AsyncClient(
                 transport=httpx.ASGITransport(app=main.app),
                 base_url="http://test",
-            ) as client,
-        ):
-            granted = await client.put(
-                "/v1/privacy/cloud-audio-consent",
-                json={"accepted": True, "disclosureVersion": "dwani-cloud-audio-v1"},
-            )
+            ) as client:
+                granted = await client.put(
+                    "/v1/privacy/cloud-audio-consent",
+                    json={"accepted": True, "disclosureVersion": "dwani-cloud-audio-v1"},
+                )
         self.assertEqual(granted.status_code, 200)
         self.assertTrue(granted.json()["accepted"])
         save_consent.assert_awaited_once()
         self.assertEqual(save_consent.await_args.args[-1], "dwani-cloud-audio-v1")
 
-        with (
-            patch.object(
-                database,
-                "set_cloud_audio_consent",
-                new=AsyncMock(return_value={
-                    "accepted": False,
-                    "disclosureVersion": None,
-                    "consentedAt": None,
-                }),
-            ) as revoke_consent,
-            httpx.AsyncClient(
+        with patch.object(
+            database,
+            "set_cloud_audio_consent",
+            new=AsyncMock(return_value={
+                "accepted": False,
+                "disclosureVersion": None,
+                "consentedAt": None,
+            }),
+        ) as revoke_consent:
+            async with httpx.AsyncClient(
                 transport=httpx.ASGITransport(app=main.app),
                 base_url="http://test",
-            ) as client,
-        ):
-            revoked = await client.put(
-                "/v1/privacy/cloud-audio-consent",
-                json={"accepted": False},
-            )
+            ) as client:
+                revoked = await client.put(
+                    "/v1/privacy/cloud-audio-consent",
+                    json={"accepted": False},
+                )
         self.assertEqual(revoked.status_code, 200)
         self.assertFalse(revoked.json()["accepted"])
         revoke_consent.assert_awaited_once()
         self.assertIsNone(revoke_consent.await_args.args[-1])
 
     async def test_grant_requires_a_nonblank_disclosure_version(self) -> None:
-        with (
-            patch.object(database, "set_cloud_audio_consent", new=AsyncMock()) as save_consent,
-            httpx.AsyncClient(
+        with patch.object(
+            database, "set_cloud_audio_consent", new=AsyncMock()
+        ) as save_consent:
+            async with httpx.AsyncClient(
                 transport=httpx.ASGITransport(app=main.app),
                 base_url="http://test",
-            ) as client,
-        ):
-            response = await client.put(
-                "/v1/privacy/cloud-audio-consent",
-                json={"accepted": True, "disclosureVersion": "   "},
-            )
+            ) as client:
+                response = await client.put(
+                    "/v1/privacy/cloud-audio-consent",
+                    json={"accepted": True, "disclosureVersion": "   "},
+                )
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.json()["code"], "DISCLOSURE_VERSION_REQUIRED")
         save_consent.assert_not_awaited()
