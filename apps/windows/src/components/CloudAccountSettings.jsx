@@ -24,19 +24,33 @@ export function CloudAccountSettings() {
     if (!isCloudAuthConfigured()) return;
     let active = true;
     (async () => {
+      let currentAccount;
       try {
-        const currentAccount = await getSignedInAccount();
-        if (!active) return;
-        setAccount(currentAccount);
-        const data = await getCloudAccountData();
-        if (!active) return;
-        setUsage(data.usage);
-        setConsent(data.consent);
+        currentAccount = await getSignedInAccount();
       } catch {
         if (active) {
           setAccount(null);
           setUsage(null);
           setConsent({ accepted: false });
+        }
+        return;
+      }
+
+      if (!active) return;
+      setAccount(currentAccount);
+
+      try {
+        const data = await getCloudAccountData();
+        if (!active) return;
+        setUsage(data.usage);
+        setConsent(data.consent);
+        setError("");
+      } catch (err) {
+        if (active) {
+          // Keep the authenticated Appwrite session visible when the Dwani API
+          // is temporarily unavailable. Authentication and API availability
+          // are separate states.
+          setError(err.message || "Signed in, but cloud account data is unavailable.");
         }
       }
     })();
