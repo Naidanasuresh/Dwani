@@ -285,6 +285,24 @@ async def transcribe(
             },
         )
 
+    # Sarvam's terms and data-retention settings must be confirmed for
+    # Dwani's end-user SaaS model before this provider can serve customers.
+    end_user_terms_approved = os.getenv(
+        "SARVAM_END_USER_TERMS_APPROVED", "false"
+    ).strip().lower() in {"1", "true", "yes"}
+    ephemeral_retention_confirmed = os.getenv(
+        "SARVAM_EPHEMERAL_RETENTION_CONFIRMED", "false"
+    ).strip().lower() in {"1", "true", "yes"}
+    if not end_user_terms_approved or not ephemeral_retention_confirmed:
+        await audio.close()
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "code": "SARVAM_COMPLIANCE_NOT_CONFIRMED",
+                "message": "The provider's end-user SaaS terms and ephemeral audio-retention settings must be confirmed before cloud transcription is enabled.",
+            },
+        )
+
     try:
         user_rpm = max(1, int(os.getenv("CLOUD_ASR_USER_RPM", "10")))
         max_audio_bytes = max(1, int(os.getenv("MAX_AUDIO_BYTES", "10485760")))
