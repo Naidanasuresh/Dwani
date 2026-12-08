@@ -76,7 +76,8 @@ class DatabaseIntegrationTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertGreaterEqual(summary["requestCount"], 1)
         self.assertGreaterEqual(summary["audioDurationMs"], 12000)
-        self.assertIsNotNone(summary["estimatedCostMicrousd"])
+        # Cost is intentionally null until provider invoice reconciliation is wired.
+        self.assertIsNone(summary["estimatedCostMicrousd"])
 
 
 if __name__ == "__main__":
