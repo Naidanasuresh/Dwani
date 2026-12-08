@@ -272,6 +272,11 @@ pub fn run() {
         .setup(move |app| {
             if let Ok(cache_dir) = app.path().app_cache_dir() {
                 audio_vad::cleanup_stale_segment_dirs(&cache_dir);
+                // Failed recordings can be retried only while the current UI session
+                // is alive. Respect the explicit developer opt-in for keeping audio.
+                if std::env::var("DWANI_KEEP_RECORDINGS").as_deref() != Ok("1") {
+                    audio::cleanup_stale_recordings(&cache_dir, SystemTime::now());
+                }
             }
             let gs = app.global_shortcut();
             let (active_shortcut, status) =
