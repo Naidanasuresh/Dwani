@@ -300,7 +300,12 @@ async def update_cloud_audio_consent(
     consent: CloudAudioConsentRequest,
     user: AuthenticatedUser = Depends(require_user),
 ):
-    if consent.accepted and not consent.disclosureVersion:
+    disclosure_version = (
+        consent.disclosureVersion.strip()
+        if consent.disclosureVersion is not None
+        else None
+    )
+    if consent.accepted and not disclosure_version:
         raise HTTPException(
             status_code=400,
             detail={"code": "DISCLOSURE_VERSION_REQUIRED", "message": "A disclosure version is required when granting cloud audio consent."},
@@ -309,7 +314,7 @@ async def update_cloud_audio_consent(
         return await database.set_cloud_audio_consent(
             uuid.UUID(user.id),
             consent.accepted,
-            consent.disclosureVersion,
+            disclosure_version,
         )
     except Exception:
         raise HTTPException(
