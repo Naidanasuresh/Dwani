@@ -32,11 +32,17 @@ Dwani API (FastAPI, stateless)
 
 Authentication fails closed if issuer, audience or HTTPS JWKS URL is missing. Only RS256 and ES256 JWT signatures are accepted. Token verification checks signature, issuer, audience, expiry and required claims. API logs do not include bearer tokens, audio or transcript text.
 
-Cloud ASR is disabled by default. To enable the first server-side provider for controlled testing, set `CLOUD_ASR_ENABLED=true` and configure `SARVAM_API_KEY` on the server. Never put this key in a desktop/mobile client. The API enforces a per-user requests-per-minute limit using PostgreSQL and rejects uploads above the configured byte limit or the provider's 30-second REST duration cap.
+Cloud ASR is disabled by default. The route requires `CLOUD_ASR_ENABLED=true`, `SARVAM_API_KEY`, and two additional explicit gates: `SARVAM_END_USER_TERMS_APPROVED=true` and `SARVAM_EPHEMERAL_RETENTION_CONFIRMED=true`. Never put the provider key in a desktop/mobile client.
+
+**Important provider contract check:** Sarvam's current Terms allow commercial product development subject to product-specific terms, but also restrict hosted-service/API redistribution and B2B2C use unless permitted by those terms. Before Dwani serves end users through Sarvam, confirm in writing that the planned voice-typing SaaS use is permitted and bind Dwani's user terms appropriately. Do not set the approval flag based only on the public API price.
+
+**Retention check:** Sarvam's Trust Center says retention is configurable and an ephemeral mode is available, but this is an account/contract setting—not a request parameter set by this adapter. Confirm ephemeral processing/no audio retention for the actual Sarvam account and plan before setting `SARVAM_EPHEMERAL_RETENTION_CONFIRMED=true`.
+
+The API enforces a per-user requests-per-minute limit using PostgreSQL and rejects uploads above the configured byte limit or the provider's 30-second REST duration cap. The current per-user RPM limit is a guardrail, not a free-tier monthly quota.
 
 The initial provider is Sarvam Saaras v4 because the existing Dwani desktop code already integrates Saaras and the provider offers explicit Telugu/Indic language codes, automatic language detection, transliteration and code-mixed output. The adapter maps Dwani modes such as `tenglish` to Telugu + transliteration, matching the existing desktop integration. The provider remains replaceable.
 
-**Audio handling:** FastAPI temporarily spools multipart uploads while parsing; the API closes the upload immediately after reading the bounded file into memory. It sends the bytes to Sarvam only when cloud ASR is enabled. Dwani does not write the audio to its persistent database or application storage. Do not enable cloud ASR for users until the client clearly explains that audio leaves the device and obtains the user's explicit consent.
+**Audio handling:** FastAPI temporarily spools multipart uploads while parsing; the API closes the upload immediately after reading the bounded file into memory. It sends the bytes to Sarvam only when cloud ASR is enabled. Dwani does not write the audio to its persistent database or application storage. Do not enable cloud ASR for users until (1) the client clearly explains that audio leaves the device and obtains the user's explicit consent, (2) Sarvam's product-specific terms permit Dwani's end-user SaaS use, and (3) the account's ephemeral-retention setting is confirmed.
 
 Sarvam's public pay-as-you-go STT rate is currently listed at ₹0.49/minute, billed per second; plans list different rates. Pricing is not hard-coded into Dwani usage records, because the account plan and provider billing may differ. Check the [current Sarvam pricing and rate limits](https://docs.sarvam.ai/api/getting-started/pricing) before setting Dwani subscription prices.
 
@@ -99,12 +105,13 @@ Swagger docs are disabled by default. Set `API_DOCS_ENABLED=true` only in a trus
 ## Before production
 
 1. Select the production OIDC identity provider and configure exact issuer, audience and JWKS URL.
-2. Add plan-level daily/monthly usage quotas and per-IP edge rate limits; the current per-user RPM limit is only a first guardrail.
-3. Benchmark Telugu/Tenglish, Indian English and other supported languages against local IndicConformer/Whisper and alternative providers using a consented evaluation set.
-4. Add production cost reconciliation from provider billing data; current usage events store durations and outcomes, not invented cost estimates.
-5. Add deployment, backups, monitoring, alerting and security tests.
-6. Configure HTTPS, private PostgreSQL networking, TLS, least-privilege DB role and secret management.
-7. Add explicit cloud-processing disclosure and consent controls to Windows/Android before enabling the feature for users.
+2. Obtain Sarvam's written product-specific confirmation for Dwani's B2C/SaaS distribution model and confirm ephemeral retention in the actual account/plan.
+3. Add plan-level daily/monthly usage quotas and per-IP edge rate limits; the current per-user RPM limit is only a first guardrail.
+4. Benchmark Telugu/Tenglish, Indian English and other supported languages against local IndicConformer/Whisper and alternative providers using a consented evaluation set.
+5. Add production cost reconciliation from provider billing data; current usage events store durations and outcomes, not invented cost estimates.
+6. Add deployment, backups, monitoring, alerting and security tests.
+7. Configure HTTPS, private PostgreSQL networking, TLS, least-privilege DB role and secret management.
+8. Add explicit cloud-processing disclosure and consent controls to Windows/Android before enabling the feature for users.
 
 ## Scope note
 
