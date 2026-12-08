@@ -130,13 +130,64 @@ def main() -> int:
                 raise RuntimeError("Consent response is missing the accepted field.")
             print("PASS  Authenticated consent endpoint returns the signed-in user's state (HTTP 200)")
 
+            # Granting consent must require an explicit disclosure version.
+            missing_version = client.put(
+                f"{DWANI_API_URL}/v1/privacy/cloud-audio-consent",
+                headers=auth_headers,
+                json={"accepted": True},
+            )
+            require_status(
+                missing_version, 400,
+                "Dwani rejects consent grants without a disclosure version",
+            )
+
+            grant = client.put(
+                f"{DWANI_API_URL}/v1/privacy/cloud-audio-consent",
+                headers=auth_headers,
+                json={"accepted": True, "disclosureVersion": "dwani-cloud-audio-v1"},
+            )
+            if grant.status_code != 200 or grant.json().get("accepted") is not True:
+                raise RuntimeError(
+                    f"Dwani consent grant failed: HTTP {grant.status_code}; {safe_api_error(grant)}"
+                )
+            print("PASS  Authenticated user can grant versioned cloud-audio consent (HTTP 200)")
+
+            granted = client.get(
+                f"{DWANI_API_URL}/v1/privacy/cloud-audio-consent",
+                headers=auth_headers,
+            )
+            if granted.status_code != 200 or granted.json().get("accepted") is not True:
+                raise RuntimeError("Granted cloud-audio consent was not persisted.")
+            if granted.json().get("disclosureVersion") != "dwani-cloud-audio-v1":
+                raise RuntimeError("Persisted consent disclosure version does not match.")
+            print("PASS  Consent grant and disclosure version persist across requests")
+
+            revoke = client.put(
+                f"{DWANI_API_URL}/v1/privacy/cloud-audio-consent",
+                headers=auth_headers,
+                json={"accepted": False},
+            )
+            if revoke.status_code != 200 or revoke.json().get("accepted") is not False:
+                raise RuntimeError(
+                    f"Dwani consent revocation failed: HTTP {revoke.status_code}; {safe_api_error(revoke)}"
+                )
+            print("PASS  Authenticated user can revoke cloud-audio consent (HTTP 200)")
+
+            revoked = client.get(
+                f"{DWANI_API_URL}/v1/privacy/cloud-audio-consent",
+                headers=auth_headers,
+            )
+            if revoked.status_code != 200 or revoked.json().get("accepted") is not False:
+                raise RuntimeError("Consent revocation was not persisted.")
+            print("PASS  Consent revocation persists across requests")
+
             invalid = client.get(
                 f"{DWANI_API_URL}/v1/usage/me",
                 headers={"Authorization": "Bearer deliberately-invalid-test-token"},
             )
             require_status(invalid, 401, "Dwani rejects an invalid Appwrite JWT")
 
-            print("\nAUTH SMOKE TEST PASSED: real Appwrite user authentication is working.")
+            print("\nAUTH + CONSENT SMOKE TEST PASSED: Appwrite authentication and consent lifecycle are working.")
             print("The JWT and password were not printed or saved.")
             return 0
     except httpx.HTTPError as exc:
