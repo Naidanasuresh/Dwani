@@ -91,8 +91,12 @@ def resolve_sarvam_options(language: str, output_mode: str | None = None) -> tup
     elif normalized in {"en", "en-us", "en-gb"}:
         language_code = "en-IN"
     else:
-        language_code = normalized.upper() if normalized.endswith("-in") else normalized
-        language_code = language_code.replace("-IN", "-IN")
+        language_parts = normalized.split("-", 1)
+        language_code = (
+            f"{language_parts[0].lower()}-{language_parts[1].upper()}"
+            if len(language_parts) == 2
+            else normalized
+        )
         if language_code.lower() not in _LANGUAGE_CODES:
             raise ValueError("The selected language is not supported by the configured speech provider.")
 
