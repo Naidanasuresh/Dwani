@@ -74,7 +74,7 @@ class Database:
         if response.status_code not in expected:
             try:
                 payload = response.json()
-                message = str(payload.get("message", "Appwrite request failed"))
+                message = f'HTTP {response.status_code}: {payload.get("message", "Appwrite request failed")}'
             except Exception:
                 message = "Appwrite request failed"
             raise AppwriteError(response.status_code, message)
@@ -103,8 +103,8 @@ class Database:
                 raise
             try:
                 await self._request(
-                    "POST", self._table_url("user_profiles", f"/{quote(user_id, safe='')}"),
-                    json_body={"data": {"created_at": _iso_now()}},
+                    "POST", self._table_url("user_profiles"),
+                    json_body={"rowId": user_id, "data": {"created_at": _iso_now()}},
                     expected=(201,),
                 )
             except AppwriteError as create_exc:
@@ -134,8 +134,8 @@ class Database:
         # Record the explicit action before updating the current profile. The
         # append-only audit row is retained even if the profile update fails.
         await self._request(
-            "POST", self._table_url("cloud_audio_consent_events", f"/{uuid.uuid4()}"),
-            json_body={"data": {
+            "POST", self._table_url("cloud_audio_consent_events"),
+            json_body={"rowId": str(uuid.uuid4()), "data": {
                 "user_id": user_id,
                 "accepted": accepted,
                 "disclosure_version": disclosure_version if accepted else current["disclosureVersion"],
@@ -165,8 +165,8 @@ class Database:
         row_id = hashlib.sha256(f"{user_id}:{window}".encode()).hexdigest()[:32]
         try:
             row = await self._request(
-                "POST", self._table_url("api_rate_limits", f"/{row_id}"),
-                json_body={"data": {"window_start": window, "request_count": 1}},
+                "POST", self._table_url("api_rate_limits"),
+                json_body={"rowId": row_id, "data": {"window_start": window, "request_count": 1}},
                 expected=(201,),
             )
             return int(row.get("request_count", 1))
@@ -174,8 +174,8 @@ class Database:
             if exc.status_code != 409:
                 raise
         row = await self._request(
-            "POST",
-            self._table_url("api_rate_limits", f"/{row_id}/increment/request_count"),
+            "PATCH",
+            self._table_url("api_rate_limits", f"/{row_id}/request_count/increment"),
             json_body={"value": 1},
             expected=(200,),
         )
@@ -193,8 +193,8 @@ class Database:
     ) -> None:
         try:
             await self._request(
-                "POST", self._table_url("usage_events", f"/{request_id}"),
-                json_body={"data": {
+                "POST", self._table_url("usage_events"),
+                json_body={"rowId": str(request_id), "data": {
                     "request_id": str(request_id),
                     "user_id": user_id,
                     "provider": provider,
