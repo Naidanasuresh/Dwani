@@ -27,7 +27,7 @@ def make_wav(seconds: int = 1) -> bytes:
 
 
 class SarvamProviderTests(unittest.IsolatedAsyncioTestCase):
-    def test_language_aliases_preserve_dw ani_code_mixed_modes(self) -> None:
+    def test_language_aliases_preserve_dwani_code_mixed_modes(self) -> None:
         self.assertEqual(resolve_sarvam_options("tenglish"), ("te-IN", "translit"))
         self.assertEqual(resolve_sarvam_options("hinglish"), ("hi-IN", "translit"))
         self.assertEqual(resolve_sarvam_options("tamlish"), ("ta-IN", "translit"))
