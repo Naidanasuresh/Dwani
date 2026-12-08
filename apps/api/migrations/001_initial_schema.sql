@@ -5,6 +5,8 @@ CREATE TABLE IF NOT EXISTS users (
     id UUID PRIMARY KEY,
     auth_issuer TEXT NOT NULL,
     auth_subject TEXT NOT NULL,
+    cloud_audio_consent_at TIMESTAMPTZ,
+    cloud_audio_consent_version TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     UNIQUE (auth_issuer, auth_subject)
 );
@@ -32,6 +34,13 @@ CREATE INDEX IF NOT EXISTS usage_events_created_idx
 
 -- Application DB role should receive only the minimum required privileges.
 -- Do not grant schema ownership or superuser access to the runtime role.
+
+
+-- Additive migration safety for databases created before cloud-consent fields.
+ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS cloud_audio_consent_at TIMESTAMPTZ;
+ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS cloud_audio_consent_version TEXT;
 
 -- One rolling minute bucket per user; the row is reused rather than creating
 -- an unbounded row for every request window.
