@@ -1,0 +1,74 @@
+from __future__ import annotations
+
+import os
+import uuid
+import unittest
+from pathlib import Path
+
+from db import Database
+
+
+@unittest.skipUnless(os.getenv("DATABASE_URL"), "DATABASE_URL is required for PostgreSQL integration tests")
+class DatabaseIntegrationTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self) -> None:
+        self.database = Database()
+        await self.database.connect()
+        assert self.database.pool is not None
+        migration = Path(__file__).parents[1] / "migrations" / "001_initial_schema.sql"
+        async with self.database.pool.acquire() as connection:
+            await connection.execute(migration.read_text(encoding="utf-8"))
+        self.issuer = "https://identity.integration-test.invalid/"
+        self.subject = f"test-{uuid.uuid4()}"
+
+    async def asyncTearDown(self) -> None:
+        if self.database.pool is not None:
+            async with self.database.pool.acquire() as connection:
+                await connection.execute(
+                    """
+                    DELETE FROM usage_events
+                    WHERE user_id IN (
+                        SELECT id FROM users WHERE auth_issuer = $1 AND auth_subject = $2
+                    )
+                    """,
+                    self.issuer,
+                    self.subject,
+                )
+                await connection.execute(
+                    "DELETE FROM users WHERE auth_issuer = $1 AND auth_subject = $2",
+                    self.issuer,
+                    self.subject,
+                )
+        await self.database.close()
+
+    async def test_identity_is_idempotently_mapped_and_usage_is_aggregated(self) -> None:
+        user_id = await self.database.ensure_user(self.issuer, self.subject)
+        second_id = await self.database.ensure_user(self.issuer, self.subject)
+        self.assertEqual(user_id, second_id)
+
+        request_id = uuid.uuid4()
+        async with self.database.pool.acquire() as connection:
+            await connection.execute(
+                """
+                INSERT INTO usage_events (
+                    id, request_id, user_id, provider, language_code,
+                    audio_duration_ms, processing_duration_ms, outcome,
+                    estimated_cost_microusd
+                ) VALUES ($1, $2, $3, 'test-provider', 'te-IN', 12000, 800, 'succeeded', 42)
+                """,
+                uuid.uuid4(),
+                request_id,
+                user_id,
+            )
+
+        summary = await self.database.usage_summary(
+            user_id,
+            __import__("datetime").date.today(),
+            __import__("datetime").date.today(),
+        )
+        self.assertGreaterEqual(summary["requestCount"], 1)
+        self.assertGreaterEqual(summary["audioDurationMs"], 12000)
+        self.assertIsNotNone(summary["estimatedCostMicrousd"])
+
+
+if __name__ == "__main__":
+    unittest.main()
