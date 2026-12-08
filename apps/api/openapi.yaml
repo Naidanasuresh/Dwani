@@ -219,9 +219,10 @@ components:
           type: integer
           minimum: 0
         estimatedCostMicrousd:
-          type: integer
+          type:
+            - integer
+            - "null"
           minimum: 0
-          nullable: true
     Error:
       type: object
       required: [code, message, requestId]
