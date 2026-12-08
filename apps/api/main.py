@@ -9,7 +9,7 @@ import logging
 import os
 import uuid
 from contextlib import asynccontextmanager
-from datetime import date, timedelta
+from datetime import date, datetime, timezone
 from typing import AsyncIterator
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
@@ -49,7 +49,7 @@ def resolve_usage_period(
     period_end: date | None,
     today: date | None = None,
 ) -> tuple[date, date]:
-    current_day = today or date.today()
+    current_day = today or datetime.now(timezone.utc).date()
     start = period_start or current_day.replace(day=1)
     end = period_end or current_day
     if start > end:
