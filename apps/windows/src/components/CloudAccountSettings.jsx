@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   getCloudAccountData,
   getSignedInAccount,
@@ -19,16 +19,6 @@ export function CloudAccountSettings() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-
-  const refreshAccountData = useCallback(async () => {
-    const [currentAccount, data] = await Promise.all([
-      getSignedInAccount(),
-      getCloudAccountData(),
-    ]);
-    setAccount(currentAccount);
-    setUsage(data.usage);
-    setConsent(data.consent);
-  }, []);
 
   useEffect(() => {
     if (!isCloudAuthConfigured()) return;
