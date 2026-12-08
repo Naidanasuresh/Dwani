@@ -149,7 +149,11 @@ impl<C: TextCleanupProvider, T: TranslationProvider> ProcessingPipeline<C, T> {
         }
 
         // Detect spoken translation intent (only in Auto, Clean, or Translate modes).
-        let intent = detect_translation_intent(&preserved_raw);
+        let intent = if mode == ProcessingMode::Clean {
+            TranslationIntent::None
+        } else {
+            detect_translation_intent(&preserved_raw)
+        };
         let (effective_source, session_snapshot, requested_target) = match &intent {
             TranslationIntent::StopTranslation { remaining_text } => {
                 let updated = session_state.disable();
@@ -539,6 +543,47 @@ mod tests {
         );
         assert_eq!(out_stop.translation_status, "stopped");
         assert!(!session.snapshot().active);
+    }
+
+    #[test]
+    fn clean_mode_does_not_interpret_translation_commands_or_mutate_session() {
+        let pipeline =
+            ProcessingPipeline::with_providers(RuleBasedCleanupProvider::new(), MockTranslator);
+        let session = TranslationSessionState::new();
+
+        let start_command = "Translate into Telugu. Good morning everyone.";
+        let clean_start = pipeline.process(
+            start_command,
+            "en-US",
+            "en",
+            ProcessingMode::Clean,
+            None,
+            &session,
+        );
+        assert_eq!(clean_start.intent, TranslationIntent::None);
+        assert_eq!(clean_start.translation_status, "not_requested");
+        assert!(!clean_start.translation_session.active);
+        assert!(!session.snapshot().active);
+
+        session.activate("Hindi");
+        let stop_command = "Stop translation.";
+        let clean_stop = pipeline.process(
+            stop_command,
+            "en-US",
+            "en",
+            ProcessingMode::Clean,
+            None,
+            &session,
+        );
+        assert_eq!(clean_stop.intent, TranslationIntent::None);
+        assert_eq!(clean_stop.translation_status, "not_requested");
+        assert!(clean_stop.translation_session.active);
+        assert_eq!(
+            clean_stop.translation_session.target_language.as_deref(),
+            Some("Hindi")
+        );
+        assert!(session.snapshot().active);
+        assert_eq!(session.snapshot().target_language.as_deref(), Some("Hindi"));
     }
 
     #[test]
