@@ -24,7 +24,7 @@ class AppwriteStoreTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.db._request.await_count, 2)
         create_call = self.db._request.await_args_list[1]
         self.assertEqual(create_call.args[0], "POST")
-        self.assertIn("/user_profiles/appwrite-user-1", create_call.args[1])
+        self.assertIn("/tables/user_profiles/rows/appwrite-user-1", create_call.args[1])
         self.assertEqual(create_call.kwargs["json_body"]["data"]["created_at"][-1], "Z")
 
     async def test_rate_limit_initial_row_then_atomic_increment(self):
