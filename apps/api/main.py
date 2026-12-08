@@ -129,8 +129,11 @@ app = FastAPI(
     title="Dwani Cloud API",
     version="1.0.0",
     description="Cloud API for Dwani multilingual speech productivity.",
+    docs_url="/docs" if os.getenv("API_DOCS_ENABLED", "false").lower() == "true" else None,
+    redoc_url=None,
+    lifespan=lifespan,
 )
- 
+
 # The desktop WebView calls the loopback API with a bearer JWT. No cookies or
 # wildcard origins are needed; keep the allow-list explicit and configurable.
 _default_cors_origins = "http://localhost:1420,http://tauri.localhost,http://localhost"
@@ -145,11 +148,6 @@ app.add_middleware(
     allow_credentials=False,
     allow_methods=["GET", "POST", "PUT", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "Accept"],
-)
-
-    docs_url="/docs" if os.getenv("API_DOCS_ENABLED", "false").lower() == "true" else None,
-    redoc_url=None,
-    lifespan=lifespan,
 )
 try:
     _max_audio_bytes = int(os.getenv("MAX_AUDIO_BYTES", "10485760"))
