@@ -527,12 +527,24 @@ pub fn reprocess_transcript(
     let lang_cfg = router.resolve_language(language.as_deref());
     let mode = processing_mode.unwrap_or(ProcessingMode::Auto);
     let pipeline = ProcessingPipeline::default();
-    pipeline.process(
-        &raw_text,
+
+    // Match the normalization used by the initial segmented Tenglish ASR path.
+    // Clone in the non-Tenglish branch so the original ASR text remains available.
+    let processing_text = match lang_cfg.provider {
+        ProviderId::IndicConformerTenglish => normalize_english_loanwords(&raw_text),
+        _ => raw_text.clone(),
+    };
+
+    let mut processed = pipeline.process(
+        &processing_text,
         lang_cfg.mode_code,
         "unknown",
         mode,
         translation_target.as_deref(),
         session_state.inner(),
-    )
+    );
+
+    // Keep the original ASR transcript as the source of truth.
+    processed.raw_text = raw_text;
+    processed
 }
