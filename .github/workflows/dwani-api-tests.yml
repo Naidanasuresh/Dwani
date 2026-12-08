@@ -6,7 +6,7 @@ on:
       - "apps/api/**"
       - ".github/workflows/dwani-api-tests.yml"
   push:
-    branches: [main]
+    branches: [main, feat/cloud-backend-foundation-v1]
     paths:
       - "apps/api/**"
       - ".github/workflows/dwani-api-tests.yml"
