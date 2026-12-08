@@ -149,6 +149,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "403":
+          description: Explicit cloud audio-processing consent is required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "413":
           description: Audio or multipart request exceeds configured upload limit.
           content:
