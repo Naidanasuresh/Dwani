@@ -80,6 +80,7 @@ class TranscriptionRouteTests(unittest.IsolatedAsyncioTestCase):
                     "SARVAM_EPHEMERAL_RETENTION_CONFIRMED": "true",
                 },
             ),
+            patch.object(database, "get_cloud_audio_consent", new=AsyncMock(return_value={"accepted": True})),
             patch.object(database, "consume_user_rate_limit", new=AsyncMock(return_value=1)),
             patch.object(database, "record_usage_event", new=AsyncMock()) as reserve_usage,
             patch.object(database, "update_usage_event", new=AsyncMock()) as finalize_usage,
@@ -126,6 +127,29 @@ class TranscriptionRouteTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.json()["code"], "SARVAM_COMPLIANCE_NOT_CONFIRMED")
         consume.assert_not_awaited()
 
+    async def test_transcription_requires_explicit_user_consent(self) -> None:
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "CLOUD_ASR_ENABLED": "true",
+                    "SARVAM_END_USER_TERMS_APPROVED": "true",
+                    "SARVAM_EPHEMERAL_RETENTION_CONFIRMED": "true",
+                },
+            ),
+            patch.object(database, "get_cloud_audio_consent", new=AsyncMock(return_value={"accepted": False})),
+            patch.object(database, "consume_user_rate_limit", new=AsyncMock()) as consume,
+        ):
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=main.app),
+                base_url="http://test",
+            ) as client:
+                response = await self.request(client)
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.json()["code"], "CLOUD_AUDIO_CONSENT_REQUIRED")
+        consume.assert_not_awaited()
+
     async def test_per_user_rate_limit_returns_429(self) -> None:
         with (
             patch.dict(
@@ -138,6 +162,7 @@ class TranscriptionRouteTests(unittest.IsolatedAsyncioTestCase):
                     "SARVAM_EPHEMERAL_RETENTION_CONFIRMED": "true",
                 },
             ),
+            patch.object(database, "get_cloud_audio_consent", new=AsyncMock(return_value={"accepted": True})),
             patch.object(database, "consume_user_rate_limit", new=AsyncMock(return_value=2)),
         ):
             async with httpx.AsyncClient(
