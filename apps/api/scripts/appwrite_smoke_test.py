@@ -124,7 +124,9 @@ async def main() -> int:
 
         summary = await check(
             "Read usage summary for current day",
-            db.usage_summary(\n                user_id, datetime.now(timezone.utc).date(), datetime.now(timezone.utc).date()\n            ),
+            db.usage_summary(
+                user_id, datetime.now(timezone.utc).date(), datetime.now(timezone.utc).date()
+            ),
         )
         if summary is not None:
             if summary.get("requestCount", 0) >= 1 and summary.get("audioDurationMs", 0) >= 1200:
