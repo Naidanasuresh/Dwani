@@ -94,6 +94,17 @@ class SarvamProviderTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(raised.exception.status_code, 503)
         self.assertEqual(raised.exception.code, "SARVAM_NOT_CONFIGURED")
 
+    async def test_provider_insufficient_credits_is_a_service_error(self) -> None:
+        async with httpx.AsyncClient(
+            transport=httpx.MockTransport(lambda _: httpx.Response(402))
+        ) as client:
+            with patch.dict(os.environ, {"SARVAM_API_KEY": "server-test-key"}):
+                with self.assertRaises(SarvamProviderError) as raised:
+                    await SarvamProvider().transcribe(client, make_wav(), "te-IN", "transcribe")
+
+        self.assertEqual(raised.exception.status_code, 503)
+        self.assertEqual(raised.exception.code, "ASR_PROVIDER_QUOTA_EXHAUSTED")
+
     async def test_provider_rate_limit_is_not_retried(self) -> None:
         calls = 0
 
