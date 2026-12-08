@@ -5,6 +5,7 @@ attempt to decode or trust client-supplied JWT claims locally.
 """
 from __future__ import annotations
 
+import logging
 import os
 from dataclasses import dataclass
 
@@ -14,6 +15,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from db import database
 
+logger = logging.getLogger("dwani.auth")
 _bearer = HTTPBearer(auto_error=False)
 
 
@@ -82,7 +84,10 @@ async def require_user(
         await database.ensure_user(user_id)
     except HTTPException:
         raise
-    except Exception:
+    except Exception as exc:
+        # Log the provider/database failure server-side without exposing details
+        # or credentials to the client response.
+        logger.exception("Appwrite user profile initialization failed (%s)", type(exc).__name__)
         raise HTTPException(
             status_code=503,
             detail={"code": "DATABASE_UNAVAILABLE", "message": "The service is temporarily unavailable."},
