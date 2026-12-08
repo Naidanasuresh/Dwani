@@ -1,0 +1,100 @@
+"""PostgreSQL access for the Dwani API.
+
+Only identity mappings and aggregate usage metadata are persisted here.
+Audio bytes and transcript text must never be passed to this module.
+"""
+from __future__ import annotations
+
+import os
+import uuid
+from datetime import date
+from typing import Any
+
+import asyncpg
+
+
+class Database:
+    def __init__(self) -> None:
+        self.pool: asyncpg.Pool | None = None
+
+    async def connect(self) -> None:
+        dsn = os.getenv("DATABASE_URL", "").strip()
+        if not dsn:
+            raise RuntimeError("DATABASE_URL is not configured")
+
+        ssl_value = os.getenv("DATABASE_SSL", "false").strip().lower()
+        ssl: bool | str = ssl_value in {"1", "true", "yes", "require"}
+        self.pool = await asyncpg.create_pool(
+            dsn=dsn,
+            min_size=1,
+            max_size=int(os.getenv("DATABASE_POOL_MAX", "10")),
+            command_timeout=5,
+            timeout=5,
+            ssl=ssl,
+        )
+
+    async def close(self) -> None:
+        if self.pool is not None:
+            await self.pool.close()
+            self.pool = None
+
+    async def ping(self) -> bool:
+        if self.pool is None:
+            return False
+        async with self.pool.acquire() as connection:
+            await connection.fetchval("SELECT 1")
+        return True
+
+    async def ensure_user(self, issuer: str, subject: str) -> uuid.UUID:
+        if self.pool is None:
+            raise RuntimeError("Database is unavailable")
+        user_id = uuid.uuid4()
+        async with self.pool.acquire() as connection:
+            row = await connection.fetchrow(
+                """
+                INSERT INTO users (id, auth_issuer, auth_subject)
+                VALUES ($1, $2, $3)
+                ON CONFLICT (auth_issuer, auth_subject)
+                DO UPDATE SET auth_subject = EXCLUDED.auth_subject
+                RETURNING id
+                """,
+                user_id,
+                issuer,
+                subject,
+            )
+        return row["id"]
+
+    async def usage_summary(
+        self, user_id: uuid.UUID, period_start: date, period_end: date
+    ) -> dict[str, Any]:
+        if self.pool is None:
+            raise RuntimeError("Database is unavailable")
+        async with self.pool.acquire() as connection:
+            row = await connection.fetchrow(
+                """
+                SELECT
+                    COUNT(*)::BIGINT AS request_count,
+                    COALESCE(SUM(audio_duration_ms), 0)::BIGINT AS audio_duration_ms,
+                    CASE
+                        WHEN COUNT(estimated_cost_microusd) = 0 THEN NULL
+                        ELSE SUM(estimated_cost_microusd)::BIGINT
+                    END AS estimated_cost_microusd
+                FROM usage_events
+                WHERE user_id = $1
+                  AND created_at >= $2::date
+                  AND created_at < ($3::date + INTERVAL '1 day')
+                """,
+                user_id,
+                period_start,
+                period_end,
+            )
+        return {
+            "periodStart": period_start.isoformat(),
+            "periodEnd": period_end.isoformat(),
+            "requestCount": row["request_count"],
+            "audioDurationMs": row["audio_duration_ms"],
+            "estimatedCostMicrousd": row["estimated_cost_microusd"],
+        }
+
+
+database = Database()
