@@ -55,6 +55,20 @@ class DatabaseIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(granted["disclosureVersion"], "dwani-cloud-audio-v1")
         revoked = await self.database.set_cloud_audio_consent(user_id, False, None)
         self.assertFalse(revoked["accepted"])
+        async with self.database.pool.acquire() as connection:
+            consent_events = await connection.fetch(
+                """
+                SELECT accepted, disclosure_version
+                FROM cloud_audio_consent_events
+                WHERE user_id = $1
+                ORDER BY created_at ASC
+                """,
+                user_id,
+            )
+        self.assertEqual(len(consent_events), 2)
+        self.assertTrue(consent_events[0]["accepted"])
+        self.assertFalse(consent_events[1]["accepted"])
+        self.assertEqual(consent_events[1]["disclosure_version"], "dwani-cloud-audio-v1")
 
         first_count = await self.database.consume_user_rate_limit(user_id)
         second_count = await self.database.consume_user_rate_limit(user_id)
