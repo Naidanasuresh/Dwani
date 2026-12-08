@@ -16,6 +16,10 @@ import json
 import sys
 import uuid
 from datetime import date, datetime, timezone
+from pathlib import Path
+
+# Make the API package directory importable when this file is run by path.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from db import AppwriteError, Database
 
