@@ -45,6 +45,8 @@ pub enum ProviderId {
     Whisper,
     IndicConformer,
     IndicConformerTenglish,
+    Sarvam,
+    SarvamTenglish,
     #[allow(dead_code)]
     Cloud,
 }
@@ -55,6 +57,8 @@ impl ProviderId {
             ProviderId::Whisper => "whisper",
             ProviderId::IndicConformer => "indic_conformer",
             ProviderId::IndicConformerTenglish => "indic_conformer_tenglish",
+            ProviderId::Sarvam => "sarvam",
+            ProviderId::SarvamTenglish => "sarvam_tenglish",
             ProviderId::Cloud => "cloud",
         }
     }

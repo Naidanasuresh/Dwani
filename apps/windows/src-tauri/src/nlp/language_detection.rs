@@ -42,6 +42,9 @@ pub fn detect_language(
         }
         ("te-IN", DetectedScript::Telugu) => ("Telugu".to_string(), DetectionCertainty::Certain),
         ("hi-IN", DetectedScript::Devanagari) => ("Hindi".to_string(), DetectionCertainty::Certain),
+        ("kn-IN", DetectedScript::Kannada) => ("Kannada".to_string(), DetectionCertainty::Certain),
+        ("ta-IN", DetectedScript::Tamil) => ("Tamil".to_string(), DetectionCertainty::Certain),
+        ("ml-IN", DetectedScript::Malayalam) => ("Malayalam".to_string(), DetectionCertainty::Certain),
         ("tenglish", DetectedScript::Latin) => {
             ("Tenglish".to_string(), DetectionCertainty::Certain)
         }
@@ -51,6 +54,9 @@ pub fn detect_language(
         ("tamlish", DetectedScript::Latin) => ("Tamlish".to_string(), DetectionCertainty::Certain),
         ("kanglish", DetectedScript::Latin) => {
             ("Kanglish".to_string(), DetectionCertainty::Certain)
+        }
+        ("manglish", DetectedScript::Latin) => {
+            ("Manglish".to_string(), DetectionCertainty::Certain)
         }
         _ => (
             if asr_detected_language != "unknown" {

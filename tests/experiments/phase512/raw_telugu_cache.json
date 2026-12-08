@@ -1,0 +1,32 @@
+{
+  "TG-BM-01": {
+    "source_id": "AV04",
+    "raw_telugu": "నేను ప్రతి రోజు ఉదయం ఆరు గంటలకు నిద్ర లేచి వ్యాయామం చేస్తాను ఆ తర్వాత అల్పాహారం చేసిన కంప్యూటర్ ముందు కం కూర్చుంటాను ఈ రోజు మా కొత్త ప్రాజెక్ట్ గురించి స్నేహితులతో చర్చించి కొన్ని ముఖ్యమైన మార్పులు చేయాలని నిర్ణయించుకున్నాను సాయంత్రం ఆ పనిని పూర్తి చేసి ఇంటికి వెళతాను",
+    "final_tenglish": "nenu prati roju udayam aaru gantalaku nidra lechi vyaayaamam chestaanu aa tarvaata alpaahaaram chesina kampyootar mundu kam koorchuntaanu ee roju maa kotta project gurinchi snehitulato charchinchi konni mukhyamaina maarpulu cheyaalani nirnayinchukunnaanu saayantram aa panini poorti chesi intiki velataanu"
+  },
+  "TG-BM-02": {
+    "source_id": "AV05",
+    "raw_telugu": "నేను ఈ రోజు ఉదయం త్వరగా లేచాను అల్పాహారం చేసిన తర్వాత నా కంప్యూటర్ లో కొత్త ప్రాజెక్ట్ పని చే పని ప్రారంభించాను",
+    "final_tenglish": "nenu ee roju udayam tvaragaa lechaanu alpaahaaram chesina tarvaata naa kampyootar lo kotta project pani che pani praarambhinchaanu"
+  },
+  "TG-BM-03": {
+    "source_id": "AV06",
+    "raw_telugu": "నేను ఇవాళ ఆఫీసు కి వెళ్తున్నాను",
+    "final_tenglish": "nenu ivaala office ki veltunnaanu"
+  },
+  "TG-BM-04": {
+    "source_id": "AV01",
+    "raw_telugu": "నేను ధ్వని అనే మల్టీలింగల్ వైస్ టైపింగ్ అప్లికేషన్ డెవలప్ చేస్తున్నాను ఈ అప్లికేషన్ విండోస్ అండ్ ఆండ్రాయిడ్ ప్లాట్ఫామ్స్ లో వర్క్ అవ్వాలి యూజర్ ఏ అప్లికేషన్ లో ఉన్నా సరే కీబోర్డ్ షార్ట్ కట్ ప్రెస్ చేసి వాయిస్ టైపింగ్ స్టార్ట్ చేయగలిగి చేయగలగాలి స్పీచ్ రికగ్నైజేషన్ కోసం తెలుగు లాంగ్వేజ్ కి ఇండిక్ కన్ఫర్మర్ యూజ్ చేస్తున్నాము ఇంగ్లీష్ లాంగ్వేజ్ కి ఎస్పర్ యూజ్ చేస్తున్నాము ఇంగ్లీష్ రికగ్నైజేషన్ ఇంప్రూవ్ చేయడానికి తెలుగు స్పీచ్ ని రోమన్ ఇంగ్లీష్ స్క్రిప్ట్ లోకి కన్వర్ట్ చేస్తున్నాము లాంగ్ ఆడియో రికార్డింగ్స్ ని సి సిలేలో వడ్ యూస్ చేసి మల్టిపుల్ సెగ్మెంట్స్ గా డివైడ్ చేస్తున్నాము ప్రతి సెగ్మెంట్ ని సీక్వెన్షియల్ గా ప్రాసెస్ చేసి ఫైల్ల్ ట్రాన్స్క్రిప్ట్ కరెక్ట్ ఆర్డర్ లో కంబైన్ చెయ్యాలి ఇంపార్టెంట్ గా ఒరిజినల్ ఆడియోిక రికార్డింగ్ ప్రిజర్వ్ చెయాలి డూప్లికేట్ వర్డ్స్ ఆర్ మిస్సింగ్ సెంటెన్స్ ఉండకూడదు",
+    "final_tenglish": "nenu Dwani ane multilingual voice typing application develop chestunnaanu ee application Windows and Android platforms lo work avvaali user e application lo unnaa sare keyboard shortcut press chesi voice typing start cheyagaligi cheyagalagaali speech recognition kosam Telugu language ki IndicConformer use chestunnaamu English language ki Whisper use chestunnaamu English recognition improve cheyadaaniki Telugu speech ni Roman English script loki convert chestunnaamu long audio recordings ni Silero VAD use chesi multiple segments gaa divide chestunnaamu prati segment ni sequential gaa process chesi final transcript correct order lo combine cheyyaali important gaa original audio recording preserve cheyaali duplicate words or missing sentence undakoodadu"
+  },
+  "TG-BM-05": {
+    "source_id": "AV02",
+    "raw_telugu": "నేను ఇవాళ మార్నింగ్ ధ్వని అప్లికేషన్ మీద వర్క్ చేస్తున్నాను మన అప్లికేషన్ లో వాయిస్ టైపింగ్ ీచర్ ని ఇంప్రూవ్ చేయాలి యూర్ తెలుగు అండ్ ఇంగ్లీ మిక్గా మాట్లాడినప్పుడుె రిక్ైజ చేసి రోమన్ ఇంగ్లీష్ లో అఔట్ట్ ఇవ్వాలి మనీ కోసం స్పీచ్ రికగ్నైజేషన్ మోడల్ యాక్యురెసీ ని టెస్ట్ చేసి టెస్ట్ చేస్తున్నాను టెక్నికల్ వడ్స్ ైక్ రియాక్ట్ రెస్ౌ డేటా బేస్ అండ్ ఏపీఐ కరెక్ట్ గా రికగ్నైజ్ అవ్వాలి",
+    "final_tenglish": "nenu ivaala morning Dwani application meeda work chestunnaanu mana application lo voice typing char ni improve cheyaali yoor Telugu and inglee mikgaa maatlaadinappudu rikja chesi Roman English lo aautt ivvaali manee kosam speech recognition modal yaakyuresee ni test chesi test chestunnaanu teknikal vads k riyaakt res database and API correct gaa rikagnaij avvaali"
+  },
+  "TG-BM-06": {
+    "source_id": "AV03",
+    "raw_telugu": "నేను ఇవాళ మార్నింగ్ ఆఫీస్ కి వెళ్ మ గు అడ్ంగ్",
+    "final_tenglish": "nenu ivaala morning office ki vel ma gu adng"
+  }
+}

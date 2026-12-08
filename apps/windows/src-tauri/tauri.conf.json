@@ -4,9 +4,9 @@
     "version":  "0.1.0",
     "identifier":  "com.dwani.desktop",
     "build":  {
-                  "beforeDevCommand":  "pnpm dev",
+                  "beforeDevCommand":  "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prepare-indic-worker.ps1 -Profile debug && pnpm dev",
                   "devUrl":  "http://localhost:1420",
-                  "beforeBuildCommand":  "pnpm build",
+                  "beforeBuildCommand":  "pnpm build && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prepare-indic-worker.ps1 -Profile release",
                   "frontendDist":  "../dist"
               },
     "app":  {
@@ -26,7 +26,13 @@
                    "targets":  "all",
                    "resources":  [
                                      "resources/onnxruntime.dll",
-                                     "resources/silero_vad.onnx"
+                                     "resources/silero_vad.onnx",
+                                     "bin/sherpa-capi/sherpa-onnx-c-api.dll",
+                                     "bin/sherpa-capi/onnxruntime.dll",
+                                     "bin/sherpa-capi/onnxruntime_providers_shared.dll",
+                                     "bin/sherpa-capi/LICENSE-sherpa-onnx.txt",
+                                     "bin/sherpa-capi/LICENSE-onnxruntime.txt",
+                                     "bin/sherpa-capi/THIRD_PARTY_NOTICES.txt"
                                  ],
                    "icon":  [
                                 "icons/32x32.png",

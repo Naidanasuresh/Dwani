@@ -45,6 +45,14 @@ pub const CODE_MIX_PROFILES: &[CodeMixProfile] = &[
         preserve_indic_words: true,
         prevent_native_script_conversion: true,
     },
+    CodeMixProfile {
+        id: "manglish",
+        display_name: "Manglish",
+        base_indic_language: "Malayalam",
+        output_script: "Roman",
+        preserve_indic_words: true,
+        prevent_native_script_conversion: true,
+    },
 ];
 
 pub fn find_code_mix_profile(mode_code: &str) -> Option<&'static CodeMixProfile> {

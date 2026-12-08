@@ -28,6 +28,7 @@ export default function FloatingWidget({
   audioLevel = 0,
   isBusy = false,
   language = "en-US",
+  hotkeyStatus = null,
   position = null,
   onPositionChange,
   onToggleRecording,
@@ -221,7 +222,7 @@ export default function FloatingWidget({
           {shortLang}
         </span>
 
-        <kbd className="fw-kbd">Ctrl+Space</kbd>
+        <kbd className="fw-kbd">{hotkeyStatus?.shortcut || "Ctrl+Space"}</kbd>
 
         {onClose && (
           <button

@@ -1,0 +1,487 @@
+{
+  "suite_59a_tenglish": {
+    "summary": {
+      "raw": {
+        "wer": 8.7,
+        "cer": 3.1,
+        "sdi": [
+          9,
+          0,
+          0
+        ],
+        "exact_match": "2/9",
+        "tel_preserved": "42/43 (97.7%)",
+        "avg_ms": 0
+      },
+      "p59a": {
+        "wer": 4.8,
+        "cer": 1.7,
+        "sdi": [
+          5,
+          0,
+          0
+        ],
+        "exact_match": "3/9",
+        "tel_preserved": "40/43 (93.0%)",
+        "avg_ms": 7465
+      },
+      "p59b": {
+        "wer": 6.7,
+        "cer": 2.4,
+        "sdi": [
+          6,
+          0,
+          1
+        ],
+        "exact_match": "2/9",
+        "tel_preserved": "42/43 (97.7%)",
+        "avg_ms": 7764
+      }
+    },
+    "cases": [
+      {
+        "id": "TG01",
+        "raw": "Nenu React application lo API intergration complete chestunanu.",
+        "reference": "Nenu React application lo API integration complete chestunnanu.",
+        "p59a_out": "Nenu React application lo API integration complete chestunanu.",
+        "p59a_ms": 27932,
+        "p59b_out": "Nenu React application lo API integration complete chestunanu.",
+        "p59b_ms": 12340,
+        "p59b_ok": true,
+        "p59b_err": null,
+        "protected_count": 5,
+        "raw_wer": 25.0,
+        "raw_cer": 3.2,
+        "p59a_wer": 12.5,
+        "p59a_cer": 1.6,
+        "p59b_wer": 12.5,
+        "p59b_cer": 1.6
+      },
+      {
+        "id": "TG02",
+        "raw": "Mana React application lo backend intergration complete cheyali kani testing inka pendng lo undi.",
+        "reference": "Mana React application lo backend integration complete cheyali kani testing inka pending lo undi.",
+        "p59a_out": "Mana React application lo backend integration complete cheyali kani testing inka pending lo undi.",
+        "p59a_ms": 4920,
+        "p59b_out": "Mana React application lo backend integration complete cheyali kani testing inka pending lo undi.",
+        "p59b_ms": 8077,
+        "p59b_ok": true,
+        "p59b_err": null,
+        "protected_count": 8,
+        "raw_wer": 14.3,
+        "raw_cer": 2.1,
+        "p59a_wer": 0.0,
+        "p59a_cer": 0.0,
+        "p59b_wer": 0.0,
+        "p59b_cer": 0.0
+      },
+      {
+        "id": "TG03",
+        "raw": "Nenu yesterday Dwani application lo voice typing feature develop chesanu kani speech recognition accuracy konchem low ga undi so manam different AI models integrate chesi performance improve cheyali.",
+        "reference": "Nenu yesterday Dwani application lo voice typing feature develop chesanu kani speech recognition accuracy konchem low ga undi so manam different AI models integrate chesi performance improve cheyali.",
+        "p59a_out": "Nenu yesterday Dwani application lo voice typing feature develop chesanu kani speech recognition accuracy konchem low ga undi so manam different AI models integrate chesi performance improve cheyali.",
+        "p59a_ms": 9284,
+        "p59b_out": "Nenu yesterday Dwani application lo voice typing feature developed chesanu kani speech recognition accuracy konchem low ga undi so manam different AI models integrated chesi performance improved cheyali.",
+        "p59b_ms": 15142,
+        "p59b_ok": true,
+        "p59b_err": null,
+        "protected_count": 12,
+        "raw_wer": 0.0,
+        "raw_cer": 0.0,
+        "p59a_wer": 0.0,
+        "p59a_cer": 0.0,
+        "p59b_wer": 10.7,
+        "p59b_cer": 2.0
+      },
+      {
+        "id": "TG04",
+        "raw": "Neenu Diwala Whisky Delhi project work complete chestunnanu.",
+        "reference": null,
+        "p59a_out": "Neenu Diwala Whisky Delhi project work complete chestunnanu.",
+        "p59a_ms": 3873,
+        "p59b_out": "Neenu Diwala Whisky Delhi project work complete chestunnanu.",
+        "p59b_ms": 3856,
+        "p59b_ok": true,
+        "p59b_err": null,
+        "protected_count": 2
+      },
+      {
+        "id": "TG05",
+        "raw": "ee application Windows and Android platfoms lo work avvaali kani database conection fail avtundi",
+        "reference": "Ee application Windows and Android platforms lo work avvaali kani database connection fail avtundi.",
+        "p59a_out": "ee application Windows and Android platforms lo work avvaali kani database connection fail avtundi",
+        "p59a_ms": 4850,
+        "p59b_out": "ee application Windows and Android platforms lo work avvaali with kani database connection fail avtundi",
+        "p59b_ms": 8104,
+        "p59b_ok": true,
+        "p59b_err": null,
+        "protected_count": 7,
+        "raw_wer": 14.3,
+        "raw_cer": 3.0,
+        "p59a_wer": 0.0,
+        "p59a_cer": 1.0,
+        "p59b_wer": 7.1,
+        "p59b_cer": 6.1
+      },
+      {
+        "id": "TG06",
+        "raw": "Nenu ivala office ki velthanu.",
+        "reference": "Nenu ivala office ki velthanu.",
+        "p59a_out": "Nenu ivala office ki velthanu.",
+        "p59a_ms": 2708,
+        "p59b_out": "Nenu ivala office ki velthanu.",
+        "p59b_ms": 3849,
+        "p59b_ok": true,
+        "p59b_err": null,
+        "protected_count": 4,
+        "raw_wer": 0.0,
+        "raw_cer": 0.0,
+        "p59a_wer": 0.0,
+        "p59a_cer": 0.0,
+        "p59b_wer": 0.0,
+        "p59b_cer": 0.0
+      },
+      {
+        "id": "TG07",
+        "raw": "Mana startup customers ni ela acquire cheyyali",
+        "reference": "Mana startup customers ni ela acquire cheyyali?",
+        "p59a_out": "Manchu startup customers ni ela acquire cheyyali",
+        "p59a_ms": 2716,
+        "p59b_out": "Mana startup customers ni ela acquire cheyyali",
+        "p59b_ms": 4248,
+        "p59b_ok": true,
+        "p59b_err": null,
+        "protected_count": 4,
+        "raw_wer": 0.0,
+        "raw_cer": 2.1,
+        "p59a_wer": 14.3,
+        "p59a_cer": 8.5,
+        "p59b_wer": 0.0,
+        "p59b_cer": 2.1
+      },
+      {
+        "id": "TG08",
+        "raw": "nenu Dwani kosam speech rikagnaijeshan modal test chestunnaanu",
+        "reference": "Nenu Dwani kosam speech recognition model test chestunnaanu.",
+        "p59a_out": "nenu Dwani kosam speech recognition modal test chestunnaanu",
+        "p59a_ms": 4007,
+        "p59b_out": "nenu Dwani kosam speech recognition modal test chestunnaanu",
+        "p59b_ms": 5584,
+        "p59b_ok": true,
+        "p59b_err": null,
+        "protected_count": 4,
+        "raw_wer": 25.0,
+        "raw_cer": 18.3,
+        "p59a_wer": 12.5,
+        "p59a_cer": 3.3,
+        "p59b_wer": 12.5,
+        "p59b_cer": 3.3
+      },
+      {
+        "id": "TG09",
+        "raw": "IndicConformer mariyu Silero VAD use chesi long aadiyo recordings split chestunnamu",
+        "reference": "IndicConformer mariyu Silero VAD use chesi long audio recordings split chestunnamu.",
+        "p59a_out": "IndicConformer mariyu Silero VAD use chesi long aadiyo recordings split chestunnamu",
+        "p59a_ms": 6007,
+        "p59b_out": "IndicConformer mariyu Silero VAD use chesi long aadiyo recordings split chestunnamu",
+        "p59b_ms": 7032,
+        "p59b_ok": true,
+        "p59b_err": null,
+        "protected_count": 6,
+        "raw_wer": 9.1,
+        "raw_cer": 3.6,
+        "p59a_wer": 9.1,
+        "p59a_cer": 3.6,
+        "p59b_wer": 9.1,
+        "p59b_cer": 3.6
+      },
+      {
+        "id": "TG10",
+        "raw": "call cut chese mundu summary notes upload cheyyatam marchipovaddu",
+        "reference": "Call cut chese mundu summary notes upload cheyyatam marchipovaddu.",
+        "p59a_out": "Call cut cheese mundu summary notes upload cheyyatam marchipovaddu",
+        "p59a_ms": 4768,
+        "p59b_out": "call cut chese mundu summary notes upload cheyyatam marchipovaddu",
+        "p59b_ms": 5508,
+        "p59b_ok": true,
+        "p59b_err": null,
+        "protected_count": 4,
+        "raw_wer": 0.0,
+        "raw_cer": 1.5,
+        "p59a_wer": 11.1,
+        "p59a_cer": 3.0,
+        "p59b_wer": 0.0,
+        "p59b_cer": 1.5
+      }
+    ]
+  },
+  "suite_regression": {
+    "summary": {
+      "raw": {
+        "wer": 0.0,
+        "cer": 0.0,
+        "sdi": [
+          0,
+          0,
+          0
+        ],
+        "exact_match": "6/6",
+        "tel_preserved": "19/19 (100.0%)",
+        "avg_ms": 0
+      },
+      "p59a": {
+        "wer": 30.6,
+        "cer": 18.6,
+        "sdi": [
+          10,
+          4,
+          1
+        ],
+        "exact_match": "1/6",
+        "tel_preserved": "10/19 (52.6%)",
+        "avg_ms": 2876
+      },
+      "p59b": {
+        "wer": 2.0,
+        "cer": 0.6,
+        "sdi": [
+          1,
+          0,
+          0
+        ],
+        "exact_match": "5/6",
+        "tel_preserved": "19/19 (100.0%)",
+        "avg_ms": 4724
+      }
+    },
+    "cases": [
+      {
+        "id": "REG01",
+        "raw": "Mana React application lo backend integration complete cheyali.",
+        "reference": "Mana React application lo backend integration complete cheyali.",
+        "p59a_out": "The React application's backend integration is complete.",
+        "p59a_ms": 2325,
+        "p59b_out": "Mana React application lo backend integration complete cheyali.",
+        "p59b_ms": 4273,
+        "p59b_ok": true,
+        "p59b_err": null,
+        "protected_count": 4,
+        "raw_wer": 0.0,
+        "raw_cer": 0.0,
+        "p59a_wer": 50.0,
+        "p59a_cer": 28.6,
+        "p59b_wer": 0.0,
+        "p59b_cer": 0.0
+      },
+      {
+        "id": "REG02",
+        "raw": "Nenu React application lo API integration chesthunnanu.",
+        "reference": "Nenu React application lo API integration chesthunnanu.",
+        "p59a_out": "Nenu React application lo API integration chestunnanu.",
+        "p59a_ms": 2971,
+        "p59b_out": "Nenu React application lo API integration chesthunnanu.",
+        "p59b_ms": 4544,
+        "p59b_ok": true,
+        "p59b_err": null,
+        "protected_count": 4,
+        "raw_wer": 0.0,
+        "raw_cer": 0.0,
+        "p59a_wer": 14.3,
+        "p59a_cer": 1.8,
+        "p59b_wer": 0.0,
+        "p59b_cer": 0.0
+      },
+      {
+        "id": "REG03",
+        "raw": "Nenu Python lo coding chesthunnanu.",
+        "reference": "Nenu Python lo coding chesthunnanu.",
+        "p59a_out": "Nenu Python lo coding chestunnanu.",
+        "p59a_ms": 2698,
+        "p59b_out": "Nenu Python lo coding chesthunnanu.",
+        "p59b_ms": 3841,
+        "p59b_ok": true,
+        "p59b_err": null,
+        "protected_count": 3,
+        "raw_wer": 0.0,
+        "raw_cer": 0.0,
+        "p59a_wer": 20.0,
+        "p59a_cer": 2.9,
+        "p59b_wer": 0.0,
+        "p59b_cer": 0.0
+      },
+      {
+        "id": "REG04",
+        "raw": "Mana startup customers ni ela acquire cheyyali?",
+        "reference": "Mana startup customers ni ela acquire cheyyali?",
+        "p59a_out": "Manchu startup customers ni ela acquire cheyyali?",
+        "p59a_ms": 2816,
+        "p59b_out": "Mana startup customers ni ela acquire cheyyali?",
+        "p59b_ms": 4552,
+        "p59b_ok": true,
+        "p59b_err": null,
+        "protected_count": 4,
+        "raw_wer": 0.0,
+        "raw_cer": 0.0,
+        "p59a_wer": 14.3,
+        "p59a_cer": 6.4,
+        "p59b_wer": 0.0,
+        "p59b_cer": 0.0
+      },
+      {
+        "id": "REG05",
+        "raw": "Nenu Dwani application lo voice typing feature develop chesanu.",
+        "reference": "Nenu Dwani application lo voice typing feature develop chesanu.",
+        "p59a_out": "Nenu Dwani application lo voice typing feature develop chesanu.",
+        "p59a_ms": 3308,
+        "p59b_out": "Nenu Dwani application lo voice typing feature develop chesanu.",
+        "p59b_ms": 4592,
+        "p59b_ok": true,
+        "p59b_err": null,
+        "protected_count": 4,
+        "raw_wer": 0.0,
+        "raw_cer": 0.0,
+        "p59a_wer": 0.0,
+        "p59a_cer": 0.0,
+        "p59b_wer": 0.0,
+        "p59b_cer": 0.0
+      },
+      {
+        "id": "REG06",
+        "raw": "Mana application lo Telugu and English mixed speech ni accurate ga recognize cheyyali.",
+        "reference": "Mana application lo Telugu and English mixed speech ni accurate ga recognize cheyyali.",
+        "p59a_out": "The application recognizes both Telugu and English mixed speech accurately.",
+        "p59a_ms": 3138,
+        "p59b_out": "Mana application lo Telugu and English mixed speech ni accurately ga recognize cheyyali.",
+        "p59b_ms": 6546,
+        "p59b_ok": true,
+        "p59b_err": null,
+        "protected_count": 5,
+        "raw_wer": 0.0,
+        "raw_cer": 0.0,
+        "p59a_wer": 61.5,
+        "p59a_cer": 48.8,
+        "p59b_wer": 7.7,
+        "p59b_cer": 2.3
+      }
+    ]
+  },
+  "suite_real_56c": {
+    "summary": {
+      "raw": {
+        "wer": 24.3,
+        "cer": 12.9,
+        "sdi": [
+          21,
+          4,
+          3
+        ],
+        "exact_match": "1/4",
+        "tel_preserved": "66/71 (93.0%)",
+        "avg_ms": 0
+      },
+      "p59a": {
+        "wer": 24.3,
+        "cer": 13.1,
+        "sdi": [
+          21,
+          4,
+          3
+        ],
+        "exact_match": "0/4",
+        "tel_preserved": "65/71 (91.5%)",
+        "avg_ms": 16901
+      },
+      "p59b": {
+        "wer": 24.3,
+        "cer": 12.9,
+        "sdi": [
+          21,
+          4,
+          3
+        ],
+        "exact_match": "1/4",
+        "tel_preserved": "66/71 (93.0%)",
+        "avg_ms": 19736
+      }
+    },
+    "cases": [
+      {
+        "id": "rec-1796105265590-3.wav",
+        "raw": "nenu ivaala morning Dwani application meeda work chestunnaanu mana application lo voice typing char ni improve cheyaali yoor Telugu and inglee mikgaa maatlaadinappudu rikja chesi Roman English lo aautt ivvaali manee kosam speech recognition modal yaakyuresee ni test chesi test chestunnaanu teknikal vads k riyaakt res database and API correct gaa rikagnaij avvaali",
+        "reference": "nenu ivaala morning Dwani application meeda work chestunnaanu mana application lo voice typing feature ni improve cheyyaali user Telugu and English mixed gaa maatlaadinappudu correct gaa recognize chesi Roman English lo output ivvaali Dwani kosam speech recognition model accuracy ni test chesi test chestunnaanu technical words like React Rust Tauri database and API correct gaa recognize avvaali",
+        "p59a_out": "nenu ivaala morning Dwani application meeda work chestunnaanu mana application lo voice typing char ni improve cheyaali yoor Telugu and English mikgaa maatlaadinappudu rikja chesi Roman English lo aautt ivvaali manee kosam speech recognition modal yaakyuresee ni test chesi test chestunnaanu teknikal vads k riyaakt res database and API correct gaa rikagnaij avvaali",
+        "p59a_ms": 26380,
+        "p59b_out": "nenu ivaala morning Dwani application meeda work chestunnaanu mana application lo voice typing char ni improve cheyaali yoor Telugu and inglee mikgaa maatlaadinappudu rikja chesi Roman English lo aautt ivvaali manee kosam speech recognition modal yaakyuresee ni test chesi test chestunnaanu teknikal vads k riyaakt res database and API correct gaa rikagnaij avvaali",
+        "p59b_ms": 30010,
+        "p59b_ok": false,
+        "p59b_err": "Ollama error: timed out",
+        "protected_count": 20,
+        "raw_wer": 35.1,
+        "raw_cer": 20.2,
+        "p59a_wer": 33.3,
+        "p59a_cer": 19.1,
+        "p59b_wer": 35.1,
+        "p59b_cer": 20.2
+      },
+      {
+        "id": "rec-1796105169879-2.wav",
+        "raw": "nenu prati roju udayam aaru gantalaku nidra lechi vyaayaamam chestaanu aa tarvaata alpaahaaram chesina kampyootar mundu kam koorchuntaanu ee roju maa kotta project gurinchi snehitulato charchinchi konni mukhyamaina maarpulu cheyaalani nirnayinchukunnaanu saayantram aa panini poorti chesi intiki velataanu",
+        "reference": "nenu prati roju udayam aaru gantalaku nidra lechi vyaayaamam chestaanu aa tarvaata alpaahaaram chesi computer mundu koorchuntaanu ee roju maa kotta project gurinchi snehitulato charchinchi konni mukhyamaina maarpulu cheyyaalani nirnayinchukunnaanu saayantram aa panini poorti chesi intiki veltaanu",
+        "p59a_out": "Nenu prati roju udayam aaru gantalaku nidra lechi vyaayaamam chestaanu aa tarvaata alpaahaaram chesina kampyootar mundu kam koorchuntaanu ee roju maa kotta project gurinchi snehitulato charchinchi konni mukhyamaina maarpulu cheyaalani nirnayinchukunnaanu saayantram aa panini poorti chesi intiki velataanu.",
+        "p59a_ms": 27101,
+        "p59b_out": "nenu prati roju udayam aaru gantalaku nidra lechi vyaayaamam chestaanu aa tarvaata alpaahaaram chesina kampyootar mundu kam koorchuntaanu ee roju maa kotta project gurinchi snehitulato charchinchi konni mukhyamaina maarpulu cheyaalani nirnayinchukunnaanu saayantram aa panini poorti chesi intiki velataanu",
+        "p59b_ms": 30015,
+        "p59b_ok": false,
+        "p59b_err": "Ollama error: timed out",
+        "protected_count": 33,
+        "raw_wer": 13.5,
+        "raw_cer": 4.7,
+        "p59a_wer": 13.5,
+        "p59a_cer": 5.1,
+        "p59b_wer": 13.5,
+        "p59b_cer": 4.7
+      },
+      {
+        "id": "rec-1796105117848-1.wav",
+        "raw": "nenu ee roju udayam tvaragaa lechaanu alpaahaaram chesina tarvaata naa kampyootar lo kotta project pani che pani praarambhinchaanu",
+        "reference": "nenu ee roju udayam tvaragaa lechaanu alpaahaaram chesina tarvaata naa computer lo kotta project pani praarambhinchaanu",
+        "p59a_out": "Nenu ee roju udayam tvaragaa lechaanu alpaahaaram chesina tarvaata naa kampyootar lo kotta project pani che pani praarambhinchaanu.",
+        "p59a_ms": 11322,
+        "p59b_out": "nenu ee roju udayam tvaragaa lechaanu alpaahaaram chesina tarvaata naa kampyootar lo kotta project pani che pani praarambhinchaanu",
+        "p59b_ms": 14915,
+        "p59b_ok": true,
+        "p59b_err": null,
+        "protected_count": 14,
+        "raw_wer": 18.8,
+        "raw_cer": 12.6,
+        "p59a_wer": 18.8,
+        "p59a_cer": 13.4,
+        "p59b_wer": 18.8,
+        "p59b_cer": 12.6
+      },
+      {
+        "id": "rec-1796106495453-6.wav",
+        "raw": "nenu ivaala office ki veltunnaanu",
+        "reference": "nenu ivaala office ki veltunnaanu",
+        "p59a_out": "nenu ivaala office ki velthanu",
+        "p59a_ms": 2801,
+        "p59b_out": "nenu ivaala office ki veltunnaanu",
+        "p59b_ms": 4007,
+        "p59b_ok": true,
+        "p59b_err": null,
+        "protected_count": 4,
+        "raw_wer": 0.0,
+        "raw_cer": 0.0,
+        "p59a_wer": 20.0,
+        "p59a_cer": 12.1,
+        "p59b_wer": 0.0,
+        "p59b_cer": 0.0
+      }
+    ]
+  },
+  "explicit_checks": {
+    "mana_not_manchu": true,
+    "chese_not_cheese": true,
+    "no_placeholder_leak": true
+  }
+}

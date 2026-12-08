@@ -1,0 +1,211 @@
+{
+  "total_slots": 21,
+  "verified_slots_count": 6,
+  "pending_tg_bm_07_to_21_count": 15,
+  "available_tg_bm_07_to_21_count": 0,
+  "verified_recordings": [
+    {
+      "id": "TG-BM-01",
+      "source_id": "AV04",
+      "audio_filename": "rec-1796105169879-2.wav",
+      "exists": true,
+      "valid_wav": true,
+      "channels": 1,
+      "sample_rate_hz": 16000,
+      "bits_per_sample": 16,
+      "duration_s": 27.53
+    },
+    {
+      "id": "TG-BM-02",
+      "source_id": "AV05",
+      "audio_filename": "rec-1796105117848-1.wav",
+      "exists": true,
+      "valid_wav": true,
+      "channels": 1,
+      "sample_rate_hz": 16000,
+      "bits_per_sample": 16,
+      "duration_s": 11.6
+    },
+    {
+      "id": "TG-BM-03",
+      "source_id": "AV06",
+      "audio_filename": "rec-1796106495453-6.wav",
+      "exists": true,
+      "valid_wav": true,
+      "channels": 1,
+      "sample_rate_hz": 16000,
+      "bits_per_sample": 16,
+      "duration_s": 4.07
+    },
+    {
+      "id": "TG-BM-04",
+      "source_id": "AV01",
+      "audio_filename": "rec-1796105482050-4.wav",
+      "exists": true,
+      "valid_wav": true,
+      "channels": 1,
+      "sample_rate_hz": 16000,
+      "bits_per_sample": 16,
+      "duration_s": 76.64
+    },
+    {
+      "id": "TG-BM-05",
+      "source_id": "AV02",
+      "audio_filename": "rec-1796105265590-3.wav",
+      "exists": true,
+      "valid_wav": true,
+      "channels": 1,
+      "sample_rate_hz": 16000,
+      "bits_per_sample": 16,
+      "duration_s": 39.65
+    },
+    {
+      "id": "TG-BM-06",
+      "source_id": "AV03",
+      "audio_filename": "rec-1796062357898-4.wav",
+      "exists": true,
+      "valid_wav": true,
+      "channels": 1,
+      "sample_rate_hz": 16000,
+      "bits_per_sample": 16,
+      "duration_s": 42.69
+    }
+  ],
+  "pending_slots": [
+    "TG-BM-07",
+    "TG-BM-08",
+    "TG-BM-09",
+    "TG-BM-10",
+    "TG-BM-11",
+    "TG-BM-12",
+    "TG-BM-13",
+    "TG-BM-14",
+    "TG-BM-15",
+    "TG-BM-16",
+    "TG-BM-17",
+    "TG-BM-18",
+    "TG-BM-19",
+    "TG-BM-20",
+    "TG-BM-21"
+  ],
+  "unmapped_new_recordings_on_disk": [
+    {
+      "exists": true,
+      "valid_wav": false,
+      "error": "not a WAVE file",
+      "filename": "rec-1796144559035-7.wav",
+      "mapped_slot": null,
+      "verified_reference_transcript": null
+    },
+    {
+      "exists": true,
+      "valid_wav": true,
+      "channels": 1,
+      "sample_rate_hz": 16000,
+      "bits_per_sample": 16,
+      "duration_s": 9.06,
+      "filename": "rec-1796144652484-1.wav",
+      "mapped_slot": null,
+      "verified_reference_transcript": null
+    },
+    {
+      "exists": true,
+      "valid_wav": true,
+      "channels": 1,
+      "sample_rate_hz": 16000,
+      "bits_per_sample": 16,
+      "duration_s": 9.92,
+      "filename": "rec-1796144692643-2.wav",
+      "mapped_slot": null,
+      "verified_reference_transcript": null
+    },
+    {
+      "exists": true,
+      "valid_wav": true,
+      "channels": 1,
+      "sample_rate_hz": 16000,
+      "bits_per_sample": 16,
+      "duration_s": 3.71,
+      "filename": "rec-1796145307642-3.wav",
+      "mapped_slot": null,
+      "verified_reference_transcript": null
+    },
+    {
+      "exists": true,
+      "valid_wav": true,
+      "channels": 1,
+      "sample_rate_hz": 16000,
+      "bits_per_sample": 16,
+      "duration_s": 3.05,
+      "filename": "rec-1796145322978-4.wav",
+      "mapped_slot": null,
+      "verified_reference_transcript": null
+    },
+    {
+      "exists": true,
+      "valid_wav": true,
+      "channels": 1,
+      "sample_rate_hz": 16000,
+      "bits_per_sample": 16,
+      "duration_s": 3.43,
+      "filename": "rec-1796145350042-5.wav",
+      "mapped_slot": null,
+      "verified_reference_transcript": null
+    },
+    {
+      "exists": true,
+      "valid_wav": true,
+      "channels": 1,
+      "sample_rate_hz": 16000,
+      "bits_per_sample": 16,
+      "duration_s": 5.25,
+      "filename": "rec-1796145366362-6.wav",
+      "mapped_slot": null,
+      "verified_reference_transcript": null
+    },
+    {
+      "exists": true,
+      "valid_wav": true,
+      "channels": 1,
+      "sample_rate_hz": 16000,
+      "bits_per_sample": 16,
+      "duration_s": 4.22,
+      "filename": "rec-1796145387935-7.wav",
+      "mapped_slot": null,
+      "verified_reference_transcript": null
+    },
+    {
+      "exists": true,
+      "valid_wav": true,
+      "channels": 1,
+      "sample_rate_hz": 16000,
+      "bits_per_sample": 16,
+      "duration_s": 3.69,
+      "filename": "rec-1796145411556-8.wav",
+      "mapped_slot": null,
+      "verified_reference_transcript": null
+    },
+    {
+      "exists": true,
+      "valid_wav": true,
+      "channels": 1,
+      "sample_rate_hz": 16000,
+      "bits_per_sample": 16,
+      "duration_s": 4.65,
+      "filename": "rec-1796145453357-9.wav",
+      "mapped_slot": null,
+      "verified_reference_transcript": null
+    },
+    {
+      "exists": true,
+      "valid_wav": true,
+      "channels": 1,
+      "sample_rate_hz": 16000,
+      "bits_per_sample": 16,
+      "duration_s": 14.93,
+      "filename": "rec-1796145544753-10.wav",
+      "mapped_slot": null,
+      "verified_reference_transcript": null
+    }
+  ]
+}

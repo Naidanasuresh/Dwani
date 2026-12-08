@@ -1,0 +1,585 @@
+{
+  "configs": [
+    {
+      "config": "baseline",
+      "overall_wer_pct": 27.86,
+      "word_edits": 73,
+      "total_ref_words": 262,
+      "avg_cer_pct": 21.05,
+      "telugu_word_acc_pct": 81.25,
+      "english_word_acc_pct": 66.42,
+      "code_switch_preservation_pct": 61.11,
+      "native_telugu_safety_pass": true,
+      "utterances": [
+        {
+          "id": "TG-BM-01",
+          "category": "Telugu-dominant Tenglish",
+          "ref_words": 37,
+          "wer_pct": 13.51,
+          "cer_pct": 4.71,
+          "sdi": [
+            4,
+            0,
+            1
+          ],
+          "telugu_word_acc_pct": 91.43,
+          "english_word_acc_pct": 50.0,
+          "code_switch_preservation_pct": 50.0,
+          "roman_telugu_consistency_pct": 99.33,
+          "roman_canonical_match_pct": 94.29,
+          "counts": {
+            "tel_match": 32,
+            "tel_total": 35,
+            "eng_match": 1,
+            "eng_total": 2,
+            "switches_preserved": 2,
+            "switches_total": 4
+          },
+          "hypothesis": "nenu prati roju udayam aaru gantalaku nidra lechi vyaayaamam chestaanu aa tarvaata alpaahaaram chesina kampyootar mundu kam koorchuntaanu ee roju maa kotta project gurinchi snehitulato charchinchi konni mukhyamaina maarpulu cheyaalani nirnayinchukunnaanu saayantram aa panini poorti chesi intiki velataanu"
+        },
+        {
+          "id": "TG-BM-02",
+          "category": "Telugu-dominant Tenglish",
+          "ref_words": 16,
+          "wer_pct": 18.75,
+          "cer_pct": 12.61,
+          "sdi": [
+            1,
+            0,
+            2
+          ],
+          "telugu_word_acc_pct": 100.0,
+          "english_word_acc_pct": 50.0,
+          "code_switch_preservation_pct": 50.0,
+          "roman_telugu_consistency_pct": 100.0,
+          "roman_canonical_match_pct": 100.0,
+          "counts": {
+            "tel_match": 14,
+            "tel_total": 14,
+            "eng_match": 1,
+            "eng_total": 2,
+            "switches_preserved": 2,
+            "switches_total": 4
+          },
+          "hypothesis": "nenu ee roju udayam tvaragaa lechaanu alpaahaaram chesina tarvaata naa kampyootar lo kotta project pani che pani praarambhinchaanu"
+        },
+        {
+          "id": "TG-BM-03",
+          "category": "Telugu-dominant Tenglish",
+          "ref_words": 5,
+          "wer_pct": 0.0,
+          "cer_pct": 0.0,
+          "sdi": [
+            0,
+            0,
+            0
+          ],
+          "telugu_word_acc_pct": 100.0,
+          "english_word_acc_pct": 100.0,
+          "code_switch_preservation_pct": 100.0,
+          "roman_telugu_consistency_pct": 100.0,
+          "roman_canonical_match_pct": 100.0,
+          "counts": {
+            "tel_match": 4,
+            "tel_total": 4,
+            "eng_match": 1,
+            "eng_total": 1,
+            "switches_preserved": 2,
+            "switches_total": 2
+          },
+          "hypothesis": "nenu ivaala office ki veltunnaanu"
+        },
+        {
+          "id": "TG-BM-04",
+          "category": "Technical vocabulary",
+          "ref_words": 100,
+          "wer_pct": 3.0,
+          "cer_pct": 1.87,
+          "sdi": [
+            2,
+            0,
+            1
+          ],
+          "telugu_word_acc_pct": 97.14,
+          "english_word_acc_pct": 98.46,
+          "code_switch_preservation_pct": 94.64,
+          "roman_telugu_consistency_pct": 100.0,
+          "roman_canonical_match_pct": 100.0,
+          "counts": {
+            "tel_match": 34,
+            "tel_total": 35,
+            "eng_match": 64,
+            "eng_total": 65,
+            "switches_preserved": 53,
+            "switches_total": 56
+          },
+          "hypothesis": "nenu Dwani ane multilingual voice typing application develop chestunnaanu ee application Windows and Android platforms lo work avvaali user e application lo unnaa sare keyboard shortcut press chesi voice typing start cheyagaligi cheyagalagaali speech recognition kosam Telugu language ki IndicConformer use chestunnaamu English language ki Whisper use chestunnaamu English recognition improve cheyadaaniki Telugu speech ni Roman English script loki convert chestunnaamu long audio recordings ni Silero VAD use chesi multiple segments gaa divide chestunnaamu prati segment ni sequential gaa process chesi final transcript correct order lo combine cheyyaali important gaa original audio recording preserve cheyaali duplicate words or missing sentence undakoodadu"
+        },
+        {
+          "id": "TG-BM-05",
+          "category": "Technical vocabulary",
+          "ref_words": 57,
+          "wer_pct": 35.09,
+          "cer_pct": 20.15,
+          "sdi": [
+            16,
+            4,
+            0
+          ],
+          "telugu_word_acc_pct": 85.0,
+          "english_word_acc_pct": 54.05,
+          "code_switch_preservation_pct": 50.0,
+          "roman_telugu_consistency_pct": 92.86,
+          "roman_canonical_match_pct": 90.0,
+          "counts": {
+            "tel_match": 17,
+            "tel_total": 20,
+            "eng_match": 20,
+            "eng_total": 37,
+            "switches_preserved": 16,
+            "switches_total": 32
+          },
+          "hypothesis": "nenu ivaala morning Dwani application meeda work chestunnaanu mana application lo voice typing char ni improve cheyaali yoor Telugu and inglee mikgaa maatlaadinappudu rikja chesi Roman English lo aautt ivvaali manee kosam speech recognition modal yaakyuresee ni test chesi test chestunnaanu teknikal vads k riyaakt res database and API correct gaa rikagnaij avvaali"
+        },
+        {
+          "id": "TG-BM-06",
+          "category": "Natural conversational speech",
+          "ref_words": 47,
+          "wer_pct": 89.36,
+          "cer_pct": 86.94,
+          "sdi": [
+            4,
+            38,
+            0
+          ],
+          "telugu_word_acc_pct": 15.0,
+          "english_word_acc_pct": 7.41,
+          "code_switch_preservation_pct": 7.14,
+          "roman_telugu_consistency_pct": 15.91,
+          "roman_canonical_match_pct": 15.0,
+          "counts": {
+            "tel_match": 3,
+            "tel_total": 20,
+            "eng_match": 2,
+            "eng_total": 27,
+            "switches_preserved": 2,
+            "switches_total": 28
+          },
+          "hypothesis": "nenu ivaala morning office ki vel ma gu adng"
+        }
+      ],
+      "restore_pass_6_clips_ms": 1.719,
+      "rss_mb": 19.16,
+      "rss_delta_mb": 0.54
+    },
+    {
+      "config": "tier1",
+      "overall_wer_pct": 25.19,
+      "word_edits": 66,
+      "total_ref_words": 262,
+      "avg_cer_pct": 18.95,
+      "telugu_word_acc_pct": 81.25,
+      "english_word_acc_pct": 71.64,
+      "code_switch_preservation_pct": 66.67,
+      "native_telugu_safety_pass": true,
+      "utterances": [
+        {
+          "id": "TG-BM-01",
+          "category": "Telugu-dominant Tenglish",
+          "ref_words": 37,
+          "wer_pct": 10.81,
+          "cer_pct": 2.69,
+          "sdi": [
+            3,
+            0,
+            1
+          ],
+          "telugu_word_acc_pct": 91.43,
+          "english_word_acc_pct": 100.0,
+          "code_switch_preservation_pct": 75.0,
+          "roman_telugu_consistency_pct": 99.33,
+          "roman_canonical_match_pct": 94.29,
+          "counts": {
+            "tel_match": 32,
+            "tel_total": 35,
+            "eng_match": 2,
+            "eng_total": 2,
+            "switches_preserved": 3,
+            "switches_total": 4
+          },
+          "hypothesis": "nenu prati roju udayam aaru gantalaku nidra lechi vyaayaamam chestaanu aa tarvaata alpaahaaram chesina computer mundu kam koorchuntaanu ee roju maa kotta project gurinchi snehitulato charchinchi konni mukhyamaina maarpulu cheyaalani nirnayinchukunnaanu saayantram aa panini poorti chesi intiki velataanu"
+        },
+        {
+          "id": "TG-BM-02",
+          "category": "Telugu-dominant Tenglish",
+          "ref_words": 16,
+          "wer_pct": 12.5,
+          "cer_pct": 7.56,
+          "sdi": [
+            0,
+            0,
+            2
+          ],
+          "telugu_word_acc_pct": 100.0,
+          "english_word_acc_pct": 100.0,
+          "code_switch_preservation_pct": 100.0,
+          "roman_telugu_consistency_pct": 100.0,
+          "roman_canonical_match_pct": 100.0,
+          "counts": {
+            "tel_match": 14,
+            "tel_total": 14,
+            "eng_match": 2,
+            "eng_total": 2,
+            "switches_preserved": 4,
+            "switches_total": 4
+          },
+          "hypothesis": "nenu ee roju udayam tvaragaa lechaanu alpaahaaram chesina tarvaata naa computer lo kotta project pani che pani praarambhinchaanu"
+        },
+        {
+          "id": "TG-BM-03",
+          "category": "Telugu-dominant Tenglish",
+          "ref_words": 5,
+          "wer_pct": 0.0,
+          "cer_pct": 0.0,
+          "sdi": [
+            0,
+            0,
+            0
+          ],
+          "telugu_word_acc_pct": 100.0,
+          "english_word_acc_pct": 100.0,
+          "code_switch_preservation_pct": 100.0,
+          "roman_telugu_consistency_pct": 100.0,
+          "roman_canonical_match_pct": 100.0,
+          "counts": {
+            "tel_match": 4,
+            "tel_total": 4,
+            "eng_match": 1,
+            "eng_total": 1,
+            "switches_preserved": 2,
+            "switches_total": 2
+          },
+          "hypothesis": "nenu ivaala office ki veltunnaanu"
+        },
+        {
+          "id": "TG-BM-04",
+          "category": "Technical vocabulary",
+          "ref_words": 100,
+          "wer_pct": 3.0,
+          "cer_pct": 1.87,
+          "sdi": [
+            2,
+            0,
+            1
+          ],
+          "telugu_word_acc_pct": 97.14,
+          "english_word_acc_pct": 98.46,
+          "code_switch_preservation_pct": 94.64,
+          "roman_telugu_consistency_pct": 100.0,
+          "roman_canonical_match_pct": 100.0,
+          "counts": {
+            "tel_match": 34,
+            "tel_total": 35,
+            "eng_match": 64,
+            "eng_total": 65,
+            "switches_preserved": 53,
+            "switches_total": 56
+          },
+          "hypothesis": "nenu Dwani ane multilingual voice typing application develop chestunnaanu ee application Windows and Android platforms lo work avvaali user e application lo unnaa sare keyboard shortcut press chesi voice typing start cheyagaligi cheyagalagaali speech recognition kosam Telugu language ki IndicConformer use chestunnaamu English language ki Whisper use chestunnaamu English recognition improve cheyadaaniki Telugu speech ni Roman English script loki convert chestunnaamu long audio recordings ni Silero VAD use chesi multiple segments gaa divide chestunnaamu prati segment ni sequential gaa process chesi final transcript correct order lo combine cheyyaali important gaa original audio recording preserve cheyaali duplicate words or missing sentence undakoodadu"
+        },
+        {
+          "id": "TG-BM-05",
+          "category": "Technical vocabulary",
+          "ref_words": 57,
+          "wer_pct": 26.32,
+          "cer_pct": 14.61,
+          "sdi": [
+            11,
+            4,
+            0
+          ],
+          "telugu_word_acc_pct": 85.0,
+          "english_word_acc_pct": 67.57,
+          "code_switch_preservation_pct": 62.5,
+          "roman_telugu_consistency_pct": 92.86,
+          "roman_canonical_match_pct": 90.0,
+          "counts": {
+            "tel_match": 17,
+            "tel_total": 20,
+            "eng_match": 25,
+            "eng_total": 37,
+            "switches_preserved": 20,
+            "switches_total": 32
+          },
+          "hypothesis": "nenu ivaala morning Dwani application meeda work chestunnaanu mana application lo voice typing char ni improve cheyaali yoor Telugu and inglee mikgaa maatlaadinappudu rikja chesi Roman English lo aautt ivvaali manee kosam speech recognition model accuracy ni test chesi test chestunnaanu technical vads k React res database and API correct gaa recognize avvaali"
+        },
+        {
+          "id": "TG-BM-06",
+          "category": "Natural conversational speech",
+          "ref_words": 47,
+          "wer_pct": 89.36,
+          "cer_pct": 86.94,
+          "sdi": [
+            4,
+            38,
+            0
+          ],
+          "telugu_word_acc_pct": 15.0,
+          "english_word_acc_pct": 7.41,
+          "code_switch_preservation_pct": 7.14,
+          "roman_telugu_consistency_pct": 15.91,
+          "roman_canonical_match_pct": 15.0,
+          "counts": {
+            "tel_match": 3,
+            "tel_total": 20,
+            "eng_match": 2,
+            "eng_total": 27,
+            "switches_preserved": 2,
+            "switches_total": 28
+          },
+          "hypothesis": "nenu ivaala morning office ki vel ma gu adng"
+        }
+      ],
+      "restore_pass_6_clips_ms": 1.5817,
+      "rss_mb": 19.54,
+      "rss_delta_mb": 0.37
+    },
+    {
+      "config": "tier1_plus_tier2",
+      "overall_wer_pct": 24.05,
+      "word_edits": 63,
+      "total_ref_words": 262,
+      "avg_cer_pct": 18.44,
+      "telugu_word_acc_pct": 81.25,
+      "english_word_acc_pct": 73.88,
+      "code_switch_preservation_pct": 69.05,
+      "native_telugu_safety_pass": true,
+      "utterances": [
+        {
+          "id": "TG-BM-01",
+          "category": "Telugu-dominant Tenglish",
+          "ref_words": 37,
+          "wer_pct": 10.81,
+          "cer_pct": 2.69,
+          "sdi": [
+            3,
+            0,
+            1
+          ],
+          "telugu_word_acc_pct": 91.43,
+          "english_word_acc_pct": 100.0,
+          "code_switch_preservation_pct": 75.0,
+          "roman_telugu_consistency_pct": 99.33,
+          "roman_canonical_match_pct": 94.29,
+          "counts": {
+            "tel_match": 32,
+            "tel_total": 35,
+            "eng_match": 2,
+            "eng_total": 2,
+            "switches_preserved": 3,
+            "switches_total": 4
+          },
+          "hypothesis": "nenu prati roju udayam aaru gantalaku nidra lechi vyaayaamam chestaanu aa tarvaata alpaahaaram chesina computer mundu kam koorchuntaanu ee roju maa kotta project gurinchi snehitulato charchinchi konni mukhyamaina maarpulu cheyaalani nirnayinchukunnaanu saayantram aa panini poorti chesi intiki velataanu"
+        },
+        {
+          "id": "TG-BM-02",
+          "category": "Telugu-dominant Tenglish",
+          "ref_words": 16,
+          "wer_pct": 12.5,
+          "cer_pct": 7.56,
+          "sdi": [
+            0,
+            0,
+            2
+          ],
+          "telugu_word_acc_pct": 100.0,
+          "english_word_acc_pct": 100.0,
+          "code_switch_preservation_pct": 100.0,
+          "roman_telugu_consistency_pct": 100.0,
+          "roman_canonical_match_pct": 100.0,
+          "counts": {
+            "tel_match": 14,
+            "tel_total": 14,
+            "eng_match": 2,
+            "eng_total": 2,
+            "switches_preserved": 4,
+            "switches_total": 4
+          },
+          "hypothesis": "nenu ee roju udayam tvaragaa lechaanu alpaahaaram chesina tarvaata naa computer lo kotta project pani che pani praarambhinchaanu"
+        },
+        {
+          "id": "TG-BM-03",
+          "category": "Telugu-dominant Tenglish",
+          "ref_words": 5,
+          "wer_pct": 0.0,
+          "cer_pct": 0.0,
+          "sdi": [
+            0,
+            0,
+            0
+          ],
+          "telugu_word_acc_pct": 100.0,
+          "english_word_acc_pct": 100.0,
+          "code_switch_preservation_pct": 100.0,
+          "roman_telugu_consistency_pct": 100.0,
+          "roman_canonical_match_pct": 100.0,
+          "counts": {
+            "tel_match": 4,
+            "tel_total": 4,
+            "eng_match": 1,
+            "eng_total": 1,
+            "switches_preserved": 2,
+            "switches_total": 2
+          },
+          "hypothesis": "nenu ivaala office ki veltunnaanu"
+        },
+        {
+          "id": "TG-BM-04",
+          "category": "Technical vocabulary",
+          "ref_words": 100,
+          "wer_pct": 3.0,
+          "cer_pct": 1.87,
+          "sdi": [
+            2,
+            0,
+            1
+          ],
+          "telugu_word_acc_pct": 97.14,
+          "english_word_acc_pct": 98.46,
+          "code_switch_preservation_pct": 94.64,
+          "roman_telugu_consistency_pct": 100.0,
+          "roman_canonical_match_pct": 100.0,
+          "counts": {
+            "tel_match": 34,
+            "tel_total": 35,
+            "eng_match": 64,
+            "eng_total": 65,
+            "switches_preserved": 53,
+            "switches_total": 56
+          },
+          "hypothesis": "nenu Dwani ane multilingual voice typing application develop chestunnaanu ee application Windows and Android platforms lo work avvaali user e application lo unnaa sare keyboard shortcut press chesi voice typing start cheyagaligi cheyagalagaali speech recognition kosam Telugu language ki IndicConformer use chestunnaamu English language ki Whisper use chestunnaamu English recognition improve cheyadaaniki Telugu speech ni Roman English script loki convert chestunnaamu long audio recordings ni Silero VAD use chesi multiple segments gaa divide chestunnaamu prati segment ni sequential gaa process chesi final transcript correct order lo combine cheyyaali important gaa original audio recording preserve cheyaali duplicate words or missing sentence undakoodadu"
+        },
+        {
+          "id": "TG-BM-05",
+          "category": "Technical vocabulary",
+          "ref_words": 57,
+          "wer_pct": 21.05,
+          "cer_pct": 11.59,
+          "sdi": [
+            8,
+            4,
+            0
+          ],
+          "telugu_word_acc_pct": 85.0,
+          "english_word_acc_pct": 75.68,
+          "code_switch_preservation_pct": 71.88,
+          "roman_telugu_consistency_pct": 92.86,
+          "roman_canonical_match_pct": 90.0,
+          "counts": {
+            "tel_match": 17,
+            "tel_total": 20,
+            "eng_match": 28,
+            "eng_total": 37,
+            "switches_preserved": 23,
+            "switches_total": 32
+          },
+          "hypothesis": "nenu ivaala morning Dwani application meeda work chestunnaanu mana application lo voice typing feature ni improve cheyaali yoor Telugu and inglee mikgaa maatlaadinappudu rikja chesi Roman English lo output ivvaali manee kosam speech recognition model accuracy ni test chesi test chestunnaanu technical words k React res database and API correct gaa recognize avvaali"
+        },
+        {
+          "id": "TG-BM-06",
+          "category": "Natural conversational speech",
+          "ref_words": 47,
+          "wer_pct": 89.36,
+          "cer_pct": 86.94,
+          "sdi": [
+            4,
+            38,
+            0
+          ],
+          "telugu_word_acc_pct": 15.0,
+          "english_word_acc_pct": 7.41,
+          "code_switch_preservation_pct": 7.14,
+          "roman_telugu_consistency_pct": 15.91,
+          "roman_canonical_match_pct": 15.0,
+          "counts": {
+            "tel_match": 3,
+            "tel_total": 20,
+            "eng_match": 2,
+            "eng_total": 27,
+            "switches_preserved": 2,
+            "switches_total": 28
+          },
+          "hypothesis": "nenu ivaala morning office ki vel ma gu adng"
+        }
+      ],
+      "restore_pass_6_clips_ms": 1.6991,
+      "rss_mb": 19.6,
+      "rss_delta_mb": 0.06
+    }
+  ],
+  "candidate_examples": [
+    {
+      "tier": "Tier 1",
+      "raw_telugu": "కంప్యూటర్",
+      "baseline_output": "kampyootar",
+      "candidate_output": "computer",
+      "expected": "computer"
+    },
+    {
+      "tier": "Tier 1",
+      "raw_telugu": "మోడల్",
+      "baseline_output": "modal",
+      "candidate_output": "model",
+      "expected": "model"
+    },
+    {
+      "tier": "Tier 1",
+      "raw_telugu": "యాక్యురెసీ",
+      "baseline_output": "yaakyuresee",
+      "candidate_output": "accuracy",
+      "expected": "accuracy"
+    },
+    {
+      "tier": "Tier 1",
+      "raw_telugu": "టెక్నికల్",
+      "baseline_output": "teknikal",
+      "candidate_output": "technical",
+      "expected": "technical"
+    },
+    {
+      "tier": "Tier 1",
+      "raw_telugu": "రియాక్ట్",
+      "baseline_output": "riyaakt",
+      "candidate_output": "React",
+      "expected": "React"
+    },
+    {
+      "tier": "Tier 1",
+      "raw_telugu": "రికగ్నైజ్",
+      "baseline_output": "rikagnaij",
+      "candidate_output": "recognize",
+      "expected": "recognize"
+    },
+    {
+      "tier": "Tier 2",
+      "raw_telugu": "టెక్నికల్ వడ్స్",
+      "baseline_output": "teknikal vads",
+      "candidate_output": "technical words",
+      "expected": "technical words"
+    },
+    {
+      "tier": "Tier 2",
+      "raw_telugu": "వాయిస్ టైపింగ్ ీచర్",
+      "baseline_output": "voice typing char",
+      "candidate_output": "voice typing feature",
+      "expected": "voice typing feature"
+    },
+    {
+      "tier": "Tier 2",
+      "raw_telugu": "ఇంగ్లీష్ లో అఔట్ట్",
+      "baseline_output": "English lo aautt",
+      "candidate_output": "English lo output",
+      "expected": "English lo output"
+    }
+  ]
+}

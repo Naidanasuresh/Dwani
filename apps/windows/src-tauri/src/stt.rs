@@ -11,8 +11,12 @@ use crate::asr::provider::{
 };
 use crate::asr::router::AsrRouter;
 use crate::asr::tenglish::{normalize_english_loanwords, transliterate_telugu_to_roman};
+use crate::audio_norm::{
+    NormalizationConfig, is_audio_normalization_enabled, log_normalization_stats,
+    normalize_segment_samples,
+};
 use crate::audio_vad::{
-    SegmentPlanner, SegmentTranscript, SileroVadDetector, TemporarySegmentWriter,
+    PlannedSegment, SegmentPlanner, SegmentTranscript, SileroVadDetector, TemporarySegmentWriter,
     TranscriptAssembler, VadDetector, read_pcm16_mono_wav, read_wav_duration_ms,
     resolve_ort_dylib_path, resolve_silero_model_path,
 };
@@ -45,6 +49,9 @@ pub struct TranscriptionResult {
     pub detected_language: String,
     pub provider: String,
     pub processing_ms: u64,
+    pub vad_ms: u64,
+    pub postprocess_ms: u64,
+    pub end_to_end_ms: u64,
     pub processing_mode: ProcessingMode,
     pub detected_script: DetectedScript,
     pub cleanup_status: CleanupStatus,
@@ -119,21 +126,65 @@ fn should_segment_provider(provider: ProviderId) -> bool {
     )
 }
 
+fn transcribe_single_pass_maybe_normalized(
+    app: &AppHandle,
+    router: &AsrRouter,
+    wav_path: &Path,
+    lang_cfg: &crate::asr::language_registry::LanguageConfig,
+) -> Result<AsrOutput, SttError> {
+    let orig_req = AsrRequest {
+        wav_path,
+        language: lang_cfg,
+    };
+    if !is_audio_normalization_enabled() {
+        return router.transcribe(app, &orig_req);
+    }
+
+    let Ok((samples, sample_rate)) = read_pcm16_mono_wav(wav_path) else {
+        return router.transcribe(app, &orig_req);
+    };
+    let (normalized, stats) =
+        normalize_segment_samples(&samples, sample_rate, &NormalizationConfig::default());
+    log_normalization_stats(0, &stats);
+    if !stats.activated {
+        return router.transcribe(app, &orig_req);
+    }
+
+    let Ok(cache_dir) = app.path().app_cache_dir() else {
+        return router.transcribe(app, &orig_req);
+    };
+    let Ok(writer) = TemporarySegmentWriter::new(&cache_dir) else {
+        return router.transcribe(app, &orig_req);
+    };
+    let seg = [PlannedSegment {
+        index: 0,
+        start_sample: 0,
+        end_sample: normalized.len(),
+        start_ms: 0,
+        end_ms: (normalized.len() as u128 * 1_000 / sample_rate.max(1) as u128) as u64,
+        has_leading_overlap: false,
+        forced_split: false,
+    }];
+    let Ok(files) = writer.write_segments(normalized.as_ref(), sample_rate, &seg) else {
+        drop(writer);
+        return router.transcribe(app, &orig_req);
+    };
+    let norm_req = AsrRequest {
+        wav_path: &files[0].path,
+        language: lang_cfg,
+    };
+    router.transcribe(app, &norm_req)
+}
+
 fn transcribe_with_optional_segmentation(
     app: &AppHandle,
     router: &AsrRouter,
     wav_path: &Path,
     lang_cfg: &crate::asr::language_registry::LanguageConfig,
-) -> Result<(AsrOutput, Option<String>), SttError> {
-    let single_pass_req = AsrRequest {
-        wav_path,
-        language: lang_cfg,
-    };
-
+) -> Result<(AsrOutput, u64, Option<String>), SttError> {
     if !should_segment_provider(lang_cfg.provider) {
-        return router
-            .transcribe(app, &single_pass_req)
-            .map(|out| (out, None));
+        return transcribe_single_pass_maybe_normalized(app, router, wav_path, lang_cfg)
+            .map(|out| (out, 0, None));
     }
 
     let (duration_ms, _) = match read_wav_duration_ms(wav_path) {
@@ -143,9 +194,8 @@ fn transcribe_with_optional_segmentation(
                 "Long-audio segmentation header check failed ({err}); used single-pass ASR."
             );
             eprintln!("Warning: {warn}");
-            return router
-                .transcribe(app, &single_pass_req)
-                .map(|out| (out, Some(warn)));
+            return transcribe_single_pass_maybe_normalized(app, router, wav_path, lang_cfg)
+                .map(|out| (out, 0, Some(warn)));
         }
     };
 
@@ -155,9 +205,8 @@ fn transcribe_with_optional_segmentation(
             duration_ms,
             lang_cfg.provider.as_str()
         );
-        return router
-            .transcribe(app, &single_pass_req)
-            .map(|out| (out, None));
+        return transcribe_single_pass_maybe_normalized(app, router, wav_path, lang_cfg)
+            .map(|out| (out, 0, None));
     }
 
     let (samples, sample_rate) = match read_pcm16_mono_wav(wav_path) {
@@ -166,9 +215,8 @@ fn transcribe_with_optional_segmentation(
             let warn =
                 format!("Long-audio segmentation decode failed ({err}); used single-pass ASR.");
             eprintln!("Warning: {warn}");
-            return router
-                .transcribe(app, &single_pass_req)
-                .map(|out| (out, Some(warn)));
+            return transcribe_single_pass_maybe_normalized(app, router, wav_path, lang_cfg)
+                .map(|out| (out, 0, Some(warn)));
         }
     };
 
@@ -217,9 +265,8 @@ fn transcribe_with_optional_segmentation(
 
     if planned.len() == 1 && planned[0].start_sample == 0 && planned[0].end_sample == samples.len()
     {
-        return router
-            .transcribe(app, &single_pass_req)
-            .map(|out| (out, None));
+        return transcribe_single_pass_maybe_normalized(app, router, wav_path, lang_cfg)
+            .map(|out| (out, vad_ms, None));
     }
 
     let cache_dir = match app.path().app_cache_dir() {
@@ -229,9 +276,8 @@ fn transcribe_with_optional_segmentation(
                 "Cache directory unavailable for audio segmentation ({err}); used single-pass ASR."
             );
             eprintln!("Warning: {warn}");
-            return router
-                .transcribe(app, &single_pass_req)
-                .map(|out| (out, Some(warn)));
+            return transcribe_single_pass_maybe_normalized(app, router, wav_path, lang_cfg)
+                .map(|out| (out, vad_ms, Some(warn)));
         }
     };
 
@@ -242,22 +288,25 @@ fn transcribe_with_optional_segmentation(
                 "Failed to prepare temporary segment storage ({err}); used single-pass ASR."
             );
             eprintln!("Warning: {warn}");
-            return router
-                .transcribe(app, &single_pass_req)
-                .map(|out| (out, Some(warn)));
+            return transcribe_single_pass_maybe_normalized(app, router, wav_path, lang_cfg)
+                .map(|out| (out, vad_ms, Some(warn)));
         }
     };
 
-    let segment_files = match writer.write_segments(&samples, sample_rate, &planned) {
+    let segment_files = match writer.write_segments_with_optional_normalization(
+        &samples,
+        sample_rate,
+        &planned,
+        is_audio_normalization_enabled(),
+    ) {
         Ok(files) => files,
         Err(err) => {
             drop(writer);
             let warn =
                 format!("Failed to write temporary audio segments ({err}); used single-pass ASR.");
             eprintln!("Warning: {warn}");
-            return router
-                .transcribe(app, &single_pass_req)
-                .map(|out| (out, Some(warn)));
+            return transcribe_single_pass_maybe_normalized(app, router, wav_path, lang_cfg)
+                .map(|out| (out, vad_ms, Some(warn)));
         }
     };
 
@@ -301,6 +350,7 @@ fn transcribe_with_optional_segmentation(
             provider: lang_cfg.provider,
             processing_ms: started.elapsed().as_millis() as u64,
         },
+        vad_ms,
         fallback_warning,
     ))
 }
@@ -314,29 +364,68 @@ pub async fn transcribe_recording(
     language: Option<String>,
     processing_mode: Option<ProcessingMode>,
     translation_target: Option<String>,
+    preferred_languages: Option<Vec<String>>,
 ) -> Result<TranscriptionResult, SttError> {
+    let e2e_started = Instant::now();
     let validated_wav = validate_recording_wav(&app, &file_path)?;
-    let lang_cfg = router.resolve_language(language.as_deref());
+    let is_auto = crate::asr::language_registry::is_auto_detect_mode(language.as_deref());
+    let validated_preferred: Option<Vec<&'static str>> = if is_auto {
+        match preferred_languages.as_ref() {
+            Some(list) => Some(crate::asr::language_registry::normalize_preferred_languages(list)?),
+            None => None,
+        }
+    } else {
+        None
+    };
     let router_arc = Arc::clone(router.inner());
     let wav_for_worker = validated_wav.clone();
-    let lang_for_worker = lang_cfg.clone();
     let app_for_worker = app.clone();
+    let explicit_lang = language.clone();
 
-    let (output, segmentation_warning) = tauri::async_runtime::spawn_blocking(move || {
-        transcribe_with_optional_segmentation(
-            &app_for_worker,
-            &router_arc,
-            &wav_for_worker,
-            &lang_for_worker,
-        )
-    })
-    .await
-    .map_err(|err| {
-        SttError::new(
-            SttErrorCode::InternalError,
-            format!("Transcription task failed: {err}"),
-        )
-    })??;
+    if is_auto {
+        use tauri::Emitter;
+        let _ = app.emit(
+            "dwani://hud-state",
+            serde_json::json!({ "phase": "processing", "message": "Detecting language..." }),
+        );
+    }
+
+    let (lang_cfg, output, vad_ms, segmentation_warning) =
+        tauri::async_runtime::spawn_blocking(move || {
+            let resolved_cfg = if is_auto {
+                let det = crate::asr::lid::detect_language_auto(
+                    &app_for_worker,
+                    &wav_for_worker,
+                )?;
+                let min_prob = crate::asr::language_registry::resolve_auto_detect_min_prob();
+                crate::safe_log(&format!(
+                    "[AUTO-DETECT] code={} prob={:.3} min_prob={:.2} preferred={:?}",
+                    det.code, det.probability, min_prob, validated_preferred
+                ));
+                crate::asr::language_registry::resolve_language_config_from_detected_with_preferences(
+                    &det.code,
+                    det.probability,
+                    min_prob,
+                    validated_preferred.as_deref(),
+                )?
+            } else {
+                router_arc.resolve_language(explicit_lang.as_deref())
+            };
+            let (out, v_ms, seg_warn) = transcribe_with_optional_segmentation(
+                &app_for_worker,
+                &router_arc,
+                &wav_for_worker,
+                &resolved_cfg,
+            )?;
+            Ok::<_, SttError>((resolved_cfg, out, v_ms, seg_warn))
+        })
+        .await
+        .map_err(|err| {
+            SttError::new(
+                SttErrorCode::InternalError,
+                format!("Transcription task failed: {err}"),
+            )
+        })??;
 
     // Clean up temporary WAV file after successful transcription unless DWANI_KEEP_RECORDINGS=1.
     let keep_recordings = std::env::var("DWANI_KEEP_RECORDINGS").as_deref() == Ok("1");
@@ -344,6 +433,7 @@ pub async fn transcribe_recording(
         let _ = fs::remove_file(&validated_wav);
     }
 
+    let post_started = Instant::now();
     let mode = processing_mode.unwrap_or(ProcessingMode::Auto);
     let pipeline = ProcessingPipeline::default();
     let processed = pipeline.process(
@@ -354,6 +444,16 @@ pub async fn transcribe_recording(
         translation_target.as_deref(),
         session_state.inner(),
     );
+    let postprocess_ms = post_started.elapsed().as_millis() as u64;
+    let end_to_end_ms = e2e_started.elapsed().as_millis() as u64;
+    crate::safe_log(&format!(
+        "[TIMING] provider={} vad_ms={} asr_ms={} postprocess_ms={} end_to_end_ms={}",
+        output.provider.as_str(),
+        vad_ms,
+        output.processing_ms,
+        postprocess_ms,
+        end_to_end_ms
+    ));
 
     let raw_text = output.raw_asr_text.unwrap_or(processed.raw_text);
     let cleanup_notice = match (processed.cleanup_notice, &segmentation_warning) {
@@ -366,11 +466,18 @@ pub async fn transcribe_recording(
         text: processed.processed_text,
         raw_text,
         transliterated_transcript: output.transliterated_text,
-        selected_language: lang_cfg.selected_label.to_string(),
+        selected_language: if is_auto {
+            format!("Auto Detect ({})", lang_cfg.selected_label)
+        } else {
+            lang_cfg.selected_label.to_string()
+        },
         whisper_language: lang_cfg.asr_lang.to_string(),
         detected_language: processed.language_detection.detected_language,
         provider: output.provider.as_str().to_string(),
         processing_ms: output.processing_ms,
+        vad_ms,
+        postprocess_ms,
+        end_to_end_ms,
         processing_mode: processed.processing_mode,
         detected_script: processed.script_analysis.primary_script,
         cleanup_status: processed.cleanup_status,

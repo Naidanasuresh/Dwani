@@ -1,0 +1,769 @@
+{
+  "originals_unchanged": true,
+  "audio_metadata": {
+    "TG-BM-01": {
+      "sha256_before": "60cde3372ef28c69b368b62c4947eda9b6cc84aba6293358429fa84a4b447217",
+      "rms_dbfs": -41.57,
+      "peak_dbfs": -20.52,
+      "sha256_after": "60cde3372ef28c69b368b62c4947eda9b6cc84aba6293358429fa84a4b447217"
+    },
+    "TG-BM-02": {
+      "sha256_before": "b913d6e79a5835eb551c6a7a1ad36e1456623dfe1d106c24cc554ad78d2c1f5a",
+      "rms_dbfs": -40.07,
+      "peak_dbfs": -19.31,
+      "sha256_after": "b913d6e79a5835eb551c6a7a1ad36e1456623dfe1d106c24cc554ad78d2c1f5a"
+    },
+    "TG-BM-03": {
+      "sha256_before": "7aa8c6978785d100add24d425209e79dc8038715105dbe6fd0ba5f824d64135d",
+      "rms_dbfs": -42.79,
+      "peak_dbfs": -23.69,
+      "sha256_after": "7aa8c6978785d100add24d425209e79dc8038715105dbe6fd0ba5f824d64135d"
+    },
+    "TG-BM-04": {
+      "sha256_before": "2e1afeef77924c9ea48763c4187f0f1d54a4120f982acd483e061b6747b36bed",
+      "rms_dbfs": -36.65,
+      "peak_dbfs": -13.8,
+      "sha256_after": "2e1afeef77924c9ea48763c4187f0f1d54a4120f982acd483e061b6747b36bed"
+    },
+    "TG-BM-05": {
+      "sha256_before": "829e6018f21abb647b8fbbee0d47e495a241cf16a174ee89f431a016d4ab0148",
+      "rms_dbfs": -40.76,
+      "peak_dbfs": -17.64,
+      "sha256_after": "829e6018f21abb647b8fbbee0d47e495a241cf16a174ee89f431a016d4ab0148"
+    },
+    "TG-BM-06": {
+      "sha256_before": "5211d51c05681e39a9fb66de22d660a9302ca67c5a76145b01d71a28a490671c",
+      "rms_dbfs": -58.74,
+      "peak_dbfs": -29.03,
+      "sha256_after": "5211d51c05681e39a9fb66de22d660a9302ca67c5a76145b01d71a28a490671c"
+    }
+  },
+  "norm_0": {
+    "summary": {
+      "norm_flag": "0",
+      "overall_wer_pct": 24.05,
+      "word_edits": 63,
+      "total_ref_words": 262,
+      "avg_cer_pct": 18.44,
+      "telugu_word_acc_pct": 81.25,
+      "english_word_acc_pct": 73.88,
+      "code_switch_preservation_pct": 69.05,
+      "total_wall_ms": 144035,
+      "total_cpu_ms": 289185,
+      "overall_rtf": 0.712,
+      "peak_ram_mb": 770.3
+    },
+    "utterances": [
+      {
+        "id": "TG-BM-01",
+        "source_id": "AV04",
+        "audio_filename": "rec-1796105169879-2.wav",
+        "duration_s": 27.53,
+        "norm_flag": "0",
+        "file_rms_dbfs": -41.57,
+        "file_peak_dbfs": -20.52,
+        "seg_norm_activated": false,
+        "max_applied_gain_db": 0.0,
+        "seg_input_rms_dbfs": -41.57,
+        "seg_output_rms_dbfs": -41.57,
+        "seg_input_peak_dbfs": -20.52,
+        "seg_output_peak_dbfs": -20.52,
+        "norm_logs": [],
+        "wer_pct": 10.81,
+        "cer_pct": 2.69,
+        "sdi": [
+          3,
+          0,
+          1
+        ],
+        "telugu_word_acc_pct": 91.43,
+        "english_word_acc_pct": 100.0,
+        "code_switch_preservation_pct": 75.0,
+        "wall_ms": 21541,
+        "cpu_ms": 41515,
+        "peak_ram_mb": 766.7,
+        "hypothesis": "nenu prati roju udayam aaru gantalaku nidra lechi vyaayaamam chestaanu aa tarvaata alpaahaaram chesina computer mundu kam koorchuntaanu ee roju maa kotta project gurinchi snehitulato charchinchi konni mukhyamaina maarpulu cheyaalani nirnayinchukunnaanu saayantram aa panini poorti chesi intiki velataanu",
+        "counts": {
+          "tel_match": 32,
+          "tel_total": 35,
+          "eng_match": 2,
+          "eng_total": 2,
+          "switches_preserved": 3,
+          "switches_total": 4
+        },
+        "ref_words": 37
+      },
+      {
+        "id": "TG-BM-02",
+        "source_id": "AV05",
+        "audio_filename": "rec-1796105117848-1.wav",
+        "duration_s": 11.6,
+        "norm_flag": "0",
+        "file_rms_dbfs": -40.07,
+        "file_peak_dbfs": -19.31,
+        "seg_norm_activated": false,
+        "max_applied_gain_db": 0.0,
+        "seg_input_rms_dbfs": -40.07,
+        "seg_output_rms_dbfs": -40.07,
+        "seg_input_peak_dbfs": -19.31,
+        "seg_output_peak_dbfs": -19.31,
+        "norm_logs": [],
+        "wer_pct": 12.5,
+        "cer_pct": 7.56,
+        "sdi": [
+          0,
+          0,
+          2
+        ],
+        "telugu_word_acc_pct": 100.0,
+        "english_word_acc_pct": 100.0,
+        "code_switch_preservation_pct": 100.0,
+        "wall_ms": 7251,
+        "cpu_ms": 15703,
+        "peak_ram_mb": 768.2,
+        "hypothesis": "nenu ee roju udayam tvaragaa lechaanu alpaahaaram chesina tarvaata naa computer lo kotta project pani che pani praarambhinchaanu",
+        "counts": {
+          "tel_match": 14,
+          "tel_total": 14,
+          "eng_match": 2,
+          "eng_total": 2,
+          "switches_preserved": 4,
+          "switches_total": 4
+        },
+        "ref_words": 16
+      },
+      {
+        "id": "TG-BM-03",
+        "source_id": "AV06",
+        "audio_filename": "rec-1796106495453-6.wav",
+        "duration_s": 4.07,
+        "norm_flag": "0",
+        "file_rms_dbfs": -42.79,
+        "file_peak_dbfs": -23.69,
+        "seg_norm_activated": false,
+        "max_applied_gain_db": 0.0,
+        "seg_input_rms_dbfs": -42.79,
+        "seg_output_rms_dbfs": -42.79,
+        "seg_input_peak_dbfs": -23.69,
+        "seg_output_peak_dbfs": -23.69,
+        "norm_logs": [],
+        "wer_pct": 0.0,
+        "cer_pct": 0.0,
+        "sdi": [
+          0,
+          0,
+          0
+        ],
+        "telugu_word_acc_pct": 100.0,
+        "english_word_acc_pct": 100.0,
+        "code_switch_preservation_pct": 100.0,
+        "wall_ms": 5356,
+        "cpu_ms": 8593,
+        "peak_ram_mb": 735.3,
+        "hypothesis": "nenu ivaala office ki veltunnaanu",
+        "counts": {
+          "tel_match": 4,
+          "tel_total": 4,
+          "eng_match": 1,
+          "eng_total": 1,
+          "switches_preserved": 2,
+          "switches_total": 2
+        },
+        "ref_words": 5
+      },
+      {
+        "id": "TG-BM-04",
+        "source_id": "AV01",
+        "audio_filename": "rec-1796105482050-4.wav",
+        "duration_s": 76.64,
+        "norm_flag": "0",
+        "file_rms_dbfs": -36.65,
+        "file_peak_dbfs": -13.8,
+        "seg_norm_activated": false,
+        "max_applied_gain_db": 0.0,
+        "seg_input_rms_dbfs": -36.65,
+        "seg_output_rms_dbfs": -36.65,
+        "seg_input_peak_dbfs": -13.8,
+        "seg_output_peak_dbfs": -13.8,
+        "norm_logs": [],
+        "wer_pct": 3.0,
+        "cer_pct": 1.87,
+        "sdi": [
+          2,
+          0,
+          1
+        ],
+        "telugu_word_acc_pct": 97.14,
+        "english_word_acc_pct": 98.46,
+        "code_switch_preservation_pct": 94.64,
+        "wall_ms": 58645,
+        "cpu_ms": 118843,
+        "peak_ram_mb": 770.3,
+        "hypothesis": "nenu Dwani ane multilingual voice typing application develop chestunnaanu ee application Windows and Android platforms lo work avvaali user e application lo unnaa sare keyboard shortcut press chesi voice typing start cheyagaligi cheyagalagaali speech recognition kosam Telugu language ki IndicConformer use chestunnaamu English language ki Whisper use chestunnaamu English recognition improve cheyadaaniki Telugu speech ni Roman English script loki convert chestunnaamu long audio recordings ni Silero VAD use chesi multiple segments gaa divide chestunnaamu prati segment ni sequential gaa process chesi final transcript correct order lo combine cheyyaali important gaa original audio recording preserve cheyaali duplicate words or missing sentence undakoodadu",
+        "counts": {
+          "tel_match": 34,
+          "tel_total": 35,
+          "eng_match": 64,
+          "eng_total": 65,
+          "switches_preserved": 53,
+          "switches_total": 56
+        },
+        "ref_words": 100
+      },
+      {
+        "id": "TG-BM-05",
+        "source_id": "AV02",
+        "audio_filename": "rec-1796105265590-3.wav",
+        "duration_s": 39.65,
+        "norm_flag": "0",
+        "file_rms_dbfs": -40.76,
+        "file_peak_dbfs": -17.64,
+        "seg_norm_activated": false,
+        "max_applied_gain_db": 0.0,
+        "seg_input_rms_dbfs": -40.76,
+        "seg_output_rms_dbfs": -40.76,
+        "seg_input_peak_dbfs": -17.64,
+        "seg_output_peak_dbfs": -17.64,
+        "norm_logs": [],
+        "wer_pct": 21.05,
+        "cer_pct": 11.59,
+        "sdi": [
+          8,
+          4,
+          0
+        ],
+        "telugu_word_acc_pct": 85.0,
+        "english_word_acc_pct": 75.68,
+        "code_switch_preservation_pct": 71.88,
+        "wall_ms": 26354,
+        "cpu_ms": 53406,
+        "peak_ram_mb": 769.5,
+        "hypothesis": "nenu ivaala morning Dwani application meeda work chestunnaanu mana application lo voice typing feature ni improve cheyaali yoor Telugu and inglee mikgaa maatlaadinappudu rikja chesi Roman English lo output ivvaali manee kosam speech recognition model accuracy ni test chesi test chestunnaanu technical words k React res database and API correct gaa recognize avvaali",
+        "counts": {
+          "tel_match": 17,
+          "tel_total": 20,
+          "eng_match": 28,
+          "eng_total": 37,
+          "switches_preserved": 23,
+          "switches_total": 32
+        },
+        "ref_words": 57
+      },
+      {
+        "id": "TG-BM-06",
+        "source_id": "AV03",
+        "audio_filename": "rec-1796062357898-4.wav",
+        "duration_s": 42.69,
+        "norm_flag": "0",
+        "file_rms_dbfs": -58.74,
+        "file_peak_dbfs": -29.03,
+        "seg_norm_activated": false,
+        "max_applied_gain_db": 0.0,
+        "seg_input_rms_dbfs": -58.74,
+        "seg_output_rms_dbfs": -58.74,
+        "seg_input_peak_dbfs": -29.03,
+        "seg_output_peak_dbfs": -29.03,
+        "norm_logs": [],
+        "wer_pct": 89.36,
+        "cer_pct": 86.94,
+        "sdi": [
+          4,
+          38,
+          0
+        ],
+        "telugu_word_acc_pct": 15.0,
+        "english_word_acc_pct": 7.41,
+        "code_switch_preservation_pct": 7.14,
+        "wall_ms": 24888,
+        "cpu_ms": 51125,
+        "peak_ram_mb": 767.6,
+        "hypothesis": "nenu ivaala morning office ki vel ma gu adng",
+        "counts": {
+          "tel_match": 3,
+          "tel_total": 20,
+          "eng_match": 2,
+          "eng_total": 27,
+          "switches_preserved": 2,
+          "switches_total": 28
+        },
+        "ref_words": 47
+      }
+    ]
+  },
+  "norm_1": {
+    "summary": {
+      "norm_flag": "1",
+      "overall_wer_pct": 11.83,
+      "word_edits": 31,
+      "total_ref_words": 262,
+      "avg_cer_pct": 5.98,
+      "telugu_word_acc_pct": 92.97,
+      "english_word_acc_pct": 86.57,
+      "code_switch_preservation_pct": 80.95,
+      "total_wall_ms": 149914,
+      "total_cpu_ms": 303124,
+      "overall_rtf": 0.741,
+      "peak_ram_mb": 770.1
+    },
+    "utterances": [
+      {
+        "id": "TG-BM-01",
+        "source_id": "AV04",
+        "audio_filename": "rec-1796105169879-2.wav",
+        "duration_s": 27.53,
+        "norm_flag": "1",
+        "file_rms_dbfs": -41.57,
+        "file_peak_dbfs": -20.52,
+        "seg_norm_activated": false,
+        "max_applied_gain_db": 0.0,
+        "seg_input_rms_dbfs": -41.7,
+        "seg_output_rms_dbfs": -41.7,
+        "seg_input_peak_dbfs": -20.5,
+        "seg_output_peak_dbfs": -20.5,
+        "norm_logs": [
+          {
+            "segment": 0,
+            "activated": false,
+            "gain_db": 0.0,
+            "input_rms_db": -40.2,
+            "output_rms_db": -40.2,
+            "input_peak_db": -20.5,
+            "output_peak_db": -20.5,
+            "reason": "skipped_normal_volume"
+          },
+          {
+            "segment": 1,
+            "activated": false,
+            "gain_db": 0.0,
+            "input_rms_db": -43.3,
+            "output_rms_db": -43.3,
+            "input_peak_db": -21.6,
+            "output_peak_db": -21.6,
+            "reason": "skipped_normal_volume"
+          },
+          {
+            "segment": 2,
+            "activated": false,
+            "gain_db": 0.0,
+            "input_rms_db": -41.7,
+            "output_rms_db": -41.7,
+            "input_peak_db": -20.7,
+            "output_peak_db": -20.7,
+            "reason": "skipped_normal_volume"
+          }
+        ],
+        "wer_pct": 10.81,
+        "cer_pct": 2.69,
+        "sdi": [
+          3,
+          0,
+          1
+        ],
+        "telugu_word_acc_pct": 91.43,
+        "english_word_acc_pct": 100.0,
+        "code_switch_preservation_pct": 75.0,
+        "wall_ms": 19120,
+        "cpu_ms": 41500,
+        "peak_ram_mb": 767.3,
+        "hypothesis": "nenu prati roju udayam aaru gantalaku nidra lechi vyaayaamam chestaanu aa tarvaata alpaahaaram chesina computer mundu kam koorchuntaanu ee roju maa kotta project gurinchi snehitulato charchinchi konni mukhyamaina maarpulu cheyaalani nirnayinchukunnaanu saayantram aa panini poorti chesi intiki velataanu",
+        "counts": {
+          "tel_match": 32,
+          "tel_total": 35,
+          "eng_match": 2,
+          "eng_total": 2,
+          "switches_preserved": 3,
+          "switches_total": 4
+        },
+        "ref_words": 37
+      },
+      {
+        "id": "TG-BM-02",
+        "source_id": "AV05",
+        "audio_filename": "rec-1796105117848-1.wav",
+        "duration_s": 11.6,
+        "norm_flag": "1",
+        "file_rms_dbfs": -40.07,
+        "file_peak_dbfs": -19.31,
+        "seg_norm_activated": false,
+        "max_applied_gain_db": 0.0,
+        "seg_input_rms_dbfs": -40.07,
+        "seg_output_rms_dbfs": -40.07,
+        "seg_input_peak_dbfs": -19.31,
+        "seg_output_peak_dbfs": -19.31,
+        "norm_logs": [],
+        "wer_pct": 12.5,
+        "cer_pct": 7.56,
+        "sdi": [
+          0,
+          0,
+          2
+        ],
+        "telugu_word_acc_pct": 100.0,
+        "english_word_acc_pct": 100.0,
+        "code_switch_preservation_pct": 100.0,
+        "wall_ms": 7242,
+        "cpu_ms": 17000,
+        "peak_ram_mb": 766.1,
+        "hypothesis": "nenu ee roju udayam tvaragaa lechaanu alpaahaaram chesina tarvaata naa computer lo kotta project pani che pani praarambhinchaanu",
+        "counts": {
+          "tel_match": 14,
+          "tel_total": 14,
+          "eng_match": 2,
+          "eng_total": 2,
+          "switches_preserved": 4,
+          "switches_total": 4
+        },
+        "ref_words": 16
+      },
+      {
+        "id": "TG-BM-03",
+        "source_id": "AV06",
+        "audio_filename": "rec-1796106495453-6.wav",
+        "duration_s": 4.07,
+        "norm_flag": "1",
+        "file_rms_dbfs": -42.79,
+        "file_peak_dbfs": -23.69,
+        "seg_norm_activated": false,
+        "max_applied_gain_db": 0.0,
+        "seg_input_rms_dbfs": -42.79,
+        "seg_output_rms_dbfs": -42.79,
+        "seg_input_peak_dbfs": -23.69,
+        "seg_output_peak_dbfs": -23.69,
+        "norm_logs": [],
+        "wer_pct": 0.0,
+        "cer_pct": 0.0,
+        "sdi": [
+          0,
+          0,
+          0
+        ],
+        "telugu_word_acc_pct": 100.0,
+        "english_word_acc_pct": 100.0,
+        "code_switch_preservation_pct": 100.0,
+        "wall_ms": 5054,
+        "cpu_ms": 8484,
+        "peak_ram_mb": 735.4,
+        "hypothesis": "nenu ivaala office ki veltunnaanu",
+        "counts": {
+          "tel_match": 4,
+          "tel_total": 4,
+          "eng_match": 1,
+          "eng_total": 1,
+          "switches_preserved": 2,
+          "switches_total": 2
+        },
+        "ref_words": 5
+      },
+      {
+        "id": "TG-BM-04",
+        "source_id": "AV01",
+        "audio_filename": "rec-1796105482050-4.wav",
+        "duration_s": 76.64,
+        "norm_flag": "1",
+        "file_rms_dbfs": -36.65,
+        "file_peak_dbfs": -13.8,
+        "seg_norm_activated": false,
+        "max_applied_gain_db": 0.0,
+        "seg_input_rms_dbfs": -36.7,
+        "seg_output_rms_dbfs": -36.7,
+        "seg_input_peak_dbfs": -13.8,
+        "seg_output_peak_dbfs": -13.8,
+        "norm_logs": [
+          {
+            "segment": 0,
+            "activated": false,
+            "gain_db": 0.0,
+            "input_rms_db": -37.6,
+            "output_rms_db": -37.6,
+            "input_peak_db": -15.3,
+            "output_peak_db": -15.3,
+            "reason": "skipped_normal_volume"
+          },
+          {
+            "segment": 1,
+            "activated": false,
+            "gain_db": 0.0,
+            "input_rms_db": -39.6,
+            "output_rms_db": -39.6,
+            "input_peak_db": -19.3,
+            "output_peak_db": -19.3,
+            "reason": "skipped_normal_volume"
+          },
+          {
+            "segment": 2,
+            "activated": false,
+            "gain_db": 0.0,
+            "input_rms_db": -36.4,
+            "output_rms_db": -36.4,
+            "input_peak_db": -14.6,
+            "output_peak_db": -14.6,
+            "reason": "skipped_normal_volume"
+          },
+          {
+            "segment": 3,
+            "activated": false,
+            "gain_db": 0.0,
+            "input_rms_db": -38.2,
+            "output_rms_db": -38.2,
+            "input_peak_db": -17.3,
+            "output_peak_db": -17.3,
+            "reason": "skipped_normal_volume"
+          },
+          {
+            "segment": 4,
+            "activated": false,
+            "gain_db": 0.0,
+            "input_rms_db": -33.6,
+            "output_rms_db": -33.6,
+            "input_peak_db": -13.8,
+            "output_peak_db": -13.8,
+            "reason": "skipped_normal_volume"
+          },
+          {
+            "segment": 5,
+            "activated": false,
+            "gain_db": 0.0,
+            "input_rms_db": -38.5,
+            "output_rms_db": -38.5,
+            "input_peak_db": -17.3,
+            "output_peak_db": -17.3,
+            "reason": "skipped_normal_volume"
+          },
+          {
+            "segment": 6,
+            "activated": false,
+            "gain_db": 0.0,
+            "input_rms_db": -38.1,
+            "output_rms_db": -38.1,
+            "input_peak_db": -18.1,
+            "output_peak_db": -18.1,
+            "reason": "skipped_normal_volume"
+          },
+          {
+            "segment": 7,
+            "activated": false,
+            "gain_db": 0.0,
+            "input_rms_db": -37.8,
+            "output_rms_db": -37.8,
+            "input_peak_db": -17.3,
+            "output_peak_db": -17.3,
+            "reason": "skipped_normal_volume"
+          },
+          {
+            "segment": 8,
+            "activated": false,
+            "gain_db": 0.0,
+            "input_rms_db": -33.9,
+            "output_rms_db": -33.9,
+            "input_peak_db": -16.3,
+            "output_peak_db": -16.3,
+            "reason": "skipped_normal_volume"
+          },
+          {
+            "segment": 9,
+            "activated": false,
+            "gain_db": 0.0,
+            "input_rms_db": -33.5,
+            "output_rms_db": -33.5,
+            "input_peak_db": -15.0,
+            "output_peak_db": -15.0,
+            "reason": "skipped_normal_volume"
+          }
+        ],
+        "wer_pct": 3.0,
+        "cer_pct": 1.87,
+        "sdi": [
+          2,
+          0,
+          1
+        ],
+        "telugu_word_acc_pct": 97.14,
+        "english_word_acc_pct": 98.46,
+        "code_switch_preservation_pct": 94.64,
+        "wall_ms": 62881,
+        "cpu_ms": 124656,
+        "peak_ram_mb": 770.1,
+        "hypothesis": "nenu Dwani ane multilingual voice typing application develop chestunnaanu ee application Windows and Android platforms lo work avvaali user e application lo unnaa sare keyboard shortcut press chesi voice typing start cheyagaligi cheyagalagaali speech recognition kosam Telugu language ki IndicConformer use chestunnaamu English language ki Whisper use chestunnaamu English recognition improve cheyadaaniki Telugu speech ni Roman English script loki convert chestunnaamu long audio recordings ni Silero VAD use chesi multiple segments gaa divide chestunnaamu prati segment ni sequential gaa process chesi final transcript correct order lo combine cheyyaali important gaa original audio recording preserve cheyaali duplicate words or missing sentence undakoodadu",
+        "counts": {
+          "tel_match": 34,
+          "tel_total": 35,
+          "eng_match": 64,
+          "eng_total": 65,
+          "switches_preserved": 53,
+          "switches_total": 56
+        },
+        "ref_words": 100
+      },
+      {
+        "id": "TG-BM-05",
+        "source_id": "AV02",
+        "audio_filename": "rec-1796105265590-3.wav",
+        "duration_s": 39.65,
+        "norm_flag": "1",
+        "file_rms_dbfs": -40.76,
+        "file_peak_dbfs": -17.64,
+        "seg_norm_activated": false,
+        "max_applied_gain_db": 0.0,
+        "seg_input_rms_dbfs": -40.4,
+        "seg_output_rms_dbfs": -40.4,
+        "seg_input_peak_dbfs": -17.6,
+        "seg_output_peak_dbfs": -17.6,
+        "norm_logs": [
+          {
+            "segment": 0,
+            "activated": false,
+            "gain_db": 0.0,
+            "input_rms_db": -38.9,
+            "output_rms_db": -38.9,
+            "input_peak_db": -17.6,
+            "output_peak_db": -17.6,
+            "reason": "skipped_normal_volume"
+          },
+          {
+            "segment": 1,
+            "activated": false,
+            "gain_db": 0.0,
+            "input_rms_db": -42.5,
+            "output_rms_db": -42.5,
+            "input_peak_db": -19.8,
+            "output_peak_db": -19.8,
+            "reason": "skipped_normal_volume"
+          },
+          {
+            "segment": 2,
+            "activated": false,
+            "gain_db": 0.0,
+            "input_rms_db": -43.2,
+            "output_rms_db": -43.2,
+            "input_peak_db": -21.1,
+            "output_peak_db": -21.1,
+            "reason": "skipped_normal_volume"
+          },
+          {
+            "segment": 3,
+            "activated": false,
+            "gain_db": 0.0,
+            "input_rms_db": -37.6,
+            "output_rms_db": -37.6,
+            "input_peak_db": -20.4,
+            "output_peak_db": -20.4,
+            "reason": "skipped_normal_volume"
+          },
+          {
+            "segment": 4,
+            "activated": false,
+            "gain_db": 0.0,
+            "input_rms_db": -39.8,
+            "output_rms_db": -39.8,
+            "input_peak_db": -21.8,
+            "output_peak_db": -21.8,
+            "reason": "skipped_normal_volume"
+          }
+        ],
+        "wer_pct": 21.05,
+        "cer_pct": 11.59,
+        "sdi": [
+          8,
+          4,
+          0
+        ],
+        "telugu_word_acc_pct": 85.0,
+        "english_word_acc_pct": 75.68,
+        "code_switch_preservation_pct": 71.88,
+        "wall_ms": 30825,
+        "cpu_ms": 60375,
+        "peak_ram_mb": 768.4,
+        "hypothesis": "nenu ivaala morning Dwani application meeda work chestunnaanu mana application lo voice typing feature ni improve cheyaali yoor Telugu and inglee mikgaa maatlaadinappudu rikja chesi Roman English lo output ivvaali manee kosam speech recognition model accuracy ni test chesi test chestunnaanu technical words k React res database and API correct gaa recognize avvaali",
+        "counts": {
+          "tel_match": 17,
+          "tel_total": 20,
+          "eng_match": 28,
+          "eng_total": 37,
+          "switches_preserved": 23,
+          "switches_total": 32
+        },
+        "ref_words": 57
+      },
+      {
+        "id": "TG-BM-06",
+        "source_id": "AV03",
+        "audio_filename": "rec-1796062357898-4.wav",
+        "duration_s": 42.69,
+        "norm_flag": "1",
+        "file_rms_dbfs": -58.74,
+        "file_peak_dbfs": -29.03,
+        "seg_norm_activated": true,
+        "max_applied_gain_db": 24.0,
+        "seg_input_rms_dbfs": -57.9,
+        "seg_output_rms_dbfs": -33.9,
+        "seg_input_peak_dbfs": -29.0,
+        "seg_output_peak_dbfs": -5.0,
+        "norm_logs": [
+          {
+            "segment": 0,
+            "activated": true,
+            "gain_db": 24.0,
+            "input_rms_db": -52.7,
+            "output_rms_db": -28.7,
+            "input_peak_db": -29.0,
+            "output_peak_db": -5.0,
+            "reason": "activated_quiet_speech"
+          },
+          {
+            "segment": 1,
+            "activated": true,
+            "gain_db": 24.0,
+            "input_rms_db": -59.4,
+            "output_rms_db": -35.4,
+            "input_peak_db": -36.3,
+            "output_peak_db": -12.3,
+            "reason": "activated_quiet_speech"
+          },
+          {
+            "segment": 2,
+            "activated": true,
+            "gain_db": 24.0,
+            "input_rms_db": -64.1,
+            "output_rms_db": -40.1,
+            "input_peak_db": -40.1,
+            "output_peak_db": -16.1,
+            "reason": "activated_quiet_speech"
+          },
+          {
+            "segment": 3,
+            "activated": true,
+            "gain_db": 24.0,
+            "input_rms_db": -55.5,
+            "output_rms_db": -31.5,
+            "input_peak_db": -32.8,
+            "output_peak_db": -8.8,
+            "reason": "activated_quiet_speech"
+          }
+        ],
+        "wer_pct": 21.28,
+        "cer_pct": 12.17,
+        "sdi": [
+          9,
+          1,
+          0
+        ],
+        "telugu_word_acc_pct": 90.0,
+        "english_word_acc_pct": 70.37,
+        "code_switch_preservation_pct": 60.71,
+        "wall_ms": 24792,
+        "cpu_ms": 51109,
+        "peak_ram_mb": 769.0,
+        "hypothesis": "nenu ivaala morning office ki velli mari project meeda work chestunnaa chestaanu mana application lo voice typing phyoochar improve cheyaali Telugu and English mikd gaa maatlaadinappudu correct gaa chesi Roman English lo aautput ivvaali long recording ni smaal segments gaa divide chesi tansripshan va improve cheyaali",
+        "counts": {
+          "tel_match": 18,
+          "tel_total": 20,
+          "eng_match": 19,
+          "eng_total": 27,
+          "switches_preserved": 17,
+          "switches_total": 28
+        },
+        "ref_words": 47
+      }
+    ]
+  }
+}

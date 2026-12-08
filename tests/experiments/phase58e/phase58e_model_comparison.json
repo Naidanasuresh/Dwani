@@ -1,0 +1,365 @@
+{
+  "aggregate": {
+    "indic": {
+      "wer": 27.9,
+      "cer": 21.5,
+      "eng_acc": 66.4,
+      "tel_acc": 81.2,
+      "word_edits": 73,
+      "ref_words": 262
+    },
+    "whisper": {
+      "wer": 79.8,
+      "cer": 56.1,
+      "eng_acc": 41.8,
+      "tel_acc": 6.2,
+      "word_edits": 209,
+      "ref_words": 262
+    },
+    "fusion_a": {
+      "wer": 29.0,
+      "cer": 21.8,
+      "eng_acc": 66.4,
+      "tel_acc": 78.9,
+      "word_edits": 76,
+      "ref_words": 262
+    },
+    "fusion_b": {
+      "wer": 31.3,
+      "cer": 22.2,
+      "eng_acc": 66.4,
+      "tel_acc": 74.2,
+      "word_edits": 82,
+      "ref_words": 262
+    },
+    "fusion_c": {
+      "wer": 31.3,
+      "cer": 22.2,
+      "eng_acc": 66.4,
+      "tel_acc": 74.2,
+      "word_edits": 82,
+      "ref_words": 262
+    }
+  },
+  "seq_vs_parallel": {
+    "test_wav": "rec-1796105265590-3.wav",
+    "sequential_ms": 83075,
+    "sequential_peak_mb": 976.3,
+    "parallel_ms": 46916,
+    "parallel_peak_mb": 1745.3
+  },
+  "recordings": [
+    {
+      "id": "AV01",
+      "category": "software_development",
+      "wav": "rec-1796105482050-4.wav",
+      "duration_s": 76.64,
+      "indic_ms": 131173,
+      "indic_peak_mb": 770.4,
+      "indic_segs": 10,
+      "indic_raw_te": "నేను ధ్వని అనే మల్టీలింగల్ వైస్ టైపింగ్ అప్లికేషన్ డెవలప్ చేస్తున్నాను ఈ అప్లికేషన్ విండోస్ అండ్ ఆండ్రాయిడ్ ప్లాట్ఫామ్స్ లో వర్క్ అవ్వాలి యూజర్ ఏ అప్లికేషన్ లో ఉన్నా సరే కీబోర్డ్ షార్ట్ కట్ ప్రెస్ చేసి వాయిస్ టైపింగ్ స్టార్ట్ చేయగలిగి చేయగలగాలి స్పీచ్ రికగ్నైజేషన్ కోసం తెలుగు లాంగ్వేజ్ కి ఇండిక్ కన్ఫర్మర్ యూజ్ చేస్తున్నాము ఇంగ్లీష్ లాంగ్వేజ్ కి ఎస్పర్ యూజ్ చేస్తున్నాము ఇంగ్లీష్ రికగ్నైజేషన్ ఇంప్రూవ్ చేయడానికి తెలుగు స్పీచ్ ని రోమన్ ఇంగ్లీష్ స్క్రిప్ట్ లోకి కన్వర్ట్ చేస్తున్నాము లాంగ్ ఆడియో రికార్డింగ్స్ ని సి సిలేలో వడ్ యూస్ చేసి మల్టిపుల్ సెగ్మెంట్స్ గా డివైడ్ చేస్తున్నాము ప్రతి సెగ్మెంట్ ని సీక్వెన్షియల్ గా ప్రాసెస్ చేసి ఫైల్ల్ ట్రాన్స్క్రిప్ట్ కరెక్ట్ ఆర్డర్ లో కంబైన్ చెయ్యాలి ఇంపార్టెంట్ గా ఒరిజినల్ ఆడియోిక రికార్డింగ్ ప్రిజర్వ్ చెయాలి డూప్లికేట్ వర్డ్స్ ఆర్ మిస్సింగ్ సెంటెన్స్ ఉండకూడదు",
+      "indic_roman": "nenu dhvani ane malteelingal vais taiping aplikeshan devalap chestunnaanu ee aplikeshan vindos and aandraayid plaatphaams lo vark avvaali yoojar e aplikeshan lo unnaa sare keebord shaart kat pres chesi vaayis taiping staart cheyagaligi cheyagalagaali speech rikagnaijeshan kosam telugu laangvej ki indik kanpharmar yooj chestunnaamu ingleesh laangvej ki espar yooj chestunnaamu ingleesh rikagnaijeshan improov cheyadaaniki telugu speech ni roman ingleesh skript loki kanvart chestunnaamu laang aadiyo rikaardings ni si silelo vad yoos chesi maltipul segments gaa divaid chestunnaamu prati segment ni seekvenshiyal gaa praases chesi phaill traanskript karekt aardar lo kambain cheyyaali impaartent gaa orijinal aadiyoka rikaarding prijarv cheyaali doopliket vards aar missing sentens undakoodadu",
+      "whisper_ms": 23638,
+      "whisper_peak_mb": 978.0,
+      "whisper_raw": "Nenu Dwaniane multilingual voice typing application develop chestunnanu. is is",
+      "seq_total_ms": 154811,
+      "scores": {
+        "indic": {
+          "wer": 3.0,
+          "cer": 1.9,
+          "eng_acc": 98.5,
+          "tel_acc": 97.1,
+          "output": "nenu Dwani ane multilingual voice typing application develop chestunnaanu ee application Windows and Android platforms lo work avvaali user e application lo unnaa sare keyboard shortcut press chesi voice typing start cheyagaligi cheyagalagaali speech recognition kosam Telugu language ki IndicConformer use chestunnaamu English language ki Whisper use chestunnaamu English recognition improve cheyadaaniki Telugu speech ni Roman English script loki convert chestunnaamu long audio recordings ni Silero VAD use chesi multiple segments gaa divide chestunnaamu prati segment ni sequential gaa process chesi final transcript correct order lo combine cheyyaali important gaa original audio recording preserve cheyaali duplicate words or missing sentence undakoodadu"
+        },
+        "whisper": {
+          "wer": 94.0,
+          "cer": 89.7,
+          "eng_acc": 7.7,
+          "tel_acc": 2.9,
+          "output": "Nenu Dwaniane multilingual voice typing application develop chestunnanu. is is"
+        },
+        "fusion_a": {
+          "wer": 3.0,
+          "cer": 1.9,
+          "eng_acc": 98.5,
+          "tel_acc": 97.1,
+          "output": "nenu Dwani ane multilingual voice typing application develop chestunnaanu ee application Windows and Android platforms lo work avvaali user e application lo unnaa sare keyboard shortcut press chesi voice typing start cheyagaligi cheyagalagaali speech recognition kosam Telugu language ki IndicConformer use chestunnaamu English language ki Whisper use chestunnaamu English recognition improve cheyadaaniki Telugu speech ni Roman English script loki convert chestunnaamu long audio recordings ni Silero VAD use chesi multiple segments gaa divide chestunnaamu prati segment ni sequential gaa process chesi final transcript correct order lo combine cheyyaali important gaa original audio recording preserve cheyaali duplicate words or missing sentence undakoodadu"
+        },
+        "fusion_b": {
+          "wer": 4.0,
+          "cer": 2.0,
+          "eng_acc": 98.5,
+          "tel_acc": 94.3,
+          "output": "Nenu Dwani ane multilingual voice typing application develop chestunnanu ee application Windows and Android platforms lo work avvaali user e application lo unnaa sare keyboard shortcut press chesi voice typing start cheyagaligi cheyagalagaali speech recognition kosam Telugu language ki IndicConformer use chestunnaamu English language ki Whisper use chestunnaamu English recognition improve cheyadaaniki Telugu speech ni Roman English script loki convert chestunnaamu long audio recordings ni Silero VAD use chesi multiple segments gaa divide chestunnaamu prati segment ni sequential gaa process chesi final transcript correct order lo combine cheyyaali important gaa original audio recording preserve cheyaali duplicate words or missing sentence undakoodadu"
+        },
+        "fusion_c": {
+          "wer": 4.0,
+          "cer": 2.0,
+          "eng_acc": 98.5,
+          "tel_acc": 94.3,
+          "output": "Nenu Dwani ane multilingual voice typing application develop chestunnanu ee application Windows and Android platforms lo work avvaali user e application lo unnaa sare keyboard shortcut press chesi voice typing start cheyagaligi cheyagalagaali speech recognition kosam Telugu language ki IndicConformer use chestunnaamu English language ki Whisper use chestunnaamu English recognition improve cheyadaaniki Telugu speech ni Roman English script loki convert chestunnaamu long audio recordings ni Silero VAD use chesi multiple segments gaa divide chestunnaamu prati segment ni sequential gaa process chesi final transcript correct order lo combine cheyyaali important gaa original audio recording preserve cheyaali duplicate words or missing sentence undakoodadu"
+        }
+      }
+    },
+    {
+      "id": "AV02",
+      "category": "software_development",
+      "wav": "rec-1796105265590-3.wav",
+      "duration_s": 39.65,
+      "indic_ms": 64390,
+      "indic_peak_mb": 769.3,
+      "indic_segs": 5,
+      "indic_raw_te": "నేను ఇవాళ మార్నింగ్ ధ్వని అప్లికేషన్ మీద వర్క్ చేస్తున్నాను మన అప్లికేషన్ లో వాయిస్ టైపింగ్ ీచర్ ని ఇంప్రూవ్ చేయాలి యూర్ తెలుగు అండ్ ఇంగ్లీ మిక్గా మాట్లాడినప్పుడుె రిక్ైజ చేసి రోమన్ ఇంగ్లీష్ లో అఔట్ట్ ఇవ్వాలి మనీ కోసం స్పీచ్ రికగ్నైజేషన్ మోడల్ యాక్యురెసీ ని టెస్ట్ చేసి టెస్ట్ చేస్తున్నాను టెక్నికల్ వడ్స్ ైక్ రియాక్ట్ రెస్ౌ డేటా బేస్ అండ్ ఏపీఐ కరెక్ట్ గా రికగ్నైజ్ అవ్వాలి",
+      "indic_roman": "nenu ivaala maarning dhvani aplikeshan meeda vark chestunnaanu mana aplikeshan lo vaayis taiping char ni improov cheyaali yoor telugu and inglee mikgaa maatlaadinappudu rikja chesi roman ingleesh lo aautt ivvaali manee kosam speech rikagnaijeshan modal yaakyuresee ni test chesi test chestunnaanu teknikal vads k riyaakt res detaa bes and epeeai karekt gaa rikagnaij avvaali",
+      "whisper_ms": 16607,
+      "whisper_peak_mb": 975.8,
+      "whisper_raw": "I am working on Dwani application this morning. I want to improve voice typing in our application. When the user speaks Telugu and English, I have to recognize it correctly and output it in Roman English. I am testing Dwani for speech recognition, model accuracy. Technical Words like React, Rust, Tauri, Database and ABA correctly recognize awari.",
+      "seq_total_ms": 80997,
+      "scores": {
+        "indic": {
+          "wer": 35.1,
+          "cer": 20.2,
+          "eng_acc": 54.1,
+          "tel_acc": 85.0,
+          "output": "nenu ivaala morning Dwani application meeda work chestunnaanu mana application lo voice typing char ni improve cheyaali yoor Telugu and inglee mikgaa maatlaadinappudu rikja chesi Roman English lo aautt ivvaali manee kosam speech recognition modal yaakyuresee ni test chesi test chestunnaanu teknikal vads k riyaakt res database and API correct gaa rikagnaij avvaali"
+        },
+        "whisper": {
+          "wer": 68.4,
+          "cer": 45.8,
+          "eng_acc": 67.6,
+          "tel_acc": 0.0,
+          "output": "I am working on Dwani application this morning. I want to improve voice typing in our application. When the user speaks Telugu and English, I have to recognize it correctly and output it in Roman English. I am testing Dwani for speech recognition, model accuracy. Technical Words like React, Rust, Tauri, Database and ABA correctly recognize awari."
+        },
+        "fusion_a": {
+          "wer": 35.1,
+          "cer": 20.2,
+          "eng_acc": 54.1,
+          "tel_acc": 85.0,
+          "output": "nenu ivaala morning Dwani application meeda work chestunnaanu mana application lo voice typing char ni improve cheyaali yoor Telugu and inglee mikgaa maatlaadinappudu rikja chesi Roman English lo aautt ivvaali manee kosam speech recognition modal yaakyuresee ni test chesi test chestunnaanu teknikal vads k riyaakt res database and API correct gaa rikagnaij avvaali"
+        },
+        "fusion_b": {
+          "wer": 35.1,
+          "cer": 20.2,
+          "eng_acc": 54.1,
+          "tel_acc": 85.0,
+          "output": "nenu ivaala morning Dwani application meeda work chestunnaanu mana application lo voice typing char ni improve cheyaali yoor Telugu and inglee mikgaa maatlaadinappudu rikja chesi Roman English lo aautt ivvaali manee kosam speech recognition modal yaakyuresee ni test chesi test chestunnaanu teknikal vads k riyaakt res Database and API correct gaa rikagnaij avvaali"
+        },
+        "fusion_c": {
+          "wer": 35.1,
+          "cer": 20.2,
+          "eng_acc": 54.1,
+          "tel_acc": 85.0,
+          "output": "nenu ivaala morning Dwani application meeda work chestunnaanu mana application lo voice typing char ni improve cheyaali yoor Telugu and inglee mikgaa maatlaadinappudu rikja chesi Roman English lo aautt ivvaali manee kosam speech recognition modal yaakyuresee ni test chesi test chestunnaanu teknikal vads k riyaakt res database and API correct gaa rikagnaij avvaali"
+        }
+      }
+    },
+    {
+      "id": "AV03",
+      "category": "natural_code_mixed_quiet",
+      "wav": "rec-1796062357898-4.wav",
+      "duration_s": 42.69,
+      "indic_ms": 51920,
+      "indic_peak_mb": 770.2,
+      "indic_segs": 4,
+      "indic_raw_te": "నేను ఇవాళ మార్నింగ్ ఆఫీస్ కి వెళ్ మ గు అడ్ంగ్",
+      "indic_roman": "nenu ivaala maarning aaphees ki vel ma gu adng",
+      "whisper_ms": 16924,
+      "whisper_peak_mb": 975.7,
+      "whisper_raw": "Neel evala morning office ke willi, Dwani project made a work chestunnanu. Man application lo wise typing feature improve chaiyali. Telugu and English mixed ga martlaadana pudu. Karattega recognize chasi, Roman English lo output kavali. Long recording ni, small segments ga divide chasi, chaiyali.",
+      "seq_total_ms": 68844,
+      "scores": {
+        "indic": {
+          "wer": 89.4,
+          "cer": 86.9,
+          "eng_acc": 7.4,
+          "tel_acc": 15.0,
+          "output": "nenu ivaala morning office ki vel ma gu adng"
+        },
+        "whisper": {
+          "wer": 48.9,
+          "cer": 24.6,
+          "eng_acc": 81.5,
+          "tel_acc": 15.0,
+          "output": "Neel evala morning office ke willi, Dwani project made a work chestunnanu. Man application lo wise typing feature improve chaiyali. Telugu and English mixed ga martlaadana pudu. Karattega recognize chasi, Roman English lo output kavali. Long recording ni, small segments ga divide chasi, chaiyali."
+        },
+        "fusion_a": {
+          "wer": 89.4,
+          "cer": 86.9,
+          "eng_acc": 7.4,
+          "tel_acc": 15.0,
+          "output": "nenu ivaala morning office ki vel ma gu adng"
+        },
+        "fusion_b": {
+          "wer": 89.4,
+          "cer": 86.9,
+          "eng_acc": 7.4,
+          "tel_acc": 15.0,
+          "output": "nenu ivaala morning office ki vel ma gu adng"
+        },
+        "fusion_c": {
+          "wer": 89.4,
+          "cer": 86.9,
+          "eng_acc": 7.4,
+          "tel_acc": 15.0,
+          "output": "nenu ivaala morning office ki vel ma gu adng"
+        }
+      }
+    },
+    {
+      "id": "AV04",
+      "category": "everyday_conversation",
+      "wav": "rec-1796105169879-2.wav",
+      "duration_s": 27.53,
+      "indic_ms": 41523,
+      "indic_peak_mb": 767.3,
+      "indic_segs": 3,
+      "indic_raw_te": "నేను ప్రతి రోజు ఉదయం ఆరు గంటలకు నిద్ర లేచి వ్యాయామం చేస్తాను ఆ తర్వాత అల్పాహారం చేసిన కంప్యూటర్ ముందు కం కూర్చుంటాను ఈ రోజు మా కొత్త ప్రాజెక్ట్ గురించి స్నేహితులతో చర్చించి కొన్ని ముఖ్యమైన మార్పులు చేయాలని నిర్ణయించుకున్నాను సాయంత్రం ఆ పనిని పూర్తి చేసి ఇంటికి వెళతాను",
+      "indic_roman": "nenu prati roju udayam aaru gantalaku nidra lechi vyaayaamam chestaanu aa tarvaata alpaahaaram chesina kampyootar mundu kam koorchuntaanu ee roju maa kotta praajekt gurinchi snehitulato charchinchi konni mukhyamaina maarpulu cheyaalani nirnayinchukunnaanu saayantram aa panini poorti chesi intiki velataanu",
+      "whisper_ms": 27810,
+      "whisper_peak_mb": 982.7,
+      "whisper_raw": "Nenu Prathiroju, Udiyam 6 ganta lagun nathur leji, yayaun chestanu. Atha arvatha alpaharam chesna, computer undu computer chesna. Eroju maa kotha project purichu, snihidhu luto chachinche, unnu mukhyamana maa arpulu cheyaayana. Namenju kundanu. Sayantram panani, purchicheshi, indi ki belthanu.",
+      "seq_total_ms": 69333,
+      "scores": {
+        "indic": {
+          "wer": 13.5,
+          "cer": 4.7,
+          "eng_acc": 50.0,
+          "tel_acc": 91.4,
+          "output": "nenu prati roju udayam aaru gantalaku nidra lechi vyaayaamam chestaanu aa tarvaata alpaahaaram chesina kampyootar mundu kam koorchuntaanu ee roju maa kotta project gurinchi snehitulato charchinchi konni mukhyamaina maarpulu cheyaalani nirnayinchukunnaanu saayantram aa panini poorti chesi intiki velataanu"
+        },
+        "whisper": {
+          "wer": 94.6,
+          "cer": 35.4,
+          "eng_acc": 100.0,
+          "tel_acc": 5.7,
+          "output": "Nenu Prathiroju, Udiyam 6 ganta lagun nathur leji, yayaun chestanu. Atha arvatha alpaharam chesna, computer undu computer chesna. Eroju maa kotha project purichu, snihidhu luto chachinche, unnu mukhyamana maa arpulu cheyaayana. Namenju kundanu. Sayantram panani, purchicheshi, indi ki belthanu."
+        },
+        "fusion_a": {
+          "wer": 16.2,
+          "cer": 5.1,
+          "eng_acc": 50.0,
+          "tel_acc": 88.6,
+          "output": "nenu prati roju udayam aaru gantalaku nidra lechi vyaayaamam chestaanu aa tarvaata alpaahaaram chesina kampyootar mundu kam koorchuntaanu ee roju maa kotha project gurinchi snehitulato charchinchi konni mukhyamaina maarpulu cheyaalani nirnayinchukunnaanu saayantram aa panini poorti chesi intiki velataanu"
+        },
+        "fusion_b": {
+          "wer": 24.3,
+          "cer": 6.4,
+          "eng_acc": 50.0,
+          "tel_acc": 80.0,
+          "output": "Nenu prati roju udayam aaru gantalaku nidra lechi vyaayaamam chestanu aa tarvaata alpaharam chesina kampyootar mundu kam koorchuntaanu ee roju maa kotha project gurinchi snehitulato charchinchi konni mukhyamaina maarpulu cheyaalani nirnayinchukunnaanu Sayantram aa panini poorti chesi intiki velataanu"
+        },
+        "fusion_c": {
+          "wer": 24.3,
+          "cer": 6.4,
+          "eng_acc": 50.0,
+          "tel_acc": 80.0,
+          "output": "Nenu prati roju udayam aaru gantalaku nidra lechi vyaayaamam chestanu aa tarvaata alpaharam chesina kampyootar mundu kam koorchuntaanu ee roju maa kotha project gurinchi snehitulato charchinchi konni mukhyamaina maarpulu cheyaalani nirnayinchukunnaanu Sayantram aa panini poorti chesi intiki velataanu"
+        }
+      }
+    },
+    {
+      "id": "AV05",
+      "category": "everyday_short",
+      "wav": "rec-1796105117848-1.wav",
+      "duration_s": 11.6,
+      "indic_ms": 10922,
+      "indic_peak_mb": 766.7,
+      "indic_segs": 1,
+      "indic_raw_te": "నేను ఈ రోజు ఉదయం త్వరగా లేచాను అల్పాహారం చేసిన తర్వాత నా కంప్యూటర్ లో కొత్త ప్రాజెక్ట్ పని చే పని ప్రారంభించాను",
+      "indic_roman": "nenu ee roju udayam tvaragaa lechaanu alpaahaaram chesina tarvaata naa kampyootar lo kotta praajekt pani che pani praarambhinchaanu",
+      "whisper_ms": 9102,
+      "whisper_peak_mb": 971.1,
+      "whisper_raw": "Me enu eroju hudiyam taraga leechanu, alpaharam chesina, taruwata na computer lu kotha projik fani praram hanichanu.",
+      "seq_total_ms": 20024,
+      "scores": {
+        "indic": {
+          "wer": 18.8,
+          "cer": 12.6,
+          "eng_acc": 50.0,
+          "tel_acc": 100.0,
+          "output": "nenu ee roju udayam tvaragaa lechaanu alpaahaaram chesina tarvaata naa kampyootar lo kotta project pani che pani praarambhinchaanu"
+        },
+        "whisper": {
+          "wer": 93.8,
+          "cer": 25.2,
+          "eng_acc": 50.0,
+          "tel_acc": 7.1,
+          "output": "Me enu eroju hudiyam taraga leechanu, alpaharam chesina, taruwata na computer lu kotha projik fani praram hanichanu."
+        },
+        "fusion_a": {
+          "wer": 25.0,
+          "cer": 14.3,
+          "eng_acc": 50.0,
+          "tel_acc": 92.9,
+          "output": "nenu ee roju udayam tvaragaa lechaanu alpaahaaram chesina taruwata naa kampyootar lo kotta project pani che pani praarambhinchaanu"
+        },
+        "fusion_b": {
+          "wer": 37.5,
+          "cer": 16.8,
+          "eng_acc": 50.0,
+          "tel_acc": 78.6,
+          "output": "nenu ee roju udayam tvaragaa lechaanu alpaharam chesina taruwata na kampyootar lo kotta project pani che pani praarambhinchaanu"
+        },
+        "fusion_c": {
+          "wer": 37.5,
+          "cer": 16.8,
+          "eng_acc": 50.0,
+          "tel_acc": 78.6,
+          "output": "nenu ee roju udayam tvaragaa lechaanu alpaharam chesina taruwata na kampyootar lo kotta project pani che pani praarambhinchaanu"
+        }
+      }
+    },
+    {
+      "id": "AV06",
+      "category": "business_short",
+      "wav": "rec-1796106495453-6.wav",
+      "duration_s": 4.07,
+      "indic_ms": 11490,
+      "indic_peak_mb": 735.7,
+      "indic_segs": 1,
+      "indic_raw_te": "నేను ఇవాళ ఆఫీసు కి వెళ్తున్నాను",
+      "indic_roman": "nenu ivaala aapheesu ki veltunnaanu",
+      "whisper_ms": 7501,
+      "whisper_peak_mb": 971.1,
+      "whisper_raw": "Neeru, Neewala, office ki baltunnanu.",
+      "seq_total_ms": 18991,
+      "scores": {
+        "indic": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "eng_acc": 100.0,
+          "tel_acc": 100.0,
+          "output": "nenu ivaala office ki veltunnaanu"
+        },
+        "whisper": {
+          "wer": 60.0,
+          "cer": 36.4,
+          "eng_acc": 100.0,
+          "tel_acc": 25.0,
+          "output": "Neeru, Neewala, office ki baltunnanu."
+        },
+        "fusion_a": {
+          "wer": 20.0,
+          "cer": 9.1,
+          "eng_acc": 100.0,
+          "tel_acc": 75.0,
+          "output": "nenu ivaala office ki baltunnanu"
+        },
+        "fusion_b": {
+          "wer": 20.0,
+          "cer": 9.1,
+          "eng_acc": 100.0,
+          "tel_acc": 75.0,
+          "output": "nenu ivaala office ki baltunnanu"
+        },
+        "fusion_c": {
+          "wer": 20.0,
+          "cer": 9.1,
+          "eng_acc": 100.0,
+          "tel_acc": 75.0,
+          "output": "nenu ivaala office ki baltunnanu"
+        }
+      }
+    }
+  ]
+}

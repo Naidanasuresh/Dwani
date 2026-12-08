@@ -30,14 +30,19 @@ export const DICTATION_STATES = [
 ];
 
 export const LANGUAGE_OPTIONS = [
+  { code: "auto", label: "Auto Detect", available: true },
   { code: "en-US", label: "English (US)", available: true },
   { code: "en-GB", label: "English (UK)", available: true },
   { code: "te-IN", label: "Telugu (తెలుగు)", available: true },
-  { code: "hi-IN", label: "Hindi (हिन्दी) — Preview", available: true },
-  { code: "tenglish", label: "Tenglish (Mixed) — Experimental", available: true },
-  { code: "hinglish", label: "Hinglish (Mixed) — Experimental", available: true },
-  { code: "tamlish", label: "Tamlish (Mixed) — Experimental", available: true },
-  { code: "kanglish", label: "Kanglish (Mixed) — Experimental", available: true },
+  { code: "hi-IN", label: "Hindi (हिन्दी)", available: true },
+  { code: "kn-IN", label: "Kannada (ಕನ್ನಡ)", available: true },
+  { code: "ta-IN", label: "Tamil (தமிழ்)", available: true },
+  { code: "ml-IN", label: "Malayalam (മലയാളം)", available: true },
+  { code: "tenglish", label: "Tenglish (Telugu + English)", available: true },
+  { code: "hinglish", label: "Hinglish (Hindi + English)", available: true },
+  { code: "tamlish", label: "Tanglish (Tamil + English)", available: true },
+  { code: "kanglish", label: "Kanglish (Kannada + English)", available: true },
+  { code: "manglish", label: "Manglish (Malayalam + English)", available: true },
 ];
 
 export const PROCESSING_MODES = [

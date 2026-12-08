@@ -11,3 +11,10 @@ Thumbs.db
 .vscode/
 .idea/
 coverage/
+
+# Python virtualenvs, caches, and downloaded evaluation models
+.venv/
+__pycache__/
+*.pyc
+tools/tenglish-eval/hf_openflow/models/
+tools/tenglish-eval/hf_openflow/.cache/

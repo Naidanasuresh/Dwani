@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { emit, listen } from "@tauri-apps/api/event";
 
 export const DESKTOP_ONLY_MESSAGE =
   "Native audio recording is available in the Dwani desktop app.";
@@ -74,11 +74,86 @@ export async function getHotkeyStatus() {
   return invoke("get_hotkey_status");
 }
 
+export async function playFeedbackSound(effect, { enabled = true, volume = 0.8 } = {}) {
+  if (!isTauriRuntime()) {
+    return false;
+  }
+  return invoke("play_feedback_sound", { effect, enabled, volume });
+}
+
+export async function setHudVisible(
+  visible,
+  positionPreset = "bottom-center",
+  mode = "idle",
+) {
+  if (!isTauriRuntime()) {
+    return;
+  }
+  return invoke("set_hud_visible", { visible, positionPreset, mode });
+}
+
+export async function emitHudState(payload) {
+  if (!isTauriRuntime()) {
+    return;
+  }
+  return emit("dwani://hud-state", payload);
+}
+
+export async function onHudState(handler) {
+  if (!isTauriRuntime()) {
+    return () => {};
+  }
+  return listen("dwani://hud-state", (event) => {
+    handler(event.payload);
+  });
+}
+
+export async function emitHudAction(action) {
+  if (!isTauriRuntime()) {
+    return;
+  }
+  return emit("dwani://hud-action", action);
+}
+
+export async function onHudAction(handler) {
+  if (!isTauriRuntime()) {
+    return () => {};
+  }
+  return listen("dwani://hud-action", (event) => {
+    handler(event.payload);
+  });
+}
+
+export async function insertTextAtFocus({
+  text,
+  sessionKey = null,
+  autoInsert = true,
+  clipboardFallback = true,
+}) {
+  if (!isTauriRuntime()) {
+    return {
+      status: "skipped",
+      inserted: false,
+      clipboardCopied: false,
+      clipboardRestored: false,
+      targetApp: null,
+      reason: DESKTOP_ONLY_MESSAGE,
+    };
+  }
+  return invoke("insert_text_at_focus", {
+    text,
+    sessionKey,
+    autoInsert,
+    clipboardFallback,
+  });
+}
+
 export async function transcribeRecording(
   filePath,
   language = "en-US",
   processingMode = "auto",
   translationTarget = null,
+  preferredLanguages = null,
 ) {
   if (!isTauriRuntime()) {
     throw desktopOnlyError();
@@ -88,6 +163,7 @@ export async function transcribeRecording(
     language,
     processingMode,
     translationTarget,
+    preferredLanguages,
   });
 }
 

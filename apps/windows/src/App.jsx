@@ -3,22 +3,31 @@ import Sidebar from "./components/Sidebar";
 import HomeView from "./components/HomeView";
 import FloatingWidget from "./components/FloatingWidget";
 import {
+  loadLanguagePreferences,
+  saveLanguagePreferences,
+} from "./utils/languagePreferences";
+import {
   DictionaryView,
   HistoryView,
   SettingsView,
 } from "./components/SecondaryViews";
 import {
   cancelRecording,
+  emitHudState,
   formatAudioError,
   getHotkeyStatus,
   getSttStatus,
   getTranslationSession,
+  insertTextAtFocus,
   isTauriRuntime,
   listInputDevices,
   onAudioLevel,
   onHotkeyToggle,
+  onHudAction,
   onRecordingError,
+  playFeedbackSound,
   reprocessTranscript,
+  setHudVisible,
   setTranslationSession as updateTranslationSession,
   startRecording,
   stopRecording,
@@ -30,7 +39,15 @@ function App() {
   const isDesktopApp = isTauriRuntime();
   const [activeNav, setActiveNav] = useState("home");
   const [dictationState, setDictationState] = useState("idle");
-  const [language, setLanguage] = useState("en-US");
+  const [languagePrefs, setLanguagePrefs] = useState(() => {
+    try {
+      return loadLanguagePreferences(window.localStorage);
+    } catch {
+      return loadLanguagePreferences(null);
+    }
+  });
+  const language = languagePrefs.effectiveLanguage;
+  const { autoDetectEnabled, manualLanguage, myLanguages } = languagePrefs;
   const [processingMode, setProcessingMode] = useState("auto");
   const [translationTarget, setTranslationTarget] = useState("Telugu");
   const [translationSession, setTranslationSession] = useState({
@@ -57,10 +74,106 @@ function App() {
   const [sttStatus, setSttStatus] = useState(null);
   const [hotkeyStatus, setHotkeyStatus] = useState(null);
   const [recordingError, setRecordingError] = useState(null);
+  const [lastFailedAudio, setLastFailedAudio] = useState(null);
+  const [insertionNotice, setInsertionNotice] = useState(null);
+  const [autoInsert, setAutoInsert] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem("dwani.autoInsert");
+      return saved === null ? true : saved === "true";
+    } catch {
+      return true;
+    }
+  });
+  const [clipboardFallback, setClipboardFallback] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem("dwani.clipboardFallback");
+      return saved === null ? true : saved === "true";
+    } catch {
+      return true;
+    }
+  });
+  const [floatingHudEnabled, setFloatingHudEnabled] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem("dwani.floatingHudEnabled");
+      return saved === null ? true : saved === "true";
+    } catch {
+      return true;
+    }
+  });
+  const [hudPosition, setHudPosition] = useState(() => {
+    try {
+      return window.localStorage.getItem("dwani.hudPosition") || "bottom-center";
+    } catch {
+      return "bottom-center";
+    }
+  });
+  const [soundEnabled, setSoundEnabled] = useState(() => {
+    try {
+      const saved = window.localStorage.getItem("dwani.soundEnabled");
+      return saved === null ? true : saved === "true";
+    } catch {
+      return true;
+    }
+  });
+  const [soundVolume, setSoundVolume] = useState(() => {
+    try {
+      const saved = parseFloat(window.localStorage.getItem("dwani.soundVolume"));
+      return Number.isFinite(saved) ? Math.min(1, Math.max(0, saved)) : 0.8;
+    } catch {
+      return 0.8;
+    }
+  });
 
   const inFlightRef = useRef(false);
   const toggleRef = useRef(() => {});
+  const stopRef = useRef(() => {});
   const cancelRef = useRef(() => {});
+  const hudHideTimerRef = useRef(null);
+
+  const syncHud = useCallback(
+    (payload, { autoHideMs = 0 } = {}) => {
+      if (!isDesktopApp) return;
+      if (hudHideTimerRef.current) {
+        clearTimeout(hudHideTimerRef.current);
+        hudHideTimerRef.current = null;
+      }
+      emitHudState(payload).catch(() => {});
+      if (!floatingHudEnabled) {
+        setHudVisible(false, hudPosition, "idle").catch(() => {});
+        return;
+      }
+
+      const isErrorPhase = payload.phase === "error";
+      const isActivePhase =
+        payload.phase === "recording" ||
+        payload.phase === "processing" ||
+        isErrorPhase;
+
+      if (isActivePhase) {
+        setHudVisible(
+          true,
+          hudPosition,
+          isErrorPhase ? "error" : "active",
+        ).catch(() => {});
+        if (autoHideMs > 0) {
+          hudHideTimerRef.current = setTimeout(() => {
+            emitHudState({ phase: "idle" }).catch(() => {});
+            setTimeout(() => {
+              setHudVisible(true, hudPosition, "idle").catch(() => {});
+            }, 200);
+            hudHideTimerRef.current = null;
+          }, autoHideMs);
+        }
+      } else {
+        // Contract smoothly to the 60x12 idle pill, then shrink the Tauri window.
+        hudHideTimerRef.current = setTimeout(() => {
+          setHudVisible(true, hudPosition, "idle").catch(() => {});
+          hudHideTimerRef.current = null;
+        }, 200);
+      }
+    },
+    [isDesktopApp, floatingHudEnabled, hudPosition],
+  );
 
   const refreshDevices = useCallback(async () => {
     if (!isDesktopApp) return;
@@ -75,6 +188,8 @@ function App() {
   useEffect(() => {
     if (!isDesktopApp) return;
     refreshDevices();
+    setHudVisible(floatingHudEnabled, hudPosition, "idle").catch(() => {});
+    emitHudState({ phase: "idle" }).catch(() => {});
     getSttStatus()
       .then((status) => setSttStatus(status))
       .catch(() => {});
@@ -133,6 +248,29 @@ function App() {
         } else {
           unlistenHotkey = unsubHotkey;
         }
+
+        const unsubHudAction = await onHudAction((action) => {
+          if (disposed) return;
+          if (action === "stop") {
+            stopRef.current();
+          } else if (action === "cancel") {
+            cancelRef.current();
+          } else if (action === "dismiss") {
+            emitHudState({ phase: "idle" }).catch(() => {});
+            setTimeout(() => {
+              setHudVisible(floatingHudEnabled, hudPosition, "idle").catch(() => {});
+            }, 200);
+          }
+        });
+        if (disposed) {
+          unsubHudAction();
+        } else {
+          const prevCleanup = unlistenHotkey;
+          unlistenHotkey = () => {
+            prevCleanup?.();
+            unsubHudAction();
+          };
+        }
       } catch {
         // Running outside Tauri webview.
       }
@@ -156,21 +294,28 @@ function App() {
     setCleanupProvider(null);
     setCleanupNotice(null);
     setCopiedBanner(false);
+    setInsertionNotice(null);
+    setLastFailedAudio(null);
     setAudioLevel(0);
 
     try {
       const started = await startRecording(selectedDevice || null);
       setRecordingMeta(started);
       setDictationState("recording");
+      playFeedbackSound("start", { enabled: soundEnabled, volume: soundVolume }).catch(() => {});
+      syncHud({ phase: "recording", language });
     } catch (err) {
-      setRecordingError(formatAudioError(err));
+      const formatted = formatAudioError(err);
+      setRecordingError(formatted);
       setRecordingMeta(null);
       setDictationState("idle");
+      playFeedbackSound("error", { enabled: soundEnabled, volume: soundVolume }).catch(() => {});
+      syncHud({ phase: "error", message: formatted.message }, { autoHideMs: 3500 });
     } finally {
       inFlightRef.current = false;
       setIsBusy(false);
     }
-  }, [isDesktopApp, selectedDevice]);
+  }, [isDesktopApp, selectedDevice, soundEnabled, soundVolume, syncHud, language]);
 
   const handleStopRecording = useCallback(async () => {
     if (!isDesktopApp || inFlightRef.current) return;
@@ -178,17 +323,25 @@ function App() {
     setIsBusy(true);
     setDictationState("processing");
 
+    let stoppedAudio = null;
     try {
+      const uiStarted = performance.now();
       const audioResult = await stopRecording();
+      stoppedAudio = audioResult;
       setRecordingMeta(null);
       setAudioLevel(0);
+      playFeedbackSound("stop", { enabled: soundEnabled, volume: soundVolume }).catch(() => {});
+      syncHud({ phase: "processing", message: "Processing your speech…" });
 
       const sttResult = await transcribeRecording(
         audioResult.filePath,
         language,
         processingMode,
         processingMode === "translate" ? translationTarget : null,
+        myLanguages,
       );
+      setLastFailedAudio(null);
+      const uiEndToEndMs = Math.round(performance.now() - uiStarted);
       setRawTranscript(sttResult.rawText ?? sttResult.text ?? "");
       setTranscriptText(sttResult.text || "");
       setCleanupStatus(sttResult.cleanupStatus || null);
@@ -208,19 +361,151 @@ function App() {
         detectedLanguage: sttResult.detectedLanguage,
         provider: sttResult.provider,
         processingMs: sttResult.processingMs,
+        vadMs: sttResult.vadMs ?? 0,
+        postprocessMs: sttResult.postprocessMs ?? 0,
+        endToEndMs: sttResult.endToEndMs ?? uiEndToEndMs,
+        uiEndToEndMs,
         durationMs: audioResult.durationMs,
       });
       setDictationState("completed");
+      let ins = null;
+      if (sttResult.text && sttResult.text.trim()) {
+        try {
+          ins = await insertTextAtFocus({
+            text: sttResult.text,
+            sessionKey: audioResult.filePath,
+            autoInsert,
+            clipboardFallback,
+          });
+          setInsertionNotice(ins);
+        } catch {
+          // Keep transcript available for manual Copy Text.
+        }
+      }
+      const hudMsg = ins?.inserted
+        ? "Text inserted"
+        : ins?.clipboardCopied
+          ? "Copied to clipboard"
+          : "Transcript ready";
+      playFeedbackSound("complete", { enabled: soundEnabled, volume: soundVolume }).catch(() => {});
+      syncHud({ phase: "completed", message: hudMsg }, { autoHideMs: 1800 });
     } catch (err) {
-      setRecordingError(formatAudioError(err));
+      const formatted = formatAudioError(err);
+      if (stoppedAudio?.filePath) {
+        setLastFailedAudio(stoppedAudio);
+      }
+      setRecordingError(formatted);
+      setInsertionNotice(null);
       setRecordingMeta(null);
       setAudioLevel(0);
       setDictationState("idle");
+      playFeedbackSound("error", { enabled: soundEnabled, volume: soundVolume }).catch(() => {});
+      const uncertainMatch = formatted.message.match(/detected \('([^']+)' at (\d+%)/i);
+      const hudErrMsg = uncertainMatch
+        ? `Uncertain: ${uncertainMatch[1]} (${uncertainMatch[2]})`
+        : formatted.message;
+      syncHud({ phase: "error", message: hudErrMsg }, { autoHideMs: 4500 });
     } finally {
       inFlightRef.current = false;
       setIsBusy(false);
     }
-  }, [isDesktopApp, language, processingMode, translationTarget]);
+  }, [
+    isDesktopApp,
+    language,
+    myLanguages,
+    processingMode,
+    translationTarget,
+    autoInsert,
+    clipboardFallback,
+    soundEnabled,
+    soundVolume,
+    syncHud,
+  ]);
+
+  const handleRetryTranscription = useCallback(async () => {
+    if (!isDesktopApp || !lastFailedAudio?.filePath || inFlightRef.current) return;
+    inFlightRef.current = true;
+    setIsBusy(true);
+    setRecordingError(null);
+    setDictationState("processing");
+    syncHud({ phase: "processing", message: "Retrying..." });
+
+    try {
+      const uiStarted = performance.now();
+      const sttResult = await transcribeRecording(
+        lastFailedAudio.filePath,
+        language,
+        processingMode,
+        processingMode === "translate" ? translationTarget : null,
+        myLanguages,
+      );
+      const uiEndToEndMs = Math.round(performance.now() - uiStarted);
+      setRawTranscript(sttResult.rawText ?? sttResult.text ?? "");
+      setTranscriptText(sttResult.text || "");
+      setTranscriptionMeta({
+        selectedLanguage: sttResult.selectedLanguage,
+        whisperLanguage: sttResult.whisperLanguage,
+        detectedLanguage: sttResult.detectedLanguage,
+        provider: sttResult.provider,
+        processingMs: sttResult.processingMs,
+        vadMs: sttResult.vadMs ?? 0,
+        postprocessMs: sttResult.postprocessMs ?? 0,
+        endToEndMs: sttResult.endToEndMs ?? uiEndToEndMs,
+        uiEndToEndMs,
+        durationMs: lastFailedAudio.durationMs,
+      });
+      setDictationState("completed");
+      const failedPath = lastFailedAudio.filePath;
+      setLastFailedAudio(null);
+      let ins = null;
+      if (sttResult.text && sttResult.text.trim()) {
+        try {
+          ins = await insertTextAtFocus({
+            text: sttResult.text,
+            sessionKey: failedPath,
+            autoInsert,
+            clipboardFallback,
+          });
+          setInsertionNotice(ins);
+        } catch {
+          // Keep transcript available.
+        }
+      }
+      playFeedbackSound("complete", { enabled: soundEnabled, volume: soundVolume }).catch(() => {});
+      syncHud(
+        {
+          phase: "completed",
+          message: ins?.inserted
+            ? "Text inserted"
+            : ins?.clipboardCopied
+              ? "Copied to clipboard"
+              : "Transcript ready",
+        },
+        { autoHideMs: 1800 },
+      );
+    } catch (err) {
+      const formatted = formatAudioError(err);
+      setRecordingError(formatted);
+      setDictationState("idle");
+      playFeedbackSound("error", { enabled: soundEnabled, volume: soundVolume }).catch(() => {});
+      syncHud({ phase: "error", message: formatted.message }, { autoHideMs: 4500 });
+    } finally {
+      inFlightRef.current = false;
+      setIsBusy(false);
+    }
+  }, [
+    isDesktopApp,
+    lastFailedAudio,
+    language,
+    myLanguages,
+    processingMode,
+    translationTarget,
+    autoInsert,
+    clipboardFallback,
+    soundEnabled,
+    soundVolume,
+    syncHud,
+  ]);
 
   const handleCancelRecording = useCallback(async () => {
     if (!isDesktopApp || inFlightRef.current) return;
@@ -232,15 +517,121 @@ function App() {
       setRecordingMeta(null);
       setAudioLevel(0);
       setDictationState("idle");
+      playFeedbackSound("cancel", { enabled: soundEnabled, volume: soundVolume }).catch(() => {});
+      syncHud({ phase: "cancelled", message: "Cancelled" }, { autoHideMs: 900 });
     } catch (err) {
-      setRecordingError(formatAudioError(err));
+      const formatted = formatAudioError(err);
+      setRecordingError(formatted);
       setAudioLevel(0);
       setDictationState("idle");
+      playFeedbackSound("error", { enabled: soundEnabled, volume: soundVolume }).catch(() => {});
+      syncHud({ phase: "error", message: formatted.message }, { autoHideMs: 3000 });
     } finally {
       inFlightRef.current = false;
       setIsBusy(false);
     }
-  }, [isDesktopApp]);
+  }, [isDesktopApp, soundEnabled, soundVolume, syncHud]);
+
+  const handleToggleAutoInsert = useCallback((nextVal) => {
+    setAutoInsert(nextVal);
+    try {
+      window.localStorage.setItem("dwani.autoInsert", String(nextVal));
+    } catch {
+      // Ignore storage error.
+    }
+  }, []);
+
+  const handleToggleClipboardFallback = useCallback((nextVal) => {
+    setClipboardFallback(nextVal);
+    try {
+      window.localStorage.setItem("dwani.clipboardFallback", String(nextVal));
+    } catch {
+      // Ignore storage error.
+    }
+  }, []);
+
+  const handleToggleFloatingHud = useCallback(
+    (nextVal) => {
+      setFloatingHudEnabled(nextVal);
+      try {
+        window.localStorage.setItem("dwani.floatingHudEnabled", String(nextVal));
+      } catch {
+        // Ignore.
+      }
+      if (isDesktopApp) {
+        setHudVisible(nextVal, hudPosition, "idle").catch(() => {});
+      }
+    },
+    [isDesktopApp, hudPosition],
+  );
+
+  const handleChangeHudPosition = useCallback(
+    (nextPos) => {
+      setHudPosition(nextPos);
+      try {
+        window.localStorage.setItem("dwani.hudPosition", nextPos);
+      } catch {
+        // Ignore.
+      }
+      if (isDesktopApp && floatingHudEnabled) {
+        setHudVisible(true, nextPos, "idle").catch(() => {});
+      }
+    },
+    [isDesktopApp, floatingHudEnabled],
+  );
+
+  const handleToggleSoundEnabled = useCallback((nextVal) => {
+    setSoundEnabled(nextVal);
+    try {
+      window.localStorage.setItem("dwani.soundEnabled", String(nextVal));
+    } catch {
+      // Ignore.
+    }
+  }, []);
+
+  const handleChangeSoundVolume = useCallback((nextVol) => {
+    const clamped = Math.min(1, Math.max(0, Number(nextVol) || 0));
+    setSoundVolume(clamped);
+    try {
+      window.localStorage.setItem("dwani.soundVolume", String(clamped));
+    } catch {
+      // Ignore.
+    }
+  }, []);
+
+  const handleSaveLanguagePreferences = useCallback(
+    (nextPrefs) => {
+      if (dictationState === "recording" || isBusy || inFlightRef.current) {
+        return { ok: false, error: "Finish recording before changing language preferences." };
+      }
+      let storage = null;
+      try {
+        storage = window.localStorage;
+      } catch {
+        storage = null;
+      }
+      const res = saveLanguagePreferences(storage, nextPrefs);
+      if (res.ok) {
+        setLanguagePrefs(res.preferences);
+        setRecordingError(null);
+      }
+      return res;
+    },
+    [dictationState, isBusy],
+  );
+
+  const handleChangeLanguage = useCallback(
+    (nextLanguage) => {
+      if (dictationState === "recording" || isBusy || inFlightRef.current) return;
+      const isAuto = nextLanguage === "auto";
+      handleSaveLanguagePreferences({
+        autoDetectEnabled: isAuto,
+        manualLanguage: isAuto ? manualLanguage : nextLanguage,
+        myLanguages,
+      });
+    },
+    [dictationState, isBusy, handleSaveLanguagePreferences, manualLanguage, myLanguages],
+  );
 
   const handleChangeProcessingMode = useCallback(
     async (nextMode) => {
@@ -303,8 +694,9 @@ function App() {
 
   useEffect(() => {
     toggleRef.current = handleToggleRecording;
+    stopRef.current = handleStopRecording;
     cancelRef.current = handleCancelRecording;
-  }, [handleToggleRecording, handleCancelRecording]);
+  }, [handleToggleRecording, handleStopRecording, handleCancelRecording]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -314,6 +706,15 @@ function App() {
       if (e.key === "Escape" && dictationState === "recording") {
         e.preventDefault();
         cancelRef.current();
+      } else if (
+        isDesktopApp &&
+        !hotkeyStatus?.registered &&
+        e.ctrlKey &&
+        !e.altKey &&
+        e.code === "Space"
+      ) {
+        e.preventDefault();
+        toggleRef.current();
       } else if (
         e.key === "Enter" &&
         !isEditing &&
@@ -327,7 +728,7 @@ function App() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [dictationState, transcriptText, handleCopyTranscript]);
+  }, [isDesktopApp, hotkeyStatus, dictationState, transcriptText, handleCopyTranscript]);
 
   return (
     <div className="app-shell">
@@ -375,13 +776,16 @@ function App() {
               cleanupNotice={cleanupNotice}
               sttStatus={sttStatus}
               hotkeyStatus={hotkeyStatus}
+              insertionNotice={insertionNotice}
               recordingError={recordingError}
+              canRetryTranscription={Boolean(lastFailedAudio?.filePath)}
+              onRetryTranscription={handleRetryTranscription}
               onDismissError={() => setRecordingError(null)}
               onToggleRecording={handleToggleRecording}
               onStopRecording={handleStopRecording}
               onCancelRecording={handleCancelRecording}
               language={language}
-              onChangeLanguage={setLanguage}
+              onChangeLanguage={handleChangeLanguage}
               processingMode={processingMode}
               onChangeProcessingMode={handleChangeProcessingMode}
               translationTarget={translationTarget}
@@ -396,7 +800,26 @@ function App() {
           {activeNav === "dictionary" && <DictionaryView />}
           {activeNav === "history" && <HistoryView />}
           {activeNav === "settings" && (
-            <SettingsView language={language} onChangeLanguage={setLanguage} />
+            <SettingsView
+              language={language}
+              onChangeLanguage={handleChangeLanguage}
+              autoDetectEnabled={autoDetectEnabled}
+              manualLanguage={manualLanguage}
+              myLanguages={myLanguages}
+              onSaveLanguagePreferences={handleSaveLanguagePreferences}
+              autoInsert={autoInsert}
+              onToggleAutoInsert={handleToggleAutoInsert}
+              clipboardFallback={clipboardFallback}
+              onToggleClipboardFallback={handleToggleClipboardFallback}
+              floatingHudEnabled={floatingHudEnabled}
+              onToggleFloatingHud={handleToggleFloatingHud}
+              hudPosition={hudPosition}
+              onChangeHudPosition={handleChangeHudPosition}
+              soundEnabled={soundEnabled}
+              onToggleSoundEnabled={handleToggleSoundEnabled}
+              soundVolume={soundVolume}
+              onChangeSoundVolume={handleChangeSoundVolume}
+            />
           )}
         </div>
       </main>
@@ -408,6 +831,7 @@ function App() {
           audioLevel={audioLevel}
           isBusy={isBusy}
           language={language}
+          hotkeyStatus={hotkeyStatus}
           position={widgetPosition}
           onPositionChange={setWidgetPosition}
           onToggleRecording={handleToggleRecording}

@@ -7,57 +7,14 @@ use super::provider::{
     AsrOutput, AsrProvider, AsrRequest, ProviderId, ProviderStatus, SttError, SttErrorCode,
 };
 
+pub use super::tenglish_vocab::{
+    AppliedVocabMapping, ENGLISH_LOANWORDS, PHRASE_LOANWORDS, VocabRestorationResult,
+    restore_english_vocabulary,
+};
+
 pub fn is_tenglish_indic_enabled() -> bool {
     std::env::var("DWANI_TENGLISH_INDIC_ENABLED").as_deref() == Ok("1")
 }
-
-/// Conservative token-level dictionary mapping phonetic Telugu-script English
-/// loanwords and technical terms to standard English spellings.
-pub const ENGLISH_LOANWORDS: &[(&str, &str)] = &[
-    ("ఆఫీస్", "office"),
-    ("ఆఫీసు", "office"),
-    ("ప్రాజెక్ట్", "project"),
-    ("ల్యాప్టాప్", "laptop"),
-    ("స్టార్టప్", "startup"),
-    ("స్టార్టఅప్", "startup"),
-    ("కస్టమర్స్", "customers"),
-    ("డేటాబేస్", "database"),
-    ("ఏపీఐ", "API"),
-    ("కంప్లీట్", "complete"),
-    ("డిస్కస్", "discuss"),
-    ("అక్వేర్", "acquire"),
-    ("అక్వైర్", "acquire"),
-    ("ఎక్వైర్", "acquire"),
-    ("ఎక్వేర్", "acquire"),
-    ("వర్క్", "work"),
-    ("మీటింగ్", "meeting"),
-    ("అప్లికేషన్", "application"),
-    ("ఆండ్రాయిడ్", "Android"),
-    ("అండ్", "and"),
-    ("విండోస్", "Windows"),
-    ("న్యూ", "new"),
-    ("రికార్డ్స్", "records"),
-    ("మార్నింగ్", "morning"),
-    ("ప్రిపేర్", "prepare"),
-    ("ఇన్సర్ట్", "insert"),
-    ("ప్రొఫెషనల్", "professional"),
-    ("ఈమెయిల్", "email"),
-];
-
-/// Multi-word Telugu-script English phrases split by ASR token boundaries.
-pub const PHRASE_LOANWORDS: &[(&[&str], &str)] = &[
-    (&["డేటా", "బేస్"], "database"),
-    (&["వాయిస్", "టైపింగ్"], "voice typing"),
-];
-
-/// Telugu case/postposition suffixes that may attach to English stems.
-const TELUGU_SUFFIXES: &[(&str, &str)] = &[
-    ("కి", "ki"),
-    ("లో", "lo"),
-    ("ని", "ni"),
-    ("తో", "to"),
-    ("కు", "ku"),
-];
 
 const VIRAMA: char = '\u{0C4D}';
 const ANUSVARA: char = '\u{0C02}';
@@ -227,112 +184,9 @@ pub fn transliterate_telugu_to_roman(input: &str) -> String {
     out.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-fn lookup_loanword(core: &str) -> Option<&'static str> {
-    ENGLISH_LOANWORDS
-        .iter()
-        .find(|(te, _)| *te == core)
-        .map(|(_, eng)| *eng)
-}
-
-fn normalize_single_token(core: &str) -> String {
-    if let Some(eng) = lookup_loanword(core) {
-        return eng.to_string();
-    }
-
-    for (te_suffix, roman_suffix) in TELUGU_SUFFIXES {
-        if let Some(stem) = core.strip_suffix(te_suffix) {
-            if !stem.is_empty() {
-                if let Some(eng) = lookup_loanword(stem) {
-                    return format!("{eng} {roman_suffix}");
-                }
-            }
-        }
-    }
-
-    transliterate_telugu_to_roman(core)
-}
-
-/// Phrase-level, suffix-aware, conservative English loanword normalization.
-///
-/// 1. Matches multi-word split phrases (`డేటా బేస్` -> `database`).
-/// 2. Matches exact Telugu tokens against `ENGLISH_LOANWORDS`.
-/// 3. Matches known English stems with attached Telugu suffixes (`మీటింగ్కి` -> `meeting ki`).
-/// 4. Preserves all unmatched Telugu words and unknown terms in Roman transliteration.
+/// Phrase-level, suffix-aware, context-aware English vocabulary restoration.
 pub fn normalize_english_loanwords(raw_telugu: &str) -> String {
-    let sanitized = sanitize_telugu_sequences(raw_telugu);
-    let raw_tokens: Vec<&str> = sanitized.split_whitespace().collect();
-    let mut out_tokens: Vec<String> = Vec::with_capacity(raw_tokens.len());
-    let mut i = 0;
-
-    while i < raw_tokens.len() {
-        let mut matched_phrase = false;
-        for (phrase_words, eng_phrase) in PHRASE_LOANWORDS {
-            let plen = phrase_words.len();
-            if i + plen <= raw_tokens.len() {
-                let mut all_match = true;
-                let mut first_prefix = "";
-                let mut last_suffix = "";
-                for (offset, expected) in phrase_words.iter().enumerate() {
-                    let (pre, core, suf) = split_outer_punct(raw_tokens[i + offset]);
-                    if offset == 0 {
-                        first_prefix = pre;
-                    }
-                    if offset + 1 == plen {
-                        last_suffix = suf;
-                    }
-                    if core != *expected
-                        || (offset > 0 && !pre.is_empty())
-                        || (offset + 1 < plen && !suf.is_empty())
-                    {
-                        all_match = false;
-                        break;
-                    }
-                }
-                if all_match {
-                    out_tokens.push(format!("{first_prefix}{eng_phrase}{last_suffix}"));
-                    i += plen;
-                    matched_phrase = true;
-                    break;
-                }
-            }
-        }
-        if matched_phrase {
-            continue;
-        }
-
-        let raw_tok = raw_tokens[i];
-        let (prefix, core, suffix) = split_outer_punct(raw_tok);
-        if core.is_empty() {
-            out_tokens.push(raw_tok.to_string());
-        } else {
-            let normalized_core = normalize_single_token(core);
-            out_tokens.push(format!("{prefix}{normalized_core}{suffix}"));
-        }
-        i += 1;
-    }
-
-    out_tokens.join(" ")
-}
-
-fn split_outer_punct(token: &str) -> (&str, &str, &str) {
-    let is_punct = |c: char| c.is_ascii_punctuation();
-    let start = token
-        .char_indices()
-        .find(|(_, c)| !is_punct(*c))
-        .map(|(idx, _)| idx)
-        .unwrap_or(token.len());
-    let end = token
-        .char_indices()
-        .rev()
-        .find(|(_, c)| !is_punct(*c))
-        .map(|(idx, c)| idx + c.len_utf8())
-        .unwrap_or(start);
-
-    if start >= end {
-        (token, "", "")
-    } else {
-        (&token[..start], &token[start..end], &token[end..])
-    }
+    restore_english_vocabulary(raw_telugu).text
 }
 
 #[derive(Default)]
@@ -367,7 +221,7 @@ impl AsrProvider for IndicConformerTenglishProvider {
         let tokens_path = IndicConformerProvider::resolve_tokens_path(app);
         let started = Instant::now();
 
-        let raw_telugu = IndicConformerProvider::run_cli(
+        let raw_telugu = IndicConformerProvider::transcribe_with_fallback(
             &engine_path,
             &model_path,
             &tokens_path,

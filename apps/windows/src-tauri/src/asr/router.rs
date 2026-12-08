@@ -5,6 +5,7 @@ use super::language_registry::{LanguageConfig, resolve_language_config};
 use super::provider::{
     AsrOutput, AsrProvider, AsrRequest, ProviderId, ProviderStatus, SttError, SttErrorCode,
 };
+use super::sarvam::{SarvamProvider, is_sarvam_enabled, is_sarvam_tenglish_enabled};
 use super::tenglish::{IndicConformerTenglishProvider, is_tenglish_indic_enabled};
 use super::whisper::WhisperProvider;
 
@@ -51,6 +52,7 @@ pub struct AsrRouter {
     whisper: WhisperProvider,
     indic_conformer: IndicConformerProvider,
     indic_conformer_tenglish: IndicConformerTenglishProvider,
+    sarvam: SarvamProvider,
     cloud: CloudSpeechProvider,
 }
 
@@ -64,6 +66,7 @@ impl AsrRouter {
             ProviderId::Whisper => Ok(&self.whisper),
             ProviderId::IndicConformer => Ok(&self.indic_conformer),
             ProviderId::IndicConformerTenglish => Ok(&self.indic_conformer_tenglish),
+            ProviderId::Sarvam | ProviderId::SarvamTenglish => Ok(&self.sarvam),
             ProviderId::Cloud => Ok(&self.cloud),
         }
     }
@@ -80,8 +83,20 @@ impl AsrRouter {
 
     pub fn provider_statuses(&self, app: &AppHandle) -> Vec<ProviderStatus> {
         let mut whisper = self.whisper.status(app);
-        let mut list = Vec::with_capacity(4);
-        if is_tenglish_indic_enabled() {
+        let mut list = Vec::with_capacity(5);
+        if is_sarvam_enabled() {
+            whisper.supported_modes.retain(|m| {
+                !matches!(*m, "tenglish" | "hinglish" | "tamlish" | "kanglish" | "manglish")
+            });
+            list.push(whisper);
+            list.push(self.indic_conformer.status(app));
+            list.push(self.sarvam.status(app));
+        } else if is_sarvam_tenglish_enabled() {
+            whisper.supported_modes.retain(|m| *m != "tenglish");
+            list.push(whisper);
+            list.push(self.indic_conformer.status(app));
+            list.push(self.sarvam.status(app));
+        } else if is_tenglish_indic_enabled() {
             whisper.supported_modes.retain(|m| *m != "tenglish");
             list.push(whisper);
             list.push(self.indic_conformer.status(app));
@@ -160,5 +175,34 @@ mod tests {
         };
         let provider = router.select_provider(&cloud_cfg).unwrap();
         assert_eq!(provider.id(), ProviderId::Cloud);
+    }
+
+    #[test]
+    fn language_transitions_do_not_panic_and_preserve_routing() {
+        let router = AsrRouter::new();
+        let sequence = [
+            Some("te-IN"),
+            Some("en-US"),
+            Some("te-IN"),
+            Some("hi-IN"),
+            Some("kn-IN"),
+            Some("ta-IN"),
+            Some("ml-IN"),
+            Some("te-IN"),
+            Some("tenglish"),
+            Some("te-IN"),
+            Some("unknown-lang"),
+            None,
+        ];
+        for lang in sequence {
+            let cfg = router.resolve_language(lang);
+            let provider = router.select_provider(&cfg).expect("provider should resolve");
+            if matches!(
+                lang,
+                Some("te-IN" | "hi-IN" | "kn-IN" | "ta-IN" | "ml-IN")
+            ) {
+                assert_eq!(provider.id(), ProviderId::IndicConformer);
+            }
+        }
     }
 }

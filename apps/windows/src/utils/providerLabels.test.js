@@ -13,6 +13,10 @@ test("formatProcessingDetail returns provider-aware messages", () => {
     "Recognizing Tenglish with IndicConformer...",
   );
   assert.equal(
+    formatProcessingDetail("sarvam"),
+    "Transcribing with Sarvam Saaras v4 (Cloud)...",
+  );
+  assert.equal(
     formatProcessingDetail(undefined),
     "Running local speech recognition on CPU...",
   );
@@ -24,6 +28,11 @@ test("formatAsrProvider maps known and unknown providers safely", () => {
   assert.equal(
     formatAsrProvider("indic_conformer_tenglish"),
     "IndicConformer Tenglish",
+  );
+  assert.equal(formatAsrProvider("sarvam"), "Sarvam Saaras v4 (Cloud)");
+  assert.equal(
+    formatAsrProvider("sarvam_tenglish"),
+    "Sarvam Saaras v4 (Cloud)",
   );
   assert.equal(formatAsrProvider(null), "Unknown");
 });

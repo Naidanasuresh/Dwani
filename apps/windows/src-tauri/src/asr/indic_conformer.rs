@@ -15,6 +15,84 @@ pub const DEFAULT_SHERPA_BIN: &str = "sherpa-onnx-offline.exe";
 pub const DEFAULT_INDIC_TE_MODEL: &str = "indicconformer-te.int8.onnx";
 pub const DEFAULT_INDIC_TOKENS: &str = "indicconformer-tokens.txt";
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct IndicLanguageSpec {
+    pub code: &'static str,
+    pub mode_code: &'static str,
+    pub display_label: &'static str,
+    pub model_filename: &'static str,
+    pub model_env_var: &'static str,
+    pub tokens_filename: &'static str,
+    pub tokens_env_var: &'static str,
+}
+
+pub const INDIC_LANGUAGES: &[IndicLanguageSpec] = &[
+    IndicLanguageSpec {
+        code: "te",
+        mode_code: "te-IN",
+        display_label: "Telugu",
+        model_filename: DEFAULT_INDIC_TE_MODEL,
+        model_env_var: "DWANI_INDIC_TE_MODEL",
+        tokens_filename: DEFAULT_INDIC_TOKENS,
+        tokens_env_var: "DWANI_INDIC_TOKENS",
+    },
+    IndicLanguageSpec {
+        code: "hi",
+        mode_code: "hi-IN",
+        display_label: "Hindi",
+        model_filename: "indicconformer-hi.int8.onnx",
+        model_env_var: "DWANI_INDIC_HI_MODEL",
+        tokens_filename: "indicconformer-multilingual-tokens.txt",
+        tokens_env_var: "DWANI_INDIC_HI_TOKENS",
+    },
+    IndicLanguageSpec {
+        code: "kn",
+        mode_code: "kn-IN",
+        display_label: "Kannada",
+        model_filename: "indicconformer-kn.int8.onnx",
+        model_env_var: "DWANI_INDIC_KN_MODEL",
+        tokens_filename: "indicconformer-multilingual-tokens.txt",
+        tokens_env_var: "DWANI_INDIC_KN_TOKENS",
+    },
+    IndicLanguageSpec {
+        code: "ta",
+        mode_code: "ta-IN",
+        display_label: "Tamil",
+        model_filename: "indicconformer-ta.int8.onnx",
+        model_env_var: "DWANI_INDIC_TA_MODEL",
+        tokens_filename: "indicconformer-multilingual-tokens.txt",
+        tokens_env_var: "DWANI_INDIC_TA_TOKENS",
+    },
+    IndicLanguageSpec {
+        code: "ml",
+        mode_code: "ml-IN",
+        display_label: "Malayalam",
+        model_filename: "indicconformer-ml.int8.onnx",
+        model_env_var: "DWANI_INDIC_ML_MODEL",
+        tokens_filename: "indicconformer-multilingual-tokens.txt",
+        tokens_env_var: "DWANI_INDIC_ML_TOKENS",
+    },
+];
+
+pub fn spec_for_asr_lang(asr_lang: &str) -> Option<&'static IndicLanguageSpec> {
+    let normalized = asr_lang.trim().to_ascii_lowercase();
+    let short = normalized.split('-').next().unwrap_or("");
+    INDIC_LANGUAGES.iter().find(|s| s.code == short)
+}
+
+pub fn resolve_indic_threads() -> usize {
+    if let Ok(val) = std::env::var("DWANI_INDIC_THREADS") {
+        if let Ok(n) = val.trim().parse::<usize>() {
+            if (1..=16).contains(&n) {
+                return n;
+            }
+        }
+    }
+    std::thread::available_parallelism()
+        .map(|p| p.get().clamp(2, 8))
+        .unwrap_or(4)
+}
+
 use super::provider::{
     AsrOutput, AsrProvider, AsrRequest, ProviderId, ProviderStatus, SttError, SttErrorCode,
 };
@@ -39,22 +117,18 @@ impl IndicConformerProvider {
     }
 
     pub fn resolve_model_path(app: &AppHandle) -> PathBuf {
-        if let Ok(env_path) = std::env::var("DWANI_INDIC_TE_MODEL") {
-            let p = PathBuf::from(env_path);
-            if p.is_file() {
-                return p;
-            }
-        }
-
-        if let Ok(data_dir) = app.path().app_local_data_dir() {
-            return data_dir.join("models").join(DEFAULT_INDIC_TE_MODEL);
-        }
-
-        PathBuf::from(DEFAULT_INDIC_TE_MODEL)
+        Self::resolve_model_path_for_lang(app, "te")
     }
 
     pub fn resolve_tokens_path(app: &AppHandle) -> PathBuf {
-        if let Ok(env_path) = std::env::var("DWANI_INDIC_TOKENS") {
+        Self::resolve_tokens_path_for_lang(app, "te")
+    }
+
+    pub fn resolve_model_path_for_lang(app: &AppHandle, asr_lang: &str) -> PathBuf {
+        let Some(spec) = spec_for_asr_lang(asr_lang) else {
+            return PathBuf::from(DEFAULT_INDIC_TE_MODEL);
+        };
+        if let Ok(env_path) = std::env::var(spec.model_env_var) {
             let p = PathBuf::from(env_path);
             if p.is_file() {
                 return p;
@@ -62,10 +136,43 @@ impl IndicConformerProvider {
         }
 
         if let Ok(data_dir) = app.path().app_local_data_dir() {
-            return data_dir.join("models").join(DEFAULT_INDIC_TOKENS);
+            return data_dir.join("models").join(spec.model_filename);
         }
 
-        PathBuf::from(DEFAULT_INDIC_TOKENS)
+        PathBuf::from(spec.model_filename)
+    }
+
+    pub fn resolve_tokens_path_for_lang(app: &AppHandle, asr_lang: &str) -> PathBuf {
+        let Some(spec) = spec_for_asr_lang(asr_lang) else {
+            return PathBuf::from(DEFAULT_INDIC_TOKENS);
+        };
+        if let Ok(env_path) = std::env::var(spec.tokens_env_var) {
+            let p = PathBuf::from(env_path);
+            if p.is_file() {
+                return p;
+            }
+        }
+
+        if let Ok(data_dir) = app.path().app_local_data_dir() {
+            return data_dir.join("models").join(spec.tokens_filename);
+        }
+
+        PathBuf::from(spec.tokens_filename)
+    }
+
+    pub fn resolve_paths_from_data_dir(
+        data_dir: &Path,
+        asr_lang: &str,
+    ) -> Result<(PathBuf, PathBuf, &'static IndicLanguageSpec), SttError> {
+        let spec = spec_for_asr_lang(asr_lang).ok_or_else(|| {
+            SttError::new(
+                SttErrorCode::UnsupportedLanguage,
+                format!("IndicConformer does not support language '{}'.", asr_lang),
+            )
+        })?;
+        let model = data_dir.join("models").join(spec.model_filename);
+        let tokens = data_dir.join("models").join(spec.tokens_filename);
+        Ok((model, tokens, spec))
     }
 
     pub fn build_status_from_paths(
@@ -102,8 +209,8 @@ impl IndicConformerProvider {
 
         ProviderStatus {
             provider: ProviderId::IndicConformer.as_str(),
-            display_name: "IndicConformer Telugu (sherpa-onnx)",
-            supported_modes: vec!["te-IN"],
+            display_name: "IndicConformer Multilingual (sherpa-onnx)",
+            supported_modes: vec!["te-IN", "hi-IN", "kn-IN", "ta-IN", "ml-IN"],
             runtime_installed,
             engine_installed: runtime_installed,
             model_installed,
@@ -121,6 +228,59 @@ impl IndicConformerProvider {
         tokens_path: &Path,
         wav_path: &Path,
     ) -> Result<String, SttError> {
+        let mut results = Self::run_cli_batch(engine_path, model_path, tokens_path, &[wav_path])?;
+        results.pop().ok_or_else(|| {
+            SttError::new(
+                SttErrorCode::TranscriptionFailed,
+                "IndicConformer returned no transcript.",
+            )
+        })
+    }
+
+    pub fn transcribe_with_fallback(
+        engine_path: &Path,
+        model_path: &Path,
+        tokens_path: &Path,
+        wav_path: &Path,
+    ) -> Result<String, SttError> {
+        if crate::asr::indic_worker::is_persistent_worker_enabled() {
+            let threads = resolve_indic_threads() as i32;
+            match crate::asr::indic_worker::transcribe_with_global_worker(
+                model_path,
+                tokens_path,
+                threads,
+                wav_path,
+            ) {
+                Ok(res) => {
+                    crate::safe_log(&format!(
+                        "[indic-worker] Decoded '{}' (reused={}, load_ms={}, decode_ms={})",
+                        wav_path.display(),
+                        res.reused_recognizer,
+                        res.model_loaded_ms,
+                        res.decode_ms
+                    ));
+                    return Ok(res.text);
+                }
+                Err(err) => {
+                    crate::safe_log(&format!(
+                        "[indic-worker] Persistent worker failed ({}); falling back to sherpa-onnx-offline CLI",
+                        err
+                    ));
+                }
+            }
+        }
+        Self::run_cli(engine_path, model_path, tokens_path, wav_path)
+    }
+
+    pub fn run_cli_batch(
+        engine_path: &Path,
+        model_path: &Path,
+        tokens_path: &Path,
+        wav_paths: &[&Path],
+    ) -> Result<Vec<String>, SttError> {
+        if wav_paths.is_empty() {
+            return Ok(Vec::new());
+        }
         if !engine_path.is_file() {
             return Err(SttError::new(
                 SttErrorCode::EngineNotInstalled,
@@ -153,12 +313,15 @@ impl IndicConformerProvider {
             ));
         }
 
+        let threads = resolve_indic_threads();
         let mut cmd = Command::new(engine_path);
         cmd.arg(format!("--nemo-ctc-model={}", model_path.display()))
             .arg(format!("--tokens={}", tokens_path.display()))
-            .arg("--num-threads=4")
-            .arg("--decoding-method=greedy_search")
-            .arg(wav_path);
+            .arg(format!("--num-threads={threads}"))
+            .arg("--decoding-method=greedy_search");
+        for wav in wav_paths {
+            cmd.arg(wav);
+        }
 
         #[cfg(windows)]
         cmd.creation_flags(CREATE_NO_WINDOW);
@@ -186,31 +349,48 @@ impl IndicConformerProvider {
         let stdout = String::from_utf8_lossy(&output.stdout);
         let stderr = String::from_utf8_lossy(&output.stderr);
 
-        parse_sherpa_output(&stdout)
-            .or_else(|| parse_sherpa_output(&stderr))
-            .ok_or_else(|| {
-                SttError::new(
-                    SttErrorCode::TranscriptionFailed,
-                    "IndicConformer returned no parseable transcript.",
-                )
-            })
+        let mut parsed = parse_sherpa_batch_output(&stdout);
+        if parsed.len() != wav_paths.len() {
+            let stderr_parsed = parse_sherpa_batch_output(&stderr);
+            if !stderr_parsed.is_empty() {
+                parsed = stderr_parsed;
+            }
+        }
+
+        if parsed.len() != wav_paths.len() {
+            return Err(SttError::new(
+                SttErrorCode::TranscriptionFailed,
+                format!(
+                    "IndicConformer batch returned {} transcript(s) for {} audio segment(s).",
+                    parsed.len(),
+                    wav_paths.len()
+                ),
+            ));
+        }
+
+        Ok(parsed)
     }
 }
 
-fn parse_sherpa_output(raw: &str) -> Option<String> {
-    // sherpa-onnx-offline prints JSON lines like {"lang": "", ..., "text": "..."} to stderr.
-    for line in raw.lines().rev() {
+fn parse_sherpa_batch_output(raw: &str) -> Vec<String> {
+    let mut results = Vec::new();
+    for line in raw.lines() {
         let trimmed = line.trim();
         if !trimmed.starts_with('{') || !trimmed.ends_with('}') {
             continue;
         }
         if let Ok(val) = serde_json::from_str::<Value>(trimmed) {
             if let Some(text) = val.get("text").and_then(Value::as_str) {
-                return Some(text.trim().to_string());
+                results.push(text.trim().to_string());
             }
         }
     }
-    None
+    results
+}
+
+#[allow(dead_code)]
+fn parse_sherpa_output(raw: &str) -> Option<String> {
+    parse_sherpa_batch_output(raw).into_iter().last()
 }
 
 impl AsrProvider for IndicConformerProvider {
@@ -226,28 +406,48 @@ impl AsrProvider for IndicConformerProvider {
     }
 
     fn transcribe(&self, app: &AppHandle, request: &AsrRequest<'_>) -> Result<AsrOutput, SttError> {
-        if request.language.asr_lang != "te" {
-            return Err(SttError::new(
+        let spec = spec_for_asr_lang(request.language.asr_lang).ok_or_else(|| {
+            SttError::new(
                 SttErrorCode::UnsupportedLanguage,
                 format!(
-                    "IndicConformerProvider currently supports Telugu ('te') only, not '{}'.",
-                    request.language.selected_label
+                    "IndicConformerProvider does not support '{}' ({}).",
+                    request.language.selected_label, request.language.asr_lang
+                ),
+            )
+        })?;
+
+        let engine_path = Self::resolve_engine_path(app);
+        let model_path = Self::resolve_model_path_for_lang(app, spec.code);
+        let tokens_path = Self::resolve_tokens_path_for_lang(app, spec.code);
+
+        if !model_path.is_file() || !tokens_path.is_file() {
+            return Err(SttError::new(
+                SttErrorCode::ModelNotFound,
+                format!(
+                    "Missing IndicConformer {} model/tokens: expected '{}' and '{}' (or set {} / {}).",
+                    spec.display_label,
+                    model_path.display(),
+                    tokens_path.display(),
+                    spec.model_env_var,
+                    spec.tokens_env_var,
                 ),
             ));
         }
 
-        let engine_path = Self::resolve_engine_path(app);
-        let model_path = Self::resolve_model_path(app);
-        let tokens_path = Self::resolve_tokens_path(app);
         let started = Instant::now();
 
-        let text = Self::run_cli(&engine_path, &model_path, &tokens_path, request.wav_path)?;
+        let text = Self::transcribe_with_fallback(
+            &engine_path,
+            &model_path,
+            &tokens_path,
+            request.wav_path,
+        )?;
 
         Ok(AsrOutput {
             text,
             raw_asr_text: None,
             transliterated_text: None,
-            detected_language: "te".to_string(),
+            detected_language: spec.code.to_string(),
             provider: ProviderId::IndicConformer,
             processing_ms: started.elapsed().as_millis() as u64,
         })
@@ -264,6 +464,13 @@ mod tests {
         let sample = "Creating recognizer ...\n{\"lang\": \"\", \"text\": \" నమస్కారం \", \"tokens\": []}\nElapsed seconds: 1.2 s";
         let parsed = parse_sherpa_output(sample).expect("should parse JSON text");
         assert_eq!(parsed, "నమస్కారం");
+    }
+
+    #[test]
+    fn parses_sherpa_batch_output_in_order_including_empty_segments() {
+        let sample = "seg0.wav\nseg1.wav\nseg2.wav\n{\"lang\": \"\", \"text\": \" నేను \"}\n{\"lang\": \"\", \"text\": \"\"}\n{\"lang\": \"\", \"text\": \" ఆఫీసు \"}\n";
+        let parsed = parse_sherpa_batch_output(sample);
+        assert_eq!(parsed, vec!["నేను", "", "ఆఫీసు"]);
     }
 
     #[test]
@@ -314,5 +521,28 @@ mod tests {
         let _ = fs::remove_file(&model);
         let _ = fs::remove_file(&tokens);
         let _ = fs::remove_dir(&dir);
+    }
+
+    #[test]
+    fn maps_all_five_indic_languages_to_distinct_models_and_tokens() {
+        let base = Path::new("C:/dwani_test_data");
+        let expected = [
+            ("te", "indicconformer-te.int8.onnx", "indicconformer-tokens.txt"),
+            ("hi", "indicconformer-hi.int8.onnx", "indicconformer-multilingual-tokens.txt"),
+            ("kn", "indicconformer-kn.int8.onnx", "indicconformer-multilingual-tokens.txt"),
+            ("ta", "indicconformer-ta.int8.onnx", "indicconformer-multilingual-tokens.txt"),
+            ("ml", "indicconformer-ml.int8.onnx", "indicconformer-multilingual-tokens.txt"),
+        ];
+        for (lang, model_name, tokens_name) in expected {
+            let (m, t, spec) = IndicConformerProvider::resolve_paths_from_data_dir(base, lang)
+                .expect("language must resolve");
+            assert_eq!(spec.code, lang);
+            assert_eq!(m.file_name().unwrap().to_str().unwrap(), model_name);
+            assert_eq!(t.file_name().unwrap().to_str().unwrap(), tokens_name);
+        }
+
+        let err = IndicConformerProvider::resolve_paths_from_data_dir(base, "fr")
+            .expect_err("unsupported language must fail");
+        assert_eq!(err.code, SttErrorCode::UnsupportedLanguage);
     }
 }

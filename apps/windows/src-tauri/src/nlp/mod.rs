@@ -4,5 +4,6 @@ pub mod intent_detection;
 pub mod language_detection;
 pub mod processing_pipeline;
 pub mod script_detection;
+pub mod tenglish_postprocess;
 pub mod text_cleanup;
 pub mod translation;

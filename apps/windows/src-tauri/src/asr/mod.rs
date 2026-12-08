@@ -1,6 +1,10 @@
 pub mod indic_conformer;
+pub mod indic_worker;
 pub mod language_registry;
+pub mod lid;
 pub mod provider;
 pub mod router;
+pub mod sarvam;
 pub mod tenglish;
+pub mod tenglish_vocab;
 pub mod whisper;

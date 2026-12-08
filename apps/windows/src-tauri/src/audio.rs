@@ -981,8 +981,10 @@ fn resolve_recordings_dir(app: &AppHandle) -> Result<PathBuf, AudioError> {
 pub async fn start_recording(
     app: AppHandle,
     state: tauri::State<'_, AudioRecorderState>,
+    insertion_state: tauri::State<'_, crate::text_insertion::TextInsertionState>,
     device_name: Option<String>,
 ) -> Result<RecordingStarted, AudioError> {
+    insertion_state.capture_foreground_target();
     let recordings_dir = resolve_recordings_dir(&app)?;
     state
         .send_command(move |reply| WorkerCommand::Start {

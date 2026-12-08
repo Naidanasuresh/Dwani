@@ -1,0 +1,43 @@
+{
+  "model": "saaras:v4",
+  "language_code": "te-IN",
+  "mode": "translit",
+  "recordings": {
+    "utterance_20261202_125413_01.wav": {
+      "status": "ok",
+      "http_status": 200,
+      "latency_ms": 3411.3,
+      "request_id": "20261202_60082dd5-955d-497b-ab2a-fdce3a50c810",
+      "transcript": "Hello mama, ippudu movie veldam.",
+      "raw_response": {
+        "request_id": "20261202_60082dd5-955d-497b-ab2a-fdce3a50c810",
+        "transcript": "Hello mama, ippudu movie veldam.",
+        "language_code": "te-IN"
+      }
+    },
+    "utterance_20261202_125433_02.wav": {
+      "status": "ok",
+      "http_status": 200,
+      "latency_ms": 1102.3,
+      "request_id": "20261202_58e3e698-0ff7-405f-8cdf-49f95952eee8",
+      "transcript": "Hello mama, repu movieku podama?",
+      "raw_response": {
+        "request_id": "20261202_58e3e698-0ff7-405f-8cdf-49f95952eee8",
+        "transcript": "Hello mama, repu movieku podama?",
+        "language_code": "te-IN"
+      }
+    },
+    "utterance_20261202_125534_03.wav": {
+      "status": "ok",
+      "http_status": 200,
+      "latency_ms": 918.6,
+      "request_id": "20261202_1f75a6a0-b912-4245-be42-c2bf71232020",
+      "transcript": "Repu madhyahnam biryani thini cinemaki veldhama?",
+      "raw_response": {
+        "request_id": "20261202_1f75a6a0-b912-4245-be42-c2bf71232020",
+        "transcript": "Repu madhyahnam biryani thini cinemaki veldhama?",
+        "language_code": "te-IN"
+      }
+    }
+  }
+}

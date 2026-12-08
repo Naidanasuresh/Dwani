@@ -1,0 +1,113 @@
+{
+  "phase": "5.12",
+  "description": "Frequency-ranked candidate vocabulary improvements for tenglish_vocab.rs, separated by evidence tier.",
+  "tier1_verified_exact_tokens": [
+    {
+      "raw_telugu": "కంప్యూటర్",
+      "roman_transliteration": "kampyootar",
+      "restored_english": "computer",
+      "observed_count_in_verified_audio": 2,
+      "utterances": ["TG-BM-01", "TG-BM-02"],
+      "telugu_collision_risk": "none",
+      "notes": "Standard Telugu-script loanword for computer."
+    },
+    {
+      "raw_telugu": "మోడల్",
+      "roman_transliteration": "modal",
+      "restored_english": "model",
+      "observed_count_in_verified_audio": 1,
+      "utterances": ["TG-BM-05"],
+      "telugu_collision_risk": "none",
+      "notes": "Also fixes Phase 5.9A TG08 (modal -> model). Distinct from Telugu మొదలు (modali/modalu)."
+    },
+    {
+      "raw_telugu": "యాక్యురెసీ",
+      "roman_transliteration": "yaakyuresee",
+      "restored_english": "accuracy",
+      "observed_count_in_verified_audio": 1,
+      "utterances": ["TG-BM-05"],
+      "telugu_collision_risk": "none",
+      "notes": "Unambiguous phonetic loanword."
+    },
+    {
+      "raw_telugu": "టెక్నికల్",
+      "roman_transliteration": "teknikal",
+      "restored_english": "technical",
+      "observed_count_in_verified_audio": 1,
+      "utterances": ["TG-BM-05"],
+      "telugu_collision_risk": "none",
+      "notes": "Unambiguous phonetic loanword."
+    },
+    {
+      "raw_telugu": "రియాక్ట్",
+      "roman_transliteration": "riyaakt",
+      "restored_english": "React",
+      "observed_count_in_verified_audio": 1,
+      "utterances": ["TG-BM-05"],
+      "telugu_collision_risk": "none",
+      "notes": "Canonical framework name."
+    },
+    {
+      "raw_telugu": "రికగ్నైజ్",
+      "roman_transliteration": "rikagnaij",
+      "restored_english": "recognize",
+      "observed_count_in_verified_audio": 1,
+      "utterances": ["TG-BM-05"],
+      "telugu_collision_risk": "none",
+      "notes": "Complements existing రికగ్నిషన్ / రికగ్నైజేషన్ -> recognition."
+    }
+  ],
+  "tier2_verified_contextual_phrases": [
+    {
+      "raw_telugu_phrase": ["టెక్నికల్", "వడ్స్"],
+      "restored_english": "technical words",
+      "observed_count_in_verified_audio": 1,
+      "utterances": ["TG-BM-05"],
+      "kind": "contextual_phrase",
+      "notes": "Gates వడ్స్ -> words behind టెక్నికల్ so standalone వడ్ is never misclassified."
+    },
+    {
+      "raw_telugu_phrase": ["వాయిస్", "టైపింగ్", "ీచర్"],
+      "restored_english": "voice typing feature",
+      "observed_count_in_verified_audio": 1,
+      "utterances": ["TG-BM-05"],
+      "kind": "contextual_phrase",
+      "notes": "Recovers truncated ీచర్ -> feature only immediately after వాయిస్ టైపింగ్."
+    },
+    {
+      "raw_telugu_phrase": ["ఇంగ్లీష్", "లో", "అఔట్ట్"],
+      "restored_english": "English lo output",
+      "observed_count_in_verified_audio": 1,
+      "utterances": ["TG-BM-05"],
+      "kind": "contextual_phrase",
+      "notes": "Recovers truncated అఔట్ట్ -> output only in 'English lo output' context."
+    }
+  ],
+  "tier3_prospective_pending_audio": [
+    {"raw_telugu": "రస్ట్", "restored_english": "Rust"},
+    {"raw_telugu": "టౌరీ", "restored_english": "Tauri"},
+    {"raw_telugu": "డాకర్", "restored_english": "Docker"},
+    {"raw_telugu": "కంటైనర్", "restored_english": "container"},
+    {"raw_telugu": "సర్వర్", "restored_english": "server"},
+    {"raw_telugu": "టెస్టింగ్", "restored_english": "testing"},
+    {"raw_telugu": "బ్యాకెండ్", "restored_english": "backend"},
+    {"raw_telugu": "ప్రజెంటేషన్", "restored_english": "presentation"},
+    {"raw_telugu": "మేనేజర్", "restored_english": "manager"},
+    {"raw_telugu": "స్లైడ్స్", "restored_english": "slides"},
+    {"raw_telugu": "ట్రైన్", "restored_english": "train"},
+    {"raw_telugu": "అథెంటికేషన్", "restored_english": "authentication"},
+    {"raw_telugu": "ఎండ్పాయింట్", "restored_english": "endpoint"},
+    {"raw_telugu": "టోకెన్", "restored_english": "token"},
+    {"raw_telugu": "ఎన్విరాన్మెంట్", "restored_english": "environment"}
+  ],
+  "excluded_non_dictionary_errors": [
+    {"raw_telugu": "మనీ", "intended": "Dwani", "reason": "Ambiguous (మనీ = money) + acoustic misrecognition."},
+    {"raw_telugu": "యూర్", "intended": "user", "reason": "Severely truncated CTC output (యూజర్ already mapped)."},
+    {"raw_telugu": "ఇంగ్లీ", "intended": "English", "reason": "Truncated token; risky if generalized globally."},
+    {"raw_telugu": "మిక్గా", "intended": "mixed gaa", "reason": "Word merging + truncation."},
+    {"raw_telugu": "రిక్ైజ", "intended": "recognize", "reason": "Malformed mid-word CTC truncation."},
+    {"raw_telugu": "ైక్", "intended": "like", "reason": "Bare matra + consonant fragment."},
+    {"raw_telugu": "రెస్ౌ", "intended": "Rust Tauri", "reason": "Two words merged and truncated."},
+    {"raw_telugu": "వెళ్ మ గు అడ్ంగ్", "intended": "velli ... and", "reason": "Quiet-audio collapse (-58.7 dBFS), solved by DWANI_AUDIO_NORMALIZATION=1."}
+  ]
+}

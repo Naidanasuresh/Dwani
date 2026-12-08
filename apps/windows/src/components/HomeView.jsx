@@ -81,7 +81,10 @@ export default function HomeView({
   cleanupNotice = null,
   sttStatus,
   hotkeyStatus,
+  insertionNotice,
   recordingError,
+  canRetryTranscription = false,
+  onRetryTranscription,
   onDismissError,
   onToggleRecording,
   onStopRecording,
@@ -204,9 +207,22 @@ export default function HomeView({
         </div>
       )}
 
-      {isDesktopApp && hotkeyStatus && !hotkeyStatus.registered && hotkeyStatus.error && (
+      {isDesktopApp &&
+        hotkeyStatus &&
+        (!hotkeyStatus.registered || hotkeyStatus.fallbackUsed) &&
+        hotkeyStatus.error && (
+          <div className="info-banner" role="status">
+            <span>{hotkeyStatus.error}</span>
+          </div>
+        )}
+
+      {isDesktopApp && insertionNotice && (
         <div className="info-banner" role="status">
-          <span>{hotkeyStatus.error}</span>
+          <span>
+            {insertionNotice.inserted
+              ? `Inserted at cursor${insertionNotice.targetApp ? ` (${insertionNotice.targetApp})` : ""}${insertionNotice.clipboardRestored ? " • Clipboard restored" : ""}`
+              : insertionNotice.reason || "Transcript ready — use Copy Text."}
+          </span>
         </div>
       )}
 
@@ -238,15 +254,47 @@ export default function HomeView({
             {recordingError.hint && (
               <div className="error-banner-hint">{recordingError.hint}</div>
             )}
+            {canRetryTranscription && transcriptText && (
+              <div className="error-banner-hint">
+                Previous successful transcript is preserved below; retrying only processes the latest failed recording.
+              </div>
+            )}
           </div>
-          <button
-            type="button"
-            className="error-dismiss-btn"
-            onClick={onDismissError}
-            aria-label="Dismiss error"
-          >
-            ×
-          </button>
+          <div className="error-actions">
+            {canRetryTranscription && onChangeLanguage && (
+              <select
+                className="control-select"
+                aria-label="Language for retry"
+                value={language}
+                onChange={(e) => onChangeLanguage(e.target.value)}
+                disabled={isBusy}
+              >
+                {LANGUAGE_OPTIONS.map((opt) => (
+                  <option key={opt.code} value={opt.code} disabled={!opt.available}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            )}
+            {canRetryTranscription && onRetryTranscription && (
+              <button
+                type="button"
+                className="action-btn action-btn-secondary"
+                onClick={onRetryTranscription}
+                disabled={isBusy}
+              >
+                Retry Transcription
+              </button>
+            )}
+            <button
+              type="button"
+              className="error-dismiss-btn"
+              onClick={onDismissError}
+              aria-label="Dismiss error"
+            >
+              ×
+            </button>
+          </div>
         </div>
       )}
 
@@ -325,8 +373,11 @@ export default function HomeView({
               <span className="transcript-title">Recognized Text</span>
               {transcriptionMeta && (
                 <span className="section-meta">
-                  {transcriptionMeta.selectedLanguage} (
-                  {formatAsrProvider(transcriptionMeta.provider)}:{" "}
+                  {transcriptionMeta.detectedLanguage &&
+                  transcriptionMeta.detectedLanguage !== "unknown"
+                    ? `${transcriptionMeta.detectedLanguage} detected`
+                    : transcriptionMeta.selectedLanguage}{" "}
+                  ({formatAsrProvider(transcriptionMeta.provider)}:{" "}
                   {(transcriptionMeta.whisperLanguage || "unknown").toUpperCase()}) •{" "}
                   {(transcriptionMeta.processingMs / 1000).toFixed(2)}s CPU
                 </span>

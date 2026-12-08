@@ -1,0 +1,668 @@
+{
+  "indic_norm_0_summary": {
+    "norm_flag": "0",
+    "overall_wer_pct": 24.05,
+    "word_edits": 63,
+    "total_ref_words": 262,
+    "avg_cer_pct": 18.44,
+    "telugu_word_acc_pct": 81.25,
+    "english_word_acc_pct": 73.88,
+    "code_switch_preservation_pct": 69.05,
+    "total_wall_ms": 144035,
+    "total_cpu_ms": 289185,
+    "overall_rtf": 0.712,
+    "peak_ram_mb": 770.3
+  },
+  "indic_norm_1_summary": {
+    "norm_flag": "1",
+    "overall_wer_pct": 11.83,
+    "word_edits": 31,
+    "total_ref_words": 262,
+    "avg_cer_pct": 5.98,
+    "telugu_word_acc_pct": 92.97,
+    "english_word_acc_pct": 86.57,
+    "code_switch_preservation_pct": 80.95,
+    "total_wall_ms": 149914,
+    "total_cpu_ms": 303124,
+    "overall_rtf": 0.741,
+    "peak_ram_mb": 770.1
+  },
+  "openflow_variants": {
+    "openflow_small_e2e_int8": {
+      "summary": {
+        "variant": "openflow_small_e2e_int8",
+        "model_subdir": "telugish-whisper-small-int8",
+        "load_ms": 668.5,
+        "overall_wer_pct": 73.28,
+        "word_edits": 192,
+        "total_ref_words": 262,
+        "avg_cer_pct": 32.39,
+        "telugu_word_acc_pct": 39.84,
+        "english_word_acc_pct": 19.4,
+        "code_switch_preservation_pct": 6.35,
+        "avg_roman_telugu_consistency_pct": 78.14,
+        "total_infer_ms": 28334.6,
+        "overall_rtf": 0.14,
+        "peak_rss_mb": 543.4
+      },
+      "utterances": [
+        {
+          "id": "TG-BM-01",
+          "category": "Telugu-dominant Tenglish",
+          "ref_words": 37,
+          "wer_pct": 56.76,
+          "cer_pct": 19.53,
+          "sdi": [
+            19,
+            2,
+            0
+          ],
+          "telugu_word_acc_pct": 42.86,
+          "english_word_acc_pct": 50.0,
+          "code_switch_preservation_pct": 25.0,
+          "roman_telugu_consistency_pct": 77.72,
+          "roman_canonical_match_pct": 51.43,
+          "counts": {
+            "tel_match": 15,
+            "tel_total": 35,
+            "eng_match": 1,
+            "eng_total": 2,
+            "switches_preserved": 1,
+            "switches_total": 4
+          },
+          "source_id": "AV04",
+          "audio_filename": "rec-1796105169879-2.wav",
+          "duration_s": 27.53,
+          "hypothesis": "Nenu prathi roju udayam 6 gantalaku nadirlechi vyayavam chesthanu, aa tharvatha alpaharam chesina kampyutar mundu kurchuntanu. ee roju ma koththa project gurinchi smihijulatho charchinchi, konni mukhyamaina marpulu cheyalani namentchukunnanu, sayanthram panini purthi chesi intiki velthanu.",
+          "infer_ms": 3201.0,
+          "rtf": 0.116,
+          "peak_rss_mb": 526.5
+        },
+        {
+          "id": "TG-BM-02",
+          "category": "Telugu-dominant Tenglish",
+          "ref_words": 16,
+          "wer_pct": 62.5,
+          "cer_pct": 26.05,
+          "sdi": [
+            9,
+            0,
+            1
+          ],
+          "telugu_word_acc_pct": 35.71,
+          "english_word_acc_pct": 100.0,
+          "code_switch_preservation_pct": 25.0,
+          "roman_telugu_consistency_pct": 86.56,
+          "roman_canonical_match_pct": 42.86,
+          "counts": {
+            "tel_match": 5,
+            "tel_total": 14,
+            "eng_match": 2,
+            "eng_total": 2,
+            "switches_preserved": 1,
+            "switches_total": 4
+          },
+          "source_id": "AV05",
+          "audio_filename": "rec-1796105117848-1.wav",
+          "duration_s": 11.6,
+          "hypothesis": "Meni ee roju udayam thoraga leesanu alapaharam chesina tharuvatha na computer lo koththa project panicheyi ani prarambhinchadu.",
+          "infer_ms": 2501.1,
+          "rtf": 0.216,
+          "peak_rss_mb": 526.5
+        },
+        {
+          "id": "TG-BM-03",
+          "category": "Telugu-dominant Tenglish",
+          "ref_words": 5,
+          "wer_pct": 100.0,
+          "cer_pct": 45.45,
+          "sdi": [
+            4,
+            0,
+            1
+          ],
+          "telugu_word_acc_pct": 25.0,
+          "english_word_acc_pct": 0.0,
+          "code_switch_preservation_pct": 0.0,
+          "roman_telugu_consistency_pct": 76.61,
+          "roman_canonical_match_pct": 25.0,
+          "counts": {
+            "tel_match": 1,
+            "tel_total": 4,
+            "eng_match": 0,
+            "eng_total": 1,
+            "switches_preserved": 0,
+            "switches_total": 2
+          },
+          "source_id": "AV06",
+          "audio_filename": "rec-1796106495453-6.wav",
+          "duration_s": 4.07,
+          "hypothesis": "Nero ni valla aaphis ki velthunnamu.",
+          "infer_ms": 2105.8,
+          "rtf": 0.517,
+          "peak_rss_mb": 526.5
+        },
+        {
+          "id": "TG-BM-04",
+          "category": "Technical vocabulary",
+          "ref_words": 100,
+          "wer_pct": 79.0,
+          "cer_pct": 33.6,
+          "sdi": [
+            72,
+            2,
+            5
+          ],
+          "telugu_word_acc_pct": 40.0,
+          "english_word_acc_pct": 18.46,
+          "code_switch_preservation_pct": 7.14,
+          "roman_telugu_consistency_pct": 75.6,
+          "roman_canonical_match_pct": 51.43,
+          "counts": {
+            "tel_match": 14,
+            "tel_total": 35,
+            "eng_match": 12,
+            "eng_total": 65,
+            "switches_preserved": 4,
+            "switches_total": 56
+          },
+          "source_id": "AV01",
+          "audio_filename": "rec-1796105482050-4.wav",
+          "duration_s": 76.64,
+          "hypothesis": "Nenu dhvani ane multilingual vayis taping aplikashan develop chesthunnaru, ee aplikashan vindos and ayantur platforms lo work avvali. yuajar e aplikashan lo unnasare, kiibor shatka tres chesi vayis taping start cheyagaligali. spich rikagnaijashan kosam thelugu lo aavej ki indi kanpavar chesthundamu anti inglish lagves ki vespar chesthundamu. inglish rikagnaijashan imprutheyadaniki thelugu spich ni roman inglish kriptik‌loki kanpavar chesthundamu. long aadeo rikardings ni shilelo vayad chesthu multipul segment ga devyat chesthundamu. prathi segment ni se‌ku‌n‌shal‌ga shasthus chesi phailal kras‌kript ni kanet aardar‌lo kambayint cheyali. impotent original aadeo rikarding prajaru cheyali. duplicate words are missing sentens kuda kudadu.",
+          "infer_ms": 9926.9,
+          "rtf": 0.13,
+          "peak_rss_mb": 543.4
+        },
+        {
+          "id": "TG-BM-05",
+          "category": "Technical vocabulary",
+          "ref_words": 57,
+          "wer_pct": 78.95,
+          "cer_pct": 38.54,
+          "sdi": [
+            40,
+            5,
+            0
+          ],
+          "telugu_word_acc_pct": 40.0,
+          "english_word_acc_pct": 10.81,
+          "code_switch_preservation_pct": 3.12,
+          "roman_telugu_consistency_pct": 71.49,
+          "roman_canonical_match_pct": 50.0,
+          "counts": {
+            "tel_match": 8,
+            "tel_total": 20,
+            "eng_match": 4,
+            "eng_total": 37,
+            "switches_preserved": 1,
+            "switches_total": 32
+          },
+          "source_id": "AV02",
+          "audio_filename": "rec-1796105265590-3.wav",
+          "duration_s": 39.65,
+          "hypothesis": "Nenu eevalamorning dvani aplikeshan mida varp chesthunnanu, mana aplikeshan lo vayis traiping phyuchar ni imprugucheyali. yuja thilaku ane inglish mixtlidiga matladinappudu karattaga rikardinai chesi roman inglish lo avputtevali. dvani kosam svi ich rikardinesham modal aikuresi ni chesth chesi, chest chesthunnanu. Teknikal vats laik viyark rest thauri, database and API karattuga rikardinai avvali.",
+          "infer_ms": 5530.3,
+          "rtf": 0.139,
+          "peak_rss_mb": 543.4
+        },
+        {
+          "id": "TG-BM-06",
+          "category": "Natural conversational speech",
+          "ref_words": 47,
+          "wer_pct": 68.09,
+          "cer_pct": 31.16,
+          "sdi": [
+            27,
+            5,
+            0
+          ],
+          "telugu_word_acc_pct": 40.0,
+          "english_word_acc_pct": 25.93,
+          "code_switch_preservation_pct": 3.57,
+          "roman_telugu_consistency_pct": 80.86,
+          "roman_canonical_match_pct": 60.0,
+          "counts": {
+            "tel_match": 8,
+            "tel_total": 20,
+            "eng_match": 7,
+            "eng_total": 27,
+            "switches_preserved": 1,
+            "switches_total": 28
+          },
+          "source_id": "AV03",
+          "audio_filename": "rec-1796062357898-4.wav",
+          "duration_s": 42.69,
+          "hypothesis": "Nenu eevalam morning aaphis ki velli thvari project mida work chesthundam chestham. mana aplikeshanlo vayasthaping phyichar improve cheyali thirugu and inglish miksdiga matladinappudu karattaga repugnayi chesi roman inglish lo avutput chevali. long rikarding ni smar segment ga devait chesi transkriptiv lakarshim cheyali",
+          "infer_ms": 5069.5,
+          "rtf": 0.119,
+          "peak_rss_mb": 543.4
+        }
+      ]
+    },
+    "openflow_tiny_e2e_int8": {
+      "summary": {
+        "variant": "openflow_tiny_e2e_int8",
+        "model_subdir": "telugish-whisper-tiny-int8",
+        "load_ms": 229.6,
+        "overall_wer_pct": 84.35,
+        "word_edits": 221,
+        "total_ref_words": 262,
+        "avg_cer_pct": 43.0,
+        "telugu_word_acc_pct": 21.88,
+        "english_word_acc_pct": 10.45,
+        "code_switch_preservation_pct": 4.76,
+        "avg_roman_telugu_consistency_pct": 50.84,
+        "total_infer_ms": 4834.6,
+        "overall_rtf": 0.024,
+        "peak_rss_mb": 543.4
+      },
+      "utterances": [
+        {
+          "id": "TG-BM-01",
+          "category": "Telugu-dominant Tenglish",
+          "ref_words": 37,
+          "wer_pct": 81.08,
+          "cer_pct": 27.95,
+          "sdi": [
+            24,
+            6,
+            0
+          ],
+          "telugu_word_acc_pct": 20.0,
+          "english_word_acc_pct": 0.0,
+          "code_switch_preservation_pct": 0.0,
+          "roman_telugu_consistency_pct": 46.41,
+          "roman_canonical_match_pct": 20.0,
+          "counts": {
+            "tel_match": 7,
+            "tel_total": 35,
+            "eng_match": 0,
+            "eng_total": 2,
+            "switches_preserved": 0,
+            "switches_total": 4
+          },
+          "source_id": "AV04",
+          "audio_filename": "rec-1796105169879-2.wav",
+          "duration_s": 27.53,
+          "hypothesis": "Nenu prathi roju, odivam aarikantalaku nirdhirechi, vayayavam chesthanu aatharavatha alpaharam chesina kampyutar mundu kampu chuthanu. ee roju ma patha prajatharivrich smithulatho charchinchi undamukhyamaina marpulu cheyalani nirnayinchukunnanu, sayyantram panini uchichese intiki velthavanu.",
+          "infer_ms": 563.4,
+          "rtf": 0.02,
+          "peak_rss_mb": 543.4
+        },
+        {
+          "id": "TG-BM-02",
+          "category": "Telugu-dominant Tenglish",
+          "ref_words": 16,
+          "wer_pct": 81.25,
+          "cer_pct": 42.86,
+          "sdi": [
+            11,
+            2,
+            0
+          ],
+          "telugu_word_acc_pct": 21.43,
+          "english_word_acc_pct": 0.0,
+          "code_switch_preservation_pct": 0.0,
+          "roman_telugu_consistency_pct": 64.55,
+          "roman_canonical_match_pct": 21.43,
+          "counts": {
+            "tel_match": 3,
+            "tel_total": 14,
+            "eng_match": 0,
+            "eng_total": 2,
+            "switches_preserved": 0,
+            "switches_total": 4
+          },
+          "source_id": "AV05",
+          "audio_filename": "rec-1796105117848-1.wav",
+          "duration_s": 11.6,
+          "hypothesis": "Nenu, minoginu, vadiyam thoragalichanu alapaharam chesina tharuvatha naku pettar‌lo potha pravadupanchi ani prarambhinchadu.",
+          "infer_ms": 442.0,
+          "rtf": 0.038,
+          "peak_rss_mb": 543.4
+        },
+        {
+          "id": "TG-BM-03",
+          "category": "Telugu-dominant Tenglish",
+          "ref_words": 5,
+          "wer_pct": 100.0,
+          "cer_pct": 42.42,
+          "sdi": [
+            4,
+            1,
+            0
+          ],
+          "telugu_word_acc_pct": 0.0,
+          "english_word_acc_pct": 0.0,
+          "code_switch_preservation_pct": 0.0,
+          "roman_telugu_consistency_pct": 31.7,
+          "roman_canonical_match_pct": 0.0,
+          "counts": {
+            "tel_match": 0,
+            "tel_total": 4,
+            "eng_match": 0,
+            "eng_total": 1,
+            "switches_preserved": 0,
+            "switches_total": 2
+          },
+          "source_id": "AV06",
+          "audio_filename": "rec-1796106495453-6.wav",
+          "duration_s": 4.07,
+          "hypothesis": "Nero jivala aapisiki velthunna",
+          "infer_ms": 356.7,
+          "rtf": 0.088,
+          "peak_rss_mb": 543.4
+        },
+        {
+          "id": "TG-BM-04",
+          "category": "Technical vocabulary",
+          "ref_words": 100,
+          "wer_pct": 88.0,
+          "cer_pct": 55.73,
+          "sdi": [
+            61,
+            27,
+            0
+          ],
+          "telugu_word_acc_pct": 20.0,
+          "english_word_acc_pct": 7.69,
+          "code_switch_preservation_pct": 1.79,
+          "roman_telugu_consistency_pct": 40.07,
+          "roman_canonical_match_pct": 25.71,
+          "counts": {
+            "tel_match": 7,
+            "tel_total": 35,
+            "eng_match": 5,
+            "eng_total": 65,
+            "switches_preserved": 1,
+            "switches_total": 56
+          },
+          "source_id": "AV01",
+          "audio_filename": "rec-1796105482050-4.wav",
+          "duration_s": 76.64,
+          "hypothesis": "Nenu dvani ane marithiriangvala vayis thayiping aplikeshan develop chesthundi. aplikeshan intruses undiandled platforms lo vartha vali, yujar, aa aplikeshan lo vayis thayiping start cheyagaligi cheyagaligi. spis shrikagnization kosam thelipula veski chesthundi and aplikeshan lab veski spar yu chesthundi andrikaligi cheyagaligi cheyagaligi spich‌chindi romaning lesh script lo okamppat chesthundi andrikaligi. kosam chesi phailal krais script ni kharatardar lo kambain cheyali. portent ga original adi oka recording prajadam cheyali diguliget vats aar vishik sentensukuntakodadu.",
+          "infer_ms": 1538.8,
+          "rtf": 0.02,
+          "peak_rss_mb": 543.4
+        },
+        {
+          "id": "TG-BM-05",
+          "category": "Technical vocabulary",
+          "ref_words": 57,
+          "wer_pct": 80.7,
+          "cer_pct": 44.84,
+          "sdi": [
+            39,
+            7,
+            0
+          ],
+          "telugu_word_acc_pct": 30.0,
+          "english_word_acc_pct": 13.51,
+          "code_switch_preservation_pct": 12.5,
+          "roman_telugu_consistency_pct": 57.62,
+          "roman_canonical_match_pct": 35.0,
+          "counts": {
+            "tel_match": 6,
+            "tel_total": 20,
+            "eng_match": 5,
+            "eng_total": 37,
+            "switches_preserved": 4,
+            "switches_total": 32
+          },
+          "source_id": "AV02",
+          "audio_filename": "rec-1796105265590-3.wav",
+          "duration_s": 39.65,
+          "hypothesis": "Dunu, eevala morning, dvani aplikeshan meda variki chesthunnaru, mana aplikeshan tho oi strifeyu cherani inkru cheyali. yu sarthilupu aninglesh musthudiga matladinappudu, karataka rikandai chesi roman ingresh lo avatukuttabadi. dvani kosam svi chirekagnadesham, modal aakiresi ni test chesi test chesthunnaru. Tekinkal vats, lik rast thaudi database anepey karataka rikandai chesi avari.",
+          "infer_ms": 986.3,
+          "rtf": 0.025,
+          "peak_rss_mb": 543.4
+        },
+        {
+          "id": "TG-BM-06",
+          "category": "Natural conversational speech",
+          "ref_words": 47,
+          "wer_pct": 82.98,
+          "cer_pct": 44.21,
+          "sdi": [
+            31,
+            7,
+            1
+          ],
+          "telugu_word_acc_pct": 25.0,
+          "english_word_acc_pct": 14.81,
+          "code_switch_preservation_pct": 3.57,
+          "roman_telugu_consistency_pct": 64.68,
+          "roman_canonical_match_pct": 45.0,
+          "counts": {
+            "tel_match": 5,
+            "tel_total": 20,
+            "eng_match": 4,
+            "eng_total": 27,
+            "switches_preserved": 1,
+            "switches_total": 28
+          },
+          "source_id": "AV03",
+          "audio_filename": "rec-1796062357898-4.wav",
+          "duration_s": 42.69,
+          "hypothesis": "Nil ivala morning aapiskelli thari project mida work chesthanu chesthavalu, mana aplikeshanlo vayisthayi pinkejari pru cheyali thirugu andingli sviksuriga matladinappudu, karatiga ripagina chesi roman ingis lo avutlu bhavali, laundri kardini ni smar jikvids ga devait chesi. Proskipchiyu, thai peresi bruv cheyali.",
+          "infer_ms": 947.4,
+          "rtf": 0.022,
+          "peak_rss_mb": 543.4
+        }
+      ]
+    },
+    "openflow_hybrid_tiny_int8": {
+      "summary": {
+        "variant": "openflow_hybrid_tiny_int8",
+        "model_subdir": "openflow-hybrid-tiny-int8",
+        "load_ms": 271.7,
+        "overall_wer_pct": 100.0,
+        "word_edits": 262,
+        "total_ref_words": 262,
+        "avg_cer_pct": 92.72,
+        "telugu_word_acc_pct": 0.0,
+        "english_word_acc_pct": 0.0,
+        "code_switch_preservation_pct": 0.0,
+        "avg_roman_telugu_consistency_pct": 0.0,
+        "total_infer_ms": 30292.1,
+        "overall_rtf": 0.15,
+        "peak_rss_mb": 543.4
+      },
+      "utterances": [
+        {
+          "id": "TG-BM-01",
+          "category": "Telugu-dominant Tenglish",
+          "ref_words": 37,
+          "wer_pct": 100.0,
+          "cer_pct": 93.6,
+          "sdi": [
+            0,
+            37,
+            0
+          ],
+          "telugu_word_acc_pct": 0.0,
+          "english_word_acc_pct": 0.0,
+          "code_switch_preservation_pct": 0.0,
+          "roman_telugu_consistency_pct": 0.0,
+          "roman_canonical_match_pct": 0.0,
+          "counts": {
+            "tel_match": 0,
+            "tel_total": 35,
+            "eng_match": 0,
+            "eng_total": 2,
+            "switches_preserved": 0,
+            "switches_total": 4
+          },
+          "source_id": "AV04",
+          "audio_filename": "rec-1796105169879-2.wav",
+          "duration_s": 27.53,
+          "hypothesis": "నేను ప్రతి రోజు ఉదయం ఆరు గంటలకు నద్దు లేచి వ్యాయామం చేస్తాను ఆ తర్వాత అల్పాహారం చేసిన కంప్యూటర్ ఉండు కంప్యూటర్ ఉంటాను ఈ ర�",
+          "infer_ms": 787.8,
+          "rtf": 0.029,
+          "peak_rss_mb": 543.4
+        },
+        {
+          "id": "TG-BM-02",
+          "category": "Telugu-dominant Tenglish",
+          "ref_words": 16,
+          "wer_pct": 100.0,
+          "cer_pct": 94.96,
+          "sdi": [
+            0,
+            16,
+            0
+          ],
+          "telugu_word_acc_pct": 0.0,
+          "english_word_acc_pct": 0.0,
+          "code_switch_preservation_pct": 0.0,
+          "roman_telugu_consistency_pct": 0.0,
+          "roman_canonical_match_pct": 0.0,
+          "counts": {
+            "tel_match": 0,
+            "tel_total": 14,
+            "eng_match": 0,
+            "eng_total": 2,
+            "switches_preserved": 0,
+            "switches_total": 4
+          },
+          "source_id": "AV05",
+          "audio_filename": "rec-1796105117848-1.wav",
+          "duration_s": 11.6,
+          "hypothesis": "నేను నోజు ఉదయం త్వరగాలు ఈ చాను అల్పాహారం చేసిన తర్వాత లాక్ కంప్యూటర్ లో కొత్త ప్రాజెక్టు పని చేత్తు పని ప్రారంభించారు",
+          "infer_ms": 858.3,
+          "rtf": 0.074,
+          "peak_rss_mb": 543.4
+        },
+        {
+          "id": "TG-BM-03",
+          "category": "Telugu-dominant Tenglish",
+          "ref_words": 5,
+          "wer_pct": 100.0,
+          "cer_pct": 87.88,
+          "sdi": [
+            0,
+            5,
+            0
+          ],
+          "telugu_word_acc_pct": 0.0,
+          "english_word_acc_pct": 0.0,
+          "code_switch_preservation_pct": 0.0,
+          "roman_telugu_consistency_pct": 0.0,
+          "roman_canonical_match_pct": 0.0,
+          "counts": {
+            "tel_match": 0,
+            "tel_total": 4,
+            "eng_match": 0,
+            "eng_total": 1,
+            "switches_preserved": 0,
+            "switches_total": 2
+          },
+          "source_id": "AV06",
+          "audio_filename": "rec-1796106495453-6.wav",
+          "duration_s": 4.07,
+          "hypothesis": "�ేను వివాళ ఆఫీస్ కి వెళ్తున్న",
+          "infer_ms": 502.6,
+          "rtf": 0.123,
+          "peak_rss_mb": 543.4
+        },
+        {
+          "id": "TG-BM-04",
+          "category": "Technical vocabulary",
+          "ref_words": 100,
+          "wer_pct": 100.0,
+          "cer_pct": 91.87,
+          "sdi": [
+            0,
+            100,
+            0
+          ],
+          "telugu_word_acc_pct": 0.0,
+          "english_word_acc_pct": 0.0,
+          "code_switch_preservation_pct": 0.0,
+          "roman_telugu_consistency_pct": 0.0,
+          "roman_canonical_match_pct": 0.0,
+          "counts": {
+            "tel_match": 0,
+            "tel_total": 35,
+            "eng_match": 0,
+            "eng_total": 65,
+            "switches_preserved": 0,
+            "switches_total": 56
+          },
+          "source_id": "AV01",
+          "audio_filename": "rec-1796105482050-4.wav",
+          "duration_s": 76.64,
+          "hypothesis": "నేను ధోని అనే మల్టీవింగ్ వైస్ దైప్టింగ్ అప్లికేషన్ డెవలప్ చేస్తున్నారు ఈ అప్లికేషన్ విండోస్ అండ్ అండ్ ప్లాట్ ఫోమ్స్ లో వ� జ్రీస్ చ్స్ చ్ చ్ చ్ చ్ చ్ చ్ చ్ చ్ చ్ చేయడాని చేయడానికి తెలుగు స్పీచ్ ను డీ రామన్ ఇంగ్లీస్ త్ లో క్ అండ్ చేస్తున్నారు లాం� చేసి ఫైల్ క్రాస్ కిప్ట్ ని కరెక్ట్ ఆర్డర్ లో కంబైన్ చేయాలి పోర్ట్ అండ్ వర్జునల్ ఆడియో రికార్డింగ్ ప్రజలు చేయాలి ప్రూఫ్ లి",
+          "infer_ms": 11752.2,
+          "rtf": 0.153,
+          "peak_rss_mb": 543.4
+        },
+        {
+          "id": "TG-BM-05",
+          "category": "Technical vocabulary",
+          "ref_words": 57,
+          "wer_pct": 100.0,
+          "cer_pct": 95.72,
+          "sdi": [
+            0,
+            57,
+            0
+          ],
+          "telugu_word_acc_pct": 0.0,
+          "english_word_acc_pct": 0.0,
+          "code_switch_preservation_pct": 0.0,
+          "roman_telugu_consistency_pct": 0.0,
+          "roman_canonical_match_pct": 0.0,
+          "counts": {
+            "tel_match": 0,
+            "tel_total": 20,
+            "eng_match": 0,
+            "eng_total": 37,
+            "switches_preserved": 0,
+            "switches_total": 32
+          },
+          "source_id": "AV02",
+          "audio_filename": "rec-1796105265590-3.wav",
+          "duration_s": 39.65,
+          "hypothesis": "నేను ఇవాళ మార్నింగ్ ద్వానీ అప్లికేషన్ మీద వర్క్ చేస్తున్నాను మన అప్లికేషన్ లో వాయిస్ ట్రైఫింగ్ క్యూచుర్ ని ఇంప్రూవ్ చేయా స్స్",
+          "infer_ms": 5856.3,
+          "rtf": 0.148,
+          "peak_rss_mb": 543.4
+        },
+        {
+          "id": "TG-BM-06",
+          "category": "Natural conversational speech",
+          "ref_words": 47,
+          "wer_pct": 100.0,
+          "cer_pct": 92.28,
+          "sdi": [
+            0,
+            47,
+            0
+          ],
+          "telugu_word_acc_pct": 0.0,
+          "english_word_acc_pct": 0.0,
+          "code_switch_preservation_pct": 0.0,
+          "roman_telugu_consistency_pct": 0.0,
+          "roman_canonical_match_pct": 0.0,
+          "counts": {
+            "tel_match": 0,
+            "tel_total": 20,
+            "eng_match": 0,
+            "eng_total": 27,
+            "switches_preserved": 0,
+            "switches_total": 28
+          },
+          "source_id": "AV03",
+          "audio_filename": "rec-1796062357898-4.wav",
+          "duration_s": 42.69,
+          "hypothesis": "నేల్ ఇవాళ మార్నింగ్ ఆఫీస్ కి వెళ్ళి స్వరీ ప్రాజెక్ట్ మీద వర్క్ చేస్తున్న చేస్తాను మన ప్లేకేషన్ లో వైస్ టార్పింగ్ క్యూచర్ మాన్స్ స్యక్ సి చిన్ స్స్ ని సిన్ అనేస్ జ్స్",
+          "infer_ms": 10534.9,
+          "rtf": 0.247,
+          "peak_rss_mb": 543.4
+        }
+      ]
+    }
+  }
+}

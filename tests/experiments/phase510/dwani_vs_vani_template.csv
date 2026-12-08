@@ -1,0 +1,13 @@
+id,audio_filename,test_category,speaking_speed,audio_quality,system,wer_pct,cer_pct,telugu_word_acc_pct,english_word_acc_pct,code_switch_preservation_pct,roman_telugu_consistency_pct,latency_ms,rtf,peak_ram_mb,hypothesis,notes
+TG-BM-01,rec-1796105169879-2.wav,Telugu-dominant Tenglish,normal,clean_normal,Dwani,,,,,,,,,,,
+TG-BM-01,rec-1796105169879-2.wav,Telugu-dominant Tenglish,normal,clean_normal,Vani,,,,,,,,,,,
+TG-BM-02,rec-1796105117848-1.wav,Telugu-dominant Tenglish,normal,clean_normal,Dwani,,,,,,,,,,,
+TG-BM-02,rec-1796105117848-1.wav,Telugu-dominant Tenglish,normal,clean_normal,Vani,,,,,,,,,,,
+TG-BM-03,rec-1796106495453-6.wav,Telugu-dominant Tenglish,normal,clean_normal,Dwani,,,,,,,,,,,
+TG-BM-03,rec-1796106495453-6.wav,Telugu-dominant Tenglish,normal,clean_normal,Vani,,,,,,,,,,,
+TG-BM-04,rec-1796105482050-4.wav,Technical vocabulary,normal,clean_normal,Dwani,,,,,,,,,,,
+TG-BM-04,rec-1796105482050-4.wav,Technical vocabulary,normal,clean_normal,Vani,,,,,,,,,,,
+TG-BM-05,rec-1796105265590-3.wav,Technical vocabulary,normal,clean_normal,Dwani,,,,,,,,,,,
+TG-BM-05,rec-1796105265590-3.wav,Technical vocabulary,normal,clean_normal,Vani,,,,,,,,,,,
+TG-BM-06,rec-1796062357898-4.wav,Natural conversational speech,normal,quiet_low_gain,Dwani,,,,,,,,,,,
+TG-BM-06,rec-1796062357898-4.wav,Natural conversational speech,normal,quiet_low_gain,Vani,,,,,,,,,,,

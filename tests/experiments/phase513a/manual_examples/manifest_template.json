@@ -1,0 +1,85 @@
+{
+  "description": "Populate wav_path and manually verified_transcript for each recorded normal/quiet take before running run_manual_examples.py.",
+  "examples": [
+    {
+      "id": "ME-01-normal",
+      "sentence_id": "ME-01",
+      "intended_prompt": "repu madhyaahnam lunch tarvaata mana friends tho coffee ki veldaam",
+      "volume_condition": "normal",
+      "wav_path": null,
+      "verified_transcript": null
+    },
+    {
+      "id": "ME-01-quiet",
+      "sentence_id": "ME-01",
+      "intended_prompt": "repu madhyaahnam lunch tarvaata mana friends tho coffee ki veldaam",
+      "volume_condition": "quiet",
+      "wav_path": null,
+      "verified_transcript": null
+    },
+    {
+      "id": "ME-02-normal",
+      "sentence_id": "ME-02",
+      "intended_prompt": "actually the deployment pipeline failed because cache invalidation sariggaa avvaledu",
+      "volume_condition": "normal",
+      "wav_path": null,
+      "verified_transcript": null
+    },
+    {
+      "id": "ME-02-quiet",
+      "sentence_id": "ME-02",
+      "intended_prompt": "actually the deployment pipeline failed because cache invalidation sariggaa avvaledu",
+      "volume_condition": "quiet",
+      "wav_path": null,
+      "verified_transcript": null
+    },
+    {
+      "id": "ME-03-normal",
+      "sentence_id": "ME-03",
+      "intended_prompt": "nenu React application lo API integration complete chesaanu",
+      "volume_condition": "normal",
+      "wav_path": null,
+      "verified_transcript": null
+    },
+    {
+      "id": "ME-03-quiet",
+      "sentence_id": "ME-03",
+      "intended_prompt": "nenu React application lo API integration complete chesaanu",
+      "volume_condition": "quiet",
+      "wav_path": null,
+      "verified_transcript": null
+    },
+    {
+      "id": "ME-04-normal",
+      "sentence_id": "ME-04",
+      "intended_prompt": "nenu tomorrow office ki velthaanu because important meeting undi",
+      "volume_condition": "normal",
+      "wav_path": null,
+      "verified_transcript": null
+    },
+    {
+      "id": "ME-04-quiet",
+      "sentence_id": "ME-04",
+      "intended_prompt": "nenu tomorrow office ki velthaanu because important meeting undi",
+      "volume_condition": "quiet",
+      "wav_path": null,
+      "verified_transcript": null
+    },
+    {
+      "id": "ME-05-normal",
+      "sentence_id": "ME-05",
+      "intended_prompt": "bro project almost complete ayyindi but konni bugs inka fix cheyaali",
+      "volume_condition": "normal",
+      "wav_path": null,
+      "verified_transcript": null
+    },
+    {
+      "id": "ME-05-quiet",
+      "sentence_id": "ME-05",
+      "intended_prompt": "bro project almost complete ayyindi but konni bugs inka fix cheyaali",
+      "volume_condition": "quiet",
+      "wav_path": null,
+      "verified_transcript": null
+    }
+  ]
+}

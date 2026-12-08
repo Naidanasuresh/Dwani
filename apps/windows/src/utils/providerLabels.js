@@ -4,6 +4,9 @@ export function formatAsrProvider(provider) {
       return "IndicConformer";
     case "indic_conformer_tenglish":
       return "IndicConformer Tenglish";
+    case "sarvam":
+    case "sarvam_tenglish":
+      return "Sarvam Saaras v4 (Cloud)";
     case "whisper":
       return "Whisper";
     case "cloud":
@@ -21,6 +24,9 @@ export function formatProcessingDetail(provider) {
       return "Running IndicConformer on CPU...";
     case "indic_conformer_tenglish":
       return "Recognizing Tenglish with IndicConformer...";
+    case "sarvam":
+    case "sarvam_tenglish":
+      return "Transcribing with Sarvam Saaras v4 (Cloud)...";
     default:
       return "Running local speech recognition on CPU...";
   }

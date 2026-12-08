@@ -4,22 +4,50 @@ use std::time::Instant;
 
 use serde::Serialize;
 use windows_lib::asr::indic_conformer::IndicConformerProvider;
-use windows_lib::asr::tenglish::{normalize_english_loanwords, transliterate_telugu_to_roman};
+use windows_lib::asr::tenglish::{
+    normalize_english_loanwords, restore_english_vocabulary, transliterate_telugu_to_roman,
+};
+use windows_lib::audio_norm::is_audio_normalization_enabled;
 use windows_lib::audio_vad::{
     EXPECTED_SAMPLE_RATE, SegmentPlanner, SegmentTranscript, SileroVadDetector,
     TemporarySegmentWriter, TranscriptAssembler, VadDetector, read_pcm16_mono_wav,
 };
 
 #[derive(Serialize)]
+struct VocabularyChange {
+    raw_token: String,
+    roman_token: String,
+    normalized_token: String,
+    kind: &'static str,
+}
+
+#[derive(Serialize)]
 struct SegmentReport {
     index: usize,
+    segment_number: usize,
     start_ms: u64,
     end_ms: u64,
     duration_ms: u64,
     has_leading_overlap: bool,
     forced_split: bool,
     raw_text: String,
+    roman_transliteration: String,
+    vocabulary_changes: Vec<VocabularyChange>,
+    final_tenglish: String,
     asr_ms: u64,
+}
+
+fn compute_vocabulary_changes(raw_telugu: &str) -> Vec<VocabularyChange> {
+    restore_english_vocabulary(raw_telugu)
+        .applied_mappings
+        .into_iter()
+        .map(|m| VocabularyChange {
+            raw_token: m.raw_telugu,
+            roman_token: m.roman_transliteration,
+            normalized_token: m.restored_english,
+            kind: m.kind,
+        })
+        .collect()
 }
 
 #[derive(Serialize)]
@@ -97,19 +125,27 @@ fn run_mode(mode: &str, wav_path: &Path) -> Result<BenchmarkReport, String> {
     if planned.len() == 1 && planned[0].start_sample == 0 && planned[0].end_sample == samples.len()
     {
         let asr_start = Instant::now();
-        let raw_text =
-            IndicConformerProvider::run_cli(&sherpa_bin, &model_path, &tokens_path, wav_path)
-                .map_err(|e| format!("IndicConformer failed: {e}"))?;
+        let raw_text = IndicConformerProvider::transcribe_with_fallback(
+            &sherpa_bin,
+            &model_path,
+            &tokens_path,
+            wav_path,
+        )
+        .map_err(|e| format!("IndicConformer failed: {e}"))?;
         let asr_ms = asr_start.elapsed().as_millis() as u64;
 
         seg_reports.push(SegmentReport {
             index: 0,
+            segment_number: 1,
             start_ms: 0,
             end_ms: audio_duration_ms,
             duration_ms: audio_duration_ms,
             has_leading_overlap: false,
             forced_split: false,
             raw_text: raw_text.clone(),
+            roman_transliteration: transliterate_telugu_to_roman(&raw_text),
+            vocabulary_changes: compute_vocabulary_changes(&raw_text),
+            final_tenglish: normalize_english_loanwords(&raw_text),
             asr_ms,
         });
         seg_transcripts.push(SegmentTranscript {
@@ -124,26 +160,39 @@ fn run_mode(mode: &str, wav_path: &Path) -> Result<BenchmarkReport, String> {
             .map_err(|e| format!("Temp writer init failed: {e}"))?;
         temp_dir_path = Some(writer.dir().to_path_buf());
         let files = writer
-            .write_segments(&samples, sample_rate, &planned)
+            .write_segments_with_optional_normalization(
+                &samples,
+                sample_rate,
+                &planned,
+                is_audio_normalization_enabled(),
+            )
             .map_err(|e| format!("Temp segment write failed: {e}"))?;
 
         for file in files {
             let asr_start = Instant::now();
-            let raw_text =
-                IndicConformerProvider::run_cli(&sherpa_bin, &model_path, &tokens_path, &file.path)
-                    .map_err(|e| {
-                        format!("IndicConformer failed on seg {}: {e}", file.segment.index)
-                    })?;
+            let raw_text = IndicConformerProvider::transcribe_with_fallback(
+                &sherpa_bin,
+                &model_path,
+                &tokens_path,
+                &file.path,
+            )
+            .map_err(|e| {
+                format!("IndicConformer failed on seg {}: {e}", file.segment.index)
+            })?;
             let asr_ms = asr_start.elapsed().as_millis() as u64;
 
             seg_reports.push(SegmentReport {
                 index: file.segment.index,
+                segment_number: file.segment.index + 1,
                 start_ms: file.segment.start_ms,
                 end_ms: file.segment.end_ms,
                 duration_ms: file.segment.end_ms.saturating_sub(file.segment.start_ms),
                 has_leading_overlap: file.segment.has_leading_overlap,
                 forced_split: file.segment.forced_split,
                 raw_text: raw_text.clone(),
+                roman_transliteration: transliterate_telugu_to_roman(&raw_text),
+                vocabulary_changes: compute_vocabulary_changes(&raw_text),
+                final_tenglish: normalize_english_loanwords(&raw_text),
                 asr_ms,
             });
             seg_transcripts.push(SegmentTranscript {
@@ -191,9 +240,11 @@ fn main() {
                 println!("{}", serde_json::to_string(&report).unwrap());
             }
             Err(err) => {
+                windows_lib::asr::indic_worker::shutdown_global_worker();
                 eprintln!("ERROR: {err}");
                 std::process::exit(1);
             }
         }
     }
+    windows_lib::asr::indic_worker::shutdown_global_worker();
 }

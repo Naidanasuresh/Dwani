@@ -1,0 +1,237 @@
+{
+  "phase58d_expected": 24,
+  "phase58d_present": 0,
+  "phase58d_missing": 24,
+  "phase58d_slots": [
+    {
+      "id": "S01",
+      "speed": "normal",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S01",
+      "speed": "fast",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S02",
+      "speed": "normal",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S02",
+      "speed": "fast",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S03",
+      "speed": "normal",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S03",
+      "speed": "fast",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S04",
+      "speed": "normal",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S04",
+      "speed": "fast",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S05",
+      "speed": "normal",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S05",
+      "speed": "fast",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S06",
+      "speed": "normal",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S06",
+      "speed": "fast",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S07",
+      "speed": "normal",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S07",
+      "speed": "fast",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S08",
+      "speed": "normal",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S08",
+      "speed": "fast",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S09",
+      "speed": "normal",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S09",
+      "speed": "fast",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S10",
+      "speed": "normal",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S10",
+      "speed": "fast",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S11",
+      "speed": "normal",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S11",
+      "speed": "fast",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S12",
+      "speed": "normal",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    },
+    {
+      "id": "S12",
+      "speed": "fast",
+      "wav_path": null,
+      "exists": false,
+      "reference_status": "prompt_only_unrecorded"
+    }
+  ],
+  "available_verified_recordings": [
+    {
+      "id": "AV01",
+      "category": "software_development",
+      "speed": "normal",
+      "wav_path": "C:\\Users\\naida\\AppData\\Local\\com.dwani.desktop\\recordings\\rec-1796105482050-4.wav",
+      "exists": true,
+      "duration_s": 76.64,
+      "sha256": "2e1afeef77924c9ea48763c4187f0f1d54a4120f982acd483e061b6747b36bed",
+      "reference_status": "verified_from_audio"
+    },
+    {
+      "id": "AV02",
+      "category": "software_development",
+      "speed": "normal",
+      "wav_path": "C:\\Users\\naida\\AppData\\Local\\com.dwani.desktop\\recordings\\rec-1796105265590-3.wav",
+      "exists": true,
+      "duration_s": 39.65,
+      "sha256": "829e6018f21abb647b8fbbee0d47e495a241cf16a174ee89f431a016d4ab0148",
+      "reference_status": "verified_from_audio"
+    },
+    {
+      "id": "AV03",
+      "category": "natural_code_mixed_quiet",
+      "speed": "normal",
+      "wav_path": "C:\\Users\\naida\\AppData\\Local\\com.dwani.desktop\\recordings\\rec-1796062357898-4.wav",
+      "exists": true,
+      "duration_s": 42.69,
+      "sha256": "5211d51c05681e39a9fb66de22d660a9302ca67c5a76145b01d71a28a490671c",
+      "reference_status": "verified_from_audio"
+    },
+    {
+      "id": "AV04",
+      "category": "everyday_conversation",
+      "speed": "normal",
+      "wav_path": "C:\\Users\\naida\\AppData\\Local\\com.dwani.desktop\\recordings\\rec-1796105169879-2.wav",
+      "exists": true,
+      "duration_s": 27.53,
+      "sha256": "60cde3372ef28c69b368b62c4947eda9b6cc84aba6293358429fa84a4b447217",
+      "reference_status": "verified_from_audio"
+    },
+    {
+      "id": "AV05",
+      "category": "everyday_short",
+      "speed": "normal",
+      "wav_path": "C:\\Users\\naida\\AppData\\Local\\com.dwani.desktop\\recordings\\rec-1796105117848-1.wav",
+      "exists": true,
+      "duration_s": 11.6,
+      "sha256": "b913d6e79a5835eb551c6a7a1ad36e1456623dfe1d106c24cc554ad78d2c1f5a",
+      "reference_status": "verified_from_audio"
+    },
+    {
+      "id": "AV06",
+      "category": "business_short",
+      "speed": "normal",
+      "wav_path": "C:\\Users\\naida\\AppData\\Local\\com.dwani.desktop\\recordings\\rec-1796106495453-6.wav",
+      "exists": true,
+      "duration_s": 4.07,
+      "sha256": "7aa8c6978785d100add24d425209e79dc8038715105dbe6fd0ba5f824d64135d",
+      "reference_status": "verified_from_audio"
+    }
+  ]
+}

@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 
+use crate::audio_norm::{NormalizationConfig, log_normalization_stats, normalize_segment_samples};
 use hound::{SampleFormat, WavReader, WavSpec, WavWriter};
 use ort::environment::Environment;
 use ort::session::Session;
@@ -20,7 +21,7 @@ static TEMP_DIR_COUNTER: AtomicU64 = AtomicU64::new(1);
 static ORT_ENV: OnceLock<Environment> = OnceLock::new();
 static ORT_ENV_INIT_LOCK: Mutex<()> = Mutex::new(());
 
-fn get_or_init_ort_environment(dylib_path: &Path) -> Result<&'static Environment, VadError> {
+pub(crate) fn get_or_init_ort_environment(dylib_path: &Path) -> Result<&'static Environment, VadError> {
     if let Some(env) = ORT_ENV.get() {
         return Ok(env);
     }
@@ -542,12 +543,23 @@ impl TemporarySegmentWriter {
         sample_rate: u32,
         segments: &[PlannedSegment],
     ) -> Result<Vec<TemporarySegmentFile>, VadError> {
+        self.write_segments_with_optional_normalization(samples, sample_rate, segments, false)
+    }
+
+    pub fn write_segments_with_optional_normalization(
+        &self,
+        samples: &[i16],
+        sample_rate: u32,
+        segments: &[PlannedSegment],
+        normalize: bool,
+    ) -> Result<Vec<TemporarySegmentFile>, VadError> {
         let spec = WavSpec {
             channels: EXPECTED_CHANNELS,
             sample_rate,
             bits_per_sample: EXPECTED_BITS_PER_SAMPLE,
             sample_format: SampleFormat::Int,
         };
+        let norm_cfg = NormalizationConfig::default();
 
         let mut files = Vec::with_capacity(segments.len());
         for seg in segments {
@@ -561,7 +573,17 @@ impl TemporarySegmentWriter {
 
             let end = seg.end_sample.min(samples.len());
             let start = seg.start_sample.min(end);
-            for &sample in &samples[start..end] {
+            let raw_slice = &samples[start..end];
+            let slice_to_write = if normalize {
+                let (normalized, stats) =
+                    normalize_segment_samples(raw_slice, sample_rate, &norm_cfg);
+                log_normalization_stats(seg.index, &stats);
+                normalized
+            } else {
+                std::borrow::Cow::Borrowed(raw_slice)
+            };
+
+            for &sample in slice_to_write.as_ref() {
                 writer.write_sample(sample).map_err(|e| {
                     VadError::new(format!(
                         "Failed to write sample to '{}': {e}",

@@ -26,22 +26,52 @@ pub struct CleanupContext<'a> {
     pub detected_script: DetectedScript,
     pub certainty: DetectionCertainty,
     pub is_code_mixed: bool,
+    pub allow_multilingual_cleanup: bool,
 }
 
 pub trait TextCleanupProvider: Send + Sync {
     fn clean(&self, text: &str, ctx: &CleanupContext<'_>) -> CleanupOutcome;
 }
 
-/// Checks whether a transcript is eligible for English cleanup.
+fn is_supported_multilingual_cleanup_mode(mode: &str) -> bool {
+    matches!(
+        mode.trim().to_ascii_lowercase().as_str(),
+        "en" | "en-us"
+            | "en-gb"
+            | "te"
+            | "te-in"
+            | "hi"
+            | "hi-in"
+            | "kn"
+            | "kn-in"
+            | "ta"
+            | "ta-in"
+            | "ml"
+            | "ml-in"
+            | "tenglish"
+            | "hinglish"
+            | "tamlish"
+            | "kanglish"
+            | "manglish"
+    )
+}
+
+/// Checks whether a transcript is eligible for cleanup.
 pub fn check_cleanup_eligibility(text: &str, ctx: &CleanupContext<'_>) -> Option<&'static str> {
     if text.trim().is_empty() {
         return Some("Empty transcript.");
     }
-    if ctx.is_code_mixed || ctx.detected_script != DetectedScript::Latin {
-        return Some("Preserved code-mixed or non-Latin script without English rewriting.");
-    }
     if ctx.certainty != DetectionCertainty::Certain {
         return Some("Uncertain language detection; skipped automatic rewriting.");
+    }
+    if ctx.allow_multilingual_cleanup {
+        if !is_supported_multilingual_cleanup_mode(ctx.selected_mode) {
+            return Some("Cleanup skipped for unsupported language mode.");
+        }
+        return None;
+    }
+    if ctx.is_code_mixed || ctx.detected_script != DetectedScript::Latin {
+        return Some("Preserved code-mixed or non-Latin script without English rewriting.");
     }
     if !matches!(ctx.selected_mode, "en" | "en-US" | "en-GB") {
         return Some("Cleanup skipped for non-English mode.");
@@ -70,7 +100,11 @@ impl TextCleanupProvider for RuleBasedCleanupProvider {
             };
         }
 
-        let cleaned = polish_english(&normalized);
+        let cleaned = if ctx.detected_script == DetectedScript::Latin {
+            polish_english(&normalized)
+        } else {
+            normalized
+        };
         CleanupOutcome {
             status: CleanupStatus::Applied,
             text: cleaned,

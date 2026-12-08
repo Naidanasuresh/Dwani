@@ -7,6 +7,7 @@ use super::code_mixing::find_code_mix_profile;
 use super::intent_detection::{TranslationIntent, detect_translation_intent};
 use super::language_detection::{DetectionCertainty, LanguageDetection, detect_language};
 use super::script_detection::ScriptAnalysis;
+use super::tenglish_postprocess::normalize_tenglish_roman;
 use super::text_cleanup::{CleanupContext, CleanupOutcome, CleanupStatus, TextCleanupProvider};
 use super::translation::{LocalTranslationProvider, TranslationOutcome, TranslationProvider};
 
@@ -189,8 +190,14 @@ impl<C: TextCleanupProvider, T: TranslationProvider> ProcessingPipeline<C, T> {
                 detected_script: detection.script_analysis.primary_script,
                 certainty: detection.certainty,
                 is_code_mixed,
+                allow_multilingual_cleanup: mode == ProcessingMode::Clean,
             },
         );
+        let cleaned = if selected_mode.trim().eq_ignore_ascii_case("tenglish") {
+            normalize_tenglish_roman(&cleaned)
+        } else {
+            cleaned
+        };
 
         // Clean mode never translates even if a session is active.
         if mode == ProcessingMode::Clean {
@@ -482,6 +489,7 @@ mod tests {
             detected_script: crate::nlp::script_detection::DetectedScript::Latin,
             certainty: DetectionCertainty::Certain,
             is_code_mixed: false,
+            allow_multilingual_cleanup: false,
         };
         let res = cloud.clean("hello world", &ctx);
         assert_eq!(res.status, CleanupStatus::Unavailable);
@@ -583,5 +591,182 @@ mod tests {
         );
         assert_eq!(out.processed_text, mixed_raw);
         assert_eq!(out.cleanup_status, CleanupStatus::Skipped);
+    }
+
+    #[test]
+    fn tenglish_postprocessing_normalizes_suffixes_while_preserving_raw_text() {
+        let pipeline = ProcessingPipeline::default();
+        let session = TranslationSessionState::new();
+        let raw = "Hello mama, repu movieku podama? cinemaki veldhama?";
+        let out = pipeline.process(
+            raw,
+            "tenglish",
+            "te",
+            ProcessingMode::Auto,
+            None,
+            &session,
+        );
+        assert_eq!(out.raw_text, raw);
+        assert_eq!(
+            out.processed_text,
+            "Hello mama, repu movie ku podama? cinema ki veldhama?"
+        );
+
+        // Non-tenglish modes must not apply Tenglish suffix splitting.
+        let en_out = pipeline.process(
+            raw,
+            "en-US",
+            "en",
+            ProcessingMode::Auto,
+            None,
+            &session,
+        );
+        assert_eq!(en_out.raw_text, raw);
+        assert!(!en_out.processed_text.contains("movie ku"));
+
+        for other_mode in ["hinglish", "tamlish", "kanglish", "manglish"] {
+            let other_out = pipeline.process(
+                raw,
+                other_mode,
+                other_mode,
+                ProcessingMode::Auto,
+                None,
+                &session,
+            );
+            assert_eq!(other_out.raw_text, raw);
+            assert!(!other_out.processed_text.contains("movie ku"));
+            assert!(!other_out.processed_text.contains("cinema ki"));
+        }
+    }
+
+    #[test]
+    fn raw_mode_bypasses_tenglish_postprocessing() {
+        let pipeline = ProcessingPipeline::default();
+        let session = TranslationSessionState::new();
+        let raw = "Hello mama, repu movieku podama?";
+        let out = pipeline.process(
+            raw,
+            "tenglish",
+            "te",
+            ProcessingMode::Raw,
+            None,
+            &session,
+        );
+        assert_eq!(out.raw_text, raw);
+        assert_eq!(out.processed_text, raw);
+        assert_eq!(out.cleanup_status, CleanupStatus::Skipped);
+    }
+
+    struct MockMultilingualAiCleanup;
+
+    impl TextCleanupProvider for MockMultilingualAiCleanup {
+        fn clean(&self, text: &str, ctx: &CleanupContext<'_>) -> CleanupOutcome {
+            if let Some(reason) = super::super::text_cleanup::check_cleanup_eligibility(text, ctx) {
+                return CleanupOutcome {
+                    status: CleanupStatus::Skipped,
+                    text: text.to_string(),
+                    provider: "local_ai".to_string(),
+                    reason: Some(reason.to_string()),
+                };
+            }
+            let candidate = match ctx.selected_mode {
+                "te-IN" => format!("{text}."),
+                "hi-IN" => format!("{text}।"),
+                "kn-IN" | "ta-IN" | "ml-IN" => format!("{text}."),
+                "tenglish" | "hinglish" | "tamlish" | "en-US" => {
+                    let mut chars = text.chars();
+                    match chars.next() {
+                        Some(c) => format!("{}{}.", c.to_uppercase(), chars.as_str()),
+                        None => String::new(),
+                    }
+                }
+                _ => text.to_string(),
+            };
+            match super::super::ai_cleanup::validate_ai_output_for_mode(
+                text,
+                &candidate,
+                Some(ctx.selected_mode),
+            ) {
+                Ok(validated) => CleanupOutcome {
+                    status: CleanupStatus::Applied,
+                    text: validated,
+                    provider: "local_ai".to_string(),
+                    reason: None,
+                },
+                Err(err) => CleanupOutcome {
+                    status: CleanupStatus::Fallback,
+                    text: text.to_string(),
+                    provider: "local_ai".to_string(),
+                    reason: Some(err),
+                },
+            }
+        }
+    }
+
+    #[test]
+    fn explicit_clean_mode_permits_multilingual_cleanup_while_auto_and_raw_preserve_behavior() {
+        let hybrid = HybridCleanupProvider::with_ai(MockMultilingualAiCleanup);
+        let pipeline = ProcessingPipeline::with_providers(hybrid, MockTranslator);
+        let session = TranslationSessionState::new();
+
+        let te_raw = "నేను ఈరోజు 5 గంటలకు ఆఫీస్ కి వెళ్తాను";
+        let te_auto = pipeline.process(te_raw, "te-IN", "te", ProcessingMode::Auto, None, &session);
+        assert_eq!(te_auto.cleanup_status, CleanupStatus::Skipped);
+        assert_eq!(te_auto.processed_text, te_raw);
+
+        let te_raw_mode =
+            pipeline.process(te_raw, "te-IN", "te", ProcessingMode::Raw, None, &session);
+        assert_eq!(te_raw_mode.cleanup_status, CleanupStatus::Skipped);
+        assert_eq!(te_raw_mode.processed_text, te_raw);
+
+        let te_clean =
+            pipeline.process(te_raw, "te-IN", "te", ProcessingMode::Clean, None, &session);
+        assert_eq!(te_clean.raw_text, te_raw);
+        assert_eq!(te_clean.cleanup_status, CleanupStatus::Applied);
+        assert_eq!(te_clean.cleanup_provider, "local_ai");
+        assert!(te_clean.processed_text.ends_with('.'));
+
+        for (mode, asr_lang, sample) in [
+            ("hi-IN", "hi", "मैं आज 5 बजे ऑफिस जाऊंगा"),
+            ("kn-IN", "kn", "ನಾನು ಇಂದು 5 ಗಂಟೆಗೆ ಕಚೇರಿಗೆ ಹೋಗುತ್ತೇನೆ"),
+            ("ta-IN", "ta", "நான் இன்று 5 மணிக்கு அலுவலகம் செல்கிறேன்"),
+            ("ml-IN", "ml", "ഞാൻ ഇന്ന് 5 മണിക്ക് ഓഫീസിലേക്ക് പോകും"),
+            ("tenglish", "en", "repu nenu 5 ki office ki veltunnanu"),
+            ("hinglish", "en", "main aaj 5 baje office ja raha hoon"),
+            ("tamlish", "en", "naan inniku 5 manikku office poren"),
+            ("en-US", "en", "do not change 16 kHz"),
+        ] {
+            let out =
+                pipeline.process(sample, mode, asr_lang, ProcessingMode::Clean, None, &session);
+            assert_eq!(out.raw_text, sample);
+            assert_eq!(out.cleanup_status, CleanupStatus::Applied, "mode={mode}");
+            assert_eq!(out.cleanup_provider, "local_ai");
+        }
+
+        // Translate mode remains unaffected (does not enable multilingual cleanup).
+        let tr = pipeline.process(
+            te_raw,
+            "te-IN",
+            "te",
+            ProcessingMode::Translate,
+            Some("English"),
+            &session,
+        );
+        assert_eq!(tr.cleanup_status, CleanupStatus::Skipped);
+        assert_eq!(tr.translation_status, "translated");
+    }
+
+    #[test]
+    fn clean_mode_falls_back_safely_on_ai_failure_and_preserves_raw_text() {
+        let hybrid = HybridCleanupProvider::with_ai(FailingAiCleanup);
+        let pipeline = ProcessingPipeline::with_providers(hybrid, LocalTranslationProvider::new());
+        let session = TranslationSessionState::new();
+
+        let te_raw = "నేను  ఈరోజు  ఆఫీస్ కి వెళ్తాను";
+        let out = pipeline.process(te_raw, "te-IN", "te", ProcessingMode::Clean, None, &session);
+        assert_eq!(out.raw_text, te_raw);
+        assert_eq!(out.cleanup_status, CleanupStatus::Fallback);
+        assert!(out.cleanup_provider.contains("rule_based_fallback"));
+        assert_eq!(out.processed_text, "నేను ఈరోజు ఆఫీస్ కి వెళ్తాను");
     }
 }

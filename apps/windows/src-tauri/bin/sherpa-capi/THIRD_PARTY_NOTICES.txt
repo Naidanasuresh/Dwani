@@ -1,0 +1,14 @@
+THIRD-PARTY SOFTWARE NOTICES AND INFORMATION
+
+This directory bundles unmodified binary components from the following open-source projects:
+
+1. sherpa-onnx (v2.0.3, win-x64-shared-MT-Release-no-tts)
+   - Component: sherpa-onnx-c-api.dll, c-api.h
+   - Source: https://github.com/k2-fsa/sherpa-onnx (Release tag v2.0.3)
+   - Archive SHA256: e1536db1fcd1dde829f3cf26dfdbf60909aee6984983f6cd16b03b1352ac43fc
+   - License: Apache License, Version 2.0 (see LICENSE-sherpa-onnx.txt)
+
+2. ONNX Runtime (v1.28.2, bundled with sherpa-onnx v2.0.3)
+   - Components: onnxruntime.dll, onnxruntime_providers_shared.dll
+   - Source: https://github.com/microsoft/onnxruntime
+   - License: MIT License (see LICENSE-onnxruntime.txt)

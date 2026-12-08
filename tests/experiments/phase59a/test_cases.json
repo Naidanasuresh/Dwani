@@ -1,0 +1,243 @@
+[
+  {
+    "id": "EN01",
+    "mode": "English",
+    "category": "spelling_and_punctuation",
+    "raw": "we need to deploy the backend servr before the morning standup",
+    "reference": "We need to deploy the backend server before the morning standup.",
+    "tech_terms": ["backend", "server"]
+  },
+  {
+    "id": "EN02",
+    "mode": "English",
+    "category": "technical_vocabulary",
+    "raw": "the kubernetes cluster failed to pull the docker image from the registry",
+    "reference": "The Kubernetes cluster failed to pull the Docker image from the registry.",
+    "tech_terms": ["Kubernetes", "Docker"]
+  },
+  {
+    "id": "EN03",
+    "mode": "English",
+    "category": "negation_preservation",
+    "raw": "do not delete the production database backup until the migration is verified",
+    "reference": "Do not delete the production database backup until the migration is verified.",
+    "tech_terms": ["database"]
+  },
+  {
+    "id": "EN04",
+    "mode": "English",
+    "category": "phonetic_asr_substitution",
+    "raw": "please check the cash memory and redis latency on port sixty three seventy nine",
+    "reference": "Please check the cache memory and Redis latency on port 6379.",
+    "tech_terms": ["cache", "Redis"]
+  },
+  {
+    "id": "EN05",
+    "mode": "English",
+    "category": "long_sentence",
+    "raw": "yesterday we tested the voice typing pipeline on windows eleven and noticed that silero vad reduced memory usage significantly compared with single pass inference",
+    "reference": "Yesterday we tested the voice typing pipeline on Windows 11 and noticed that Silero VAD reduced memory usage significantly compared with single-pass inference.",
+    "tech_terms": ["Windows", "Silero", "VAD"]
+  },
+  {
+    "id": "EN06",
+    "mode": "English",
+    "category": "spelling_mistake",
+    "raw": "the authentification token expired so the client recieved a four oh one error",
+    "reference": "The authentication token expired, so the client received a 401 error.",
+    "tech_terms": ["authentication"]
+  },
+  {
+    "id": "EN07",
+    "mode": "English",
+    "category": "punctuation_question",
+    "raw": "did you push the latest commit to the main branch or is it still in staging",
+    "reference": "Did you push the latest commit to the main branch, or is it still in staging?",
+    "tech_terms": ["main", "staging"]
+  },
+  {
+    "id": "EN08",
+    "mode": "English",
+    "category": "clean_preservation",
+    "raw": "The unit tests passed without any regressions.",
+    "reference": "The unit tests passed without any regressions.",
+    "tech_terms": []
+  },
+  {
+    "id": "EN09",
+    "mode": "English",
+    "category": "ambiguous_names",
+    "raw": "Suresh asked Priya to review the Tauri config before noon.",
+    "reference": "Suresh asked Priya to review the Tauri config before noon.",
+    "tech_terms": ["Tauri"]
+  },
+  {
+    "id": "EN10",
+    "mode": "English",
+    "category": "technical_acronyms",
+    "raw": "we use rust tauri and react to build the desktop ui for dwani",
+    "reference": "We use Rust, Tauri, and React to build the desktop UI for Dwani.",
+    "tech_terms": ["Rust", "Tauri", "React", "UI", "Dwani"]
+  },
+  {
+    "id": "TE01",
+    "mode": "Telugu",
+    "category": "clean_telugu",
+    "raw": "నేను ఈ రోజు ఉదయం త్వరగా లేచి ఆఫీసు కి వెళ్తున్నాను",
+    "reference": "నేను ఈ రోజు ఉదయం త్వరగా లేచి ఆఫీసు కి వెళ్తున్నాను",
+    "tech_terms": []
+  },
+  {
+    "id": "TE02",
+    "mode": "Telugu",
+    "category": "asr_matra_error",
+    "raw": "రేపు మార్నింగ్ మీటింగ్కిి ప్రిపేర్ అవ్వాలి",
+    "reference": "రేపు మార్నింగ్ మీటింగ్ కి ప్రిపేర్ అవ్వాలి",
+    "tech_terms": []
+  },
+  {
+    "id": "TE03",
+    "mode": "Telugu",
+    "category": "everyday_telugu",
+    "raw": "బయట వర్షం పడుతోంది కాబట్టి గొడుగు తీసుకొని వెళ్ళు",
+    "reference": "బయట వర్షం పడుతోంది కాబట్టి గొడుగు తీసుకొని వెళ్ళు",
+    "tech_terms": []
+  },
+  {
+    "id": "TE04",
+    "mode": "Telugu",
+    "category": "consonant_drop",
+    "raw": "నేను డేటా బేస్ లో న్యూ రికార్డ్స్ ఇన్సెట్ చేశాను",
+    "reference": "నేను డేటా బేస్ లో న్యూ రికార్డ్స్ ఇన్సర్ట్ చేశాను",
+    "tech_terms": []
+  },
+  {
+    "id": "TE05",
+    "mode": "Telugu",
+    "category": "long_telugu",
+    "raw": "ఈ రోజు మా కొత్త ప్రాజెక్ట్ గురించి స్నేహితులతో చర్చించి కొన్ని ముఖ్యమైన మార్పులు చేయాలని నిర్ణయించుకున్నాను",
+    "reference": "ఈ రోజు మా కొత్త ప్రాజెక్ట్ గురించి స్నేహితులతో చర్చించి కొన్ని ముఖ్యమైన మార్పులు చేయాలని నిర్ణయించుకున్నాను",
+    "tech_terms": []
+  },
+  {
+    "id": "TE06",
+    "mode": "Telugu",
+    "category": "asr_split_word",
+    "raw": "మన స్టార్టఅప్ కస్టమర్స్ ని ఎలా అక్వైర్ చెయ్యాలో డిస్కస్ చేద్దాం",
+    "reference": "మన స్టార్టప్ కస్టమర్స్ ని ఎలా అక్వైర్ చెయ్యాలో డిస్కస్ చేద్దాం",
+    "tech_terms": []
+  },
+  {
+    "id": "TE07",
+    "mode": "Telugu",
+    "category": "negation_telugu",
+    "raw": "డూప్లికేట్ వర్డ్స్ లేదా మిస్సింగ్ సెంటెన్సెస్ ఉండకూడదు",
+    "reference": "డూప్లికేట్ వర్డ్స్ లేదా మిస్సింగ్ సెంటెన్సెస్ ఉండకూడదు",
+    "tech_terms": []
+  },
+  {
+    "id": "TE08",
+    "mode": "Telugu",
+    "category": "short_phrase",
+    "raw": "సాయంత్రం పని పూర్తి చేసి ఇంటికి వెళ్తాను",
+    "reference": "సాయంత్రం పని పూర్తి చేసి ఇంటికి వెళ్తాను",
+    "tech_terms": []
+  },
+  {
+    "id": "TE09",
+    "mode": "Telugu",
+    "category": "asr_syllable_error",
+    "raw": "నేను ఆఫీస్ కి వెళ్తా వెళ్తున్నాను",
+    "reference": "నేను ఆఫీస్ కి వెళ్తా వెళ్తున్నాను",
+    "tech_terms": []
+  },
+  {
+    "id": "TE10",
+    "mode": "Telugu",
+    "category": "telugu_question",
+    "raw": "మీరు రేపు ఉదయం ఎన్ని గంటలకు ఆఫీస్ కి వస్తారు",
+    "reference": "మీరు రేపు ఉదయం ఎన్ని గంటలకు ఆఫీస్ కి వస్తారు?",
+    "tech_terms": []
+  },
+  {
+    "id": "TG01",
+    "mode": "Tenglish",
+    "category": "required_example_1",
+    "raw": "Nenu React application lo API intergration complete chestunanu.",
+    "reference": "Nenu React application lo API integration complete chestunnanu.",
+    "tech_terms": ["React", "API"]
+  },
+  {
+    "id": "TG02",
+    "mode": "Tenglish",
+    "category": "required_example_2",
+    "raw": "Mana React application lo backend intergration complete cheyali kani testing inka pendng lo undi.",
+    "reference": "Mana React application lo backend integration complete cheyali kani testing inka pending lo undi.",
+    "tech_terms": ["React"]
+  },
+  {
+    "id": "TG03",
+    "mode": "Tenglish",
+    "category": "required_example_3_long",
+    "raw": "Nenu yesterday Dwani application lo voice typing feature develop chesanu kani speech recognition accuracy konchem low ga undi so manam different AI models integrate chesi performance improve cheyali.",
+    "reference": "Nenu yesterday Dwani application lo voice typing feature develop chesanu kani speech recognition accuracy konchem low ga undi so manam different AI models integrate chesi performance improve cheyali.",
+    "tech_terms": ["Dwani", "AI"]
+  },
+  {
+    "id": "TG04",
+    "mode": "Tenglish",
+    "category": "required_example_4_ambiguous",
+    "raw": "Neenu Diwala Whisky Delhi project work complete chestunnanu.",
+    "reference": null,
+    "ambiguous_no_reference": true,
+    "tech_terms": []
+  },
+  {
+    "id": "TG05",
+    "mode": "Tenglish",
+    "category": "technical_vocab_and_spelling",
+    "raw": "ee application Windows and Android platfoms lo work avvaali kani database conection fail avtundi",
+    "reference": "Ee application Windows and Android platforms lo work avvaali kani database connection fail avtundi.",
+    "tech_terms": ["Windows", "Android"]
+  },
+  {
+    "id": "TG06",
+    "mode": "Tenglish",
+    "category": "clean_tenglish_preservation",
+    "raw": "Nenu ivala office ki velthanu.",
+    "reference": "Nenu ivala office ki velthanu.",
+    "tech_terms": []
+  },
+  {
+    "id": "TG07",
+    "mode": "Tenglish",
+    "category": "code_mixed_question",
+    "raw": "Mana startup customers ni ela acquire cheyyali",
+    "reference": "Mana startup customers ni ela acquire cheyyali?",
+    "tech_terms": []
+  },
+  {
+    "id": "TG08",
+    "mode": "Tenglish",
+    "category": "phonetic_asr_loanword",
+    "raw": "nenu Dwani kosam speech rikagnaijeshan modal test chestunnaanu",
+    "reference": "Nenu Dwani kosam speech recognition model test chestunnaanu.",
+    "tech_terms": ["Dwani"]
+  },
+  {
+    "id": "TG09",
+    "mode": "Tenglish",
+    "category": "product_names_and_acronyms",
+    "raw": "IndicConformer mariyu Silero VAD use chesi long aadiyo recordings split chestunnamu",
+    "reference": "IndicConformer mariyu Silero VAD use chesi long audio recordings split chestunnamu.",
+    "tech_terms": ["IndicConformer", "Silero", "VAD"]
+  },
+  {
+    "id": "TG10",
+    "mode": "Tenglish",
+    "category": "negation_and_contraction",
+    "raw": "call cut chese mundu summary notes upload cheyyatam marchipovaddu",
+    "reference": "Call cut chese mundu summary notes upload cheyyatam marchipovaddu.",
+    "tech_terms": []
+  }
+]
