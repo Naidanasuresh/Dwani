@@ -46,6 +46,11 @@ class DatabaseIntegrationTests(unittest.IsolatedAsyncioTestCase):
         second_id = await self.database.ensure_user(self.issuer, self.subject)
         self.assertEqual(user_id, second_id)
 
+        first_count = await self.database.consume_user_rate_limit(user_id)
+        second_count = await self.database.consume_user_rate_limit(user_id)
+        self.assertEqual(first_count, 1)
+        self.assertEqual(second_count, 2)
+
         request_id = uuid.uuid4()
         async with self.database.pool.acquire() as connection:
             await connection.execute(
