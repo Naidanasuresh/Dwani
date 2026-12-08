@@ -125,6 +125,7 @@ function App() {
   });
 
   const inFlightRef = useRef(false);
+  const reprocessRequestIdRef = useRef(0);
   const toggleRef = useRef(() => {});
   const stopRef = useRef(() => {});
   const cancelRef = useRef(() => {});
@@ -286,6 +287,7 @@ function App() {
 
   const handleStartRecording = useCallback(async () => {
     if (!isDesktopApp || inFlightRef.current) return;
+    reprocessRequestIdRef.current += 1;
     inFlightRef.current = true;
     setIsBusy(true);
     setRecordingError(null);
@@ -635,8 +637,13 @@ function App() {
 
   const handleChangeProcessingMode = useCallback(
     async (nextMode) => {
-      setProcessingMode(nextMode);
-      if (!isDesktopApp || !rawTranscript) return;
+      const requestId = ++reprocessRequestIdRef.current;
+
+      if (!isDesktopApp || !rawTranscript) {
+        setProcessingMode(nextMode);
+        return;
+      }
+
       try {
         const res = await reprocessTranscript({
           rawText: rawTranscript,
@@ -644,18 +651,26 @@ function App() {
           processingMode: nextMode,
           translationTarget: nextMode === "translate" ? translationTarget : null,
         });
-        if (res) {
-          setTranscriptText(res.processedText || "");
-          setCleanupStatus(res.cleanupStatus || null);
-          setCleanupProvider(res.cleanupProvider || null);
-          setCleanupNotice(res.cleanupNotice || null);
+
+        // Ignore stale responses when the user changes mode again or starts a new dictation.
+        if (requestId !== reprocessRequestIdRef.current || !res) return;
+
+        setProcessingMode(nextMode);
+        setTranscriptText(res.processedText || "");
+        setCleanupStatus(res.cleanupStatus || null);
+        setCleanupProvider(res.cleanupProvider || null);
+        setCleanupNotice(res.cleanupNotice || null);
+        if (res.translationSession) {
           setTranslationSession(res.translationSession);
-          setTranslationNotice(
-            res.translationStatus === "unavailable" ? res.translationError : null,
-          );
         }
-      } catch {
-        // Ignore transient reprocess errors.
+        setTranslationNotice(
+          res.translationStatus === "unavailable" ? res.translationError : null,
+        );
+        setRecordingError(null);
+      } catch (err) {
+        if (requestId === reprocessRequestIdRef.current) {
+          setRecordingError(formatAudioError(err));
+        }
       }
     },
     [isDesktopApp, rawTranscript, language, translationTarget],
@@ -759,6 +774,7 @@ function App() {
               rawTranscript={rawTranscript}
               onChangeTranscript={setTranscriptText}
               onClearTranscript={() => {
+                reprocessRequestIdRef.current += 1;
                 setTranscriptText("");
                 setRawTranscript("");
                 setTranscriptionMeta(null);
