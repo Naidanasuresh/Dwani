@@ -71,13 +71,19 @@ def main() -> int:
                 raise RuntimeError("Appwrite JWT response did not contain a token.")
 
             # Isolate Appwrite token validation from Dwani's database/profile work.
-            direct_account = client.get(
-                f"{APPWRITE_ENDPOINT}/account",
-                headers={
-                    "X-Appwrite-Project": APPWRITE_PROJECT_ID,
-                    "X-Appwrite-JWT": token,
-                },
-            )
+            # Use a fresh client so the email-session cookie from sign-in is
+            # not sent alongside X-Appwrite-JWT (Appwrite rejects both together).
+            with httpx.Client(
+                timeout=httpx.Timeout(15.0, connect=5.0),
+                follow_redirects=False,
+            ) as jwt_client:
+                direct_account = jwt_client.get(
+                    f"{APPWRITE_ENDPOINT}/account",
+                    headers={
+                        "X-Appwrite-Project": APPWRITE_PROJECT_ID,
+                        "X-Appwrite-JWT": token,
+                    },
+                )
             if direct_account.status_code == 200:
                 account_id = direct_account.json().get("$id")
                 if not isinstance(account_id, str) or not account_id:
