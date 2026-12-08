@@ -58,7 +58,10 @@ fn write_panic_log(path: &PathBuf, entry: &str) {
 
 pub fn install_panic_hook() {
     PANIC_HOOK_ONCE.call_once(|| {
-        let prev = std::panic::take_hook();
+        // Tauri's Windows GUI process may have no attached stderr pipe.
+        // Do not chain to Rust's default hook: it writes to stderr and can
+        // panic again with ERROR_NO_DATA / "The pipe is being closed",
+        // masking the original startup failure.
         std::panic::set_hook(Box::new(move |info| {
             let ts = SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -87,7 +90,6 @@ pub fn install_panic_hook() {
                 write_panic_log(&path, &entry);
             }
             safe_log(&format!("[dwani-panic] {location}: {message}"));
-            prev(info);
         }));
     });
 }
