@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import os
 import uuid
-from datetime import date
+from datetime import date, datetime, timezone
 from typing import Any
 
 import asyncpg
@@ -71,6 +71,61 @@ class Database:
         if existing_id is None:
             raise RuntimeError("Unable to resolve authenticated user")
         return existing_id
+
+    async def consume_user_rate_limit(self, user_id: uuid.UUID) -> int:
+        if self.pool is None:
+            raise RuntimeError("Database is unavailable")
+        window_start = datetime.now(timezone.utc).replace(second=0, microsecond=0)
+        async with self.pool.acquire() as connection:
+            count = await connection.fetchval(
+                """
+                INSERT INTO api_rate_limits (user_id, window_start, request_count)
+                VALUES ($1, $2, 1)
+                ON CONFLICT (user_id) DO UPDATE SET
+                    window_start = EXCLUDED.window_start,
+                    request_count = CASE
+                        WHEN api_rate_limits.window_start = EXCLUDED.window_start
+                        THEN api_rate_limits.request_count + 1
+                        ELSE 1
+                    END
+                RETURNING request_count
+                """,
+                user_id,
+                window_start,
+            )
+        return int(count)
+
+    async def record_usage_event(
+        self,
+        request_id: uuid.UUID,
+        user_id: uuid.UUID,
+        provider: str,
+        language_code: str,
+        audio_duration_ms: int,
+        processing_duration_ms: int,
+        outcome: str,
+    ) -> None:
+        if self.pool is None:
+            raise RuntimeError("Database is unavailable")
+        async with self.pool.acquire() as connection:
+            await connection.execute(
+                """
+                INSERT INTO usage_events (
+                    id, request_id, user_id, provider, language_code,
+                    audio_duration_ms, processing_duration_ms, outcome
+                )
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                ON CONFLICT (request_id) DO NOTHING
+                """,
+                uuid.uuid4(),
+                request_id,
+                user_id,
+                provider,
+                language_code,
+                audio_duration_ms,
+                processing_duration_ms,
+                outcome,
+            )
 
     async def usage_summary(
         self, user_id: uuid.UUID, period_start: date, period_end: date
