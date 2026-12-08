@@ -33,7 +33,7 @@ Required tables and columns are provisioned in the Appwrite project:
 - `api_rate_limits`: `window_start`, `request_count`. A deterministic row per user/minute plus Appwrite atomic increment protects the per-user RPM guard.
 - `cloud_audio_consent_events`: `user_id`, `accepted`, optional `disclosure_version`, `created_at`.
 
-Create a project API key in the Appwrite Console and grant only the TablesDB row read/write scopes needed by this service. Keep it in the deployment secret manager as `APPWRITE_API_KEY`; never commit it or share it with clients. The API key is intentionally not created by this PR.
+Create a project API key in the Appwrite Console and grant only these scopes: `databases.read` (readiness check), `rows.read`, and `rows.write`. Do not grant `users.write`, `keys.write`, or unrelated service scopes. Keep it in the deployment secret manager as `APPWRITE_API_KEY`; never commit it or share it with clients. The API key is intentionally not created by this PR.
 
 ## Configuration
 
