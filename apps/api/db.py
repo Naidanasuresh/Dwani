@@ -1,252 +1,255 @@
-"""PostgreSQL access for the Dwani API.
+"""Appwrite TablesDB persistence for Dwani's metadata-only cloud API.
 
-Only identity mappings and aggregate usage metadata are persisted here.
-Audio bytes and transcript text must never be passed to this module.
+Never pass audio bytes or transcript text to this module. The API key is
+server-side only; Appwrite user JWTs are validated separately by auth.py.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 import uuid
 from datetime import date, datetime, timezone
 from typing import Any
+from urllib.parse import quote
 
-import asyncpg
+import httpx
+
+
+class AppwriteError(RuntimeError):
+    def __init__(self, status_code: int, message: str) -> None:
+        super().__init__(message)
+        self.status_code = status_code
 
 
 class Database:
     def __init__(self) -> None:
-        self.pool: asyncpg.Pool | None = None
+        self.client: httpx.AsyncClient | None = None
+        self.endpoint = ""
+        self.project_id = ""
+        self.database_id = ""
 
     async def connect(self) -> None:
-        dsn = os.getenv("DATABASE_URL", "").strip()
-        if not dsn:
-            raise RuntimeError("DATABASE_URL is not configured")
-
-        ssl_value = os.getenv("DATABASE_SSL", "false").strip().lower()
-        ssl: bool | str = ssl_value in {"1", "true", "yes", "require"}
-        self.pool = await asyncpg.create_pool(
-            dsn=dsn,
-            min_size=1,
-            max_size=int(os.getenv("DATABASE_POOL_MAX", "10")),
-            command_timeout=5,
-            timeout=5,
-            ssl=ssl,
+        self.endpoint = os.getenv("APPWRITE_ENDPOINT", "https://sgp.cloud.appwrite.io/v1").rstrip("/")
+        self.project_id = os.getenv("APPWRITE_PROJECT_ID", "").strip()
+        self.database_id = os.getenv("APPWRITE_DATABASE_ID", "dwani-main").strip()
+        api_key = os.getenv("APPWRITE_API_KEY", "").strip()
+        if not self.project_id or not self.database_id or not api_key:
+            raise RuntimeError("Appwrite project, database and server API key must be configured")
+        self.client = httpx.AsyncClient(
+            base_url=self.endpoint,
+            timeout=httpx.Timeout(8.0, connect=4.0),
+            headers={
+                "X-Appwrite-Project": self.project_id,
+                "X-Appwrite-Key": api_key,
+                "Content-Type": "application/json",
+            },
+            follow_redirects=False,
         )
+        await self.ping()
 
     async def close(self) -> None:
-        if self.pool is not None:
-            await self.pool.close()
-            self.pool = None
+        if self.client is not None:
+            await self.client.aclose()
+            self.client = None
+
+    def _table_url(self, table_id: str, suffix: str = "") -> str:
+        return (
+            f"/tablesdb/{quote(self.database_id, safe='')}/tables/"
+            f"{quote(table_id, safe='')}/rows{suffix}"
+        )
+
+    async def _request(
+        self,
+        method: str,
+        path: str,
+        *,
+        json_body: dict[str, Any] | None = None,
+        params: list[tuple[str, str]] | None = None,
+        expected: tuple[int, ...] = (200, 201),
+    ) -> dict[str, Any]:
+        if self.client is None:
+            raise RuntimeError("Appwrite is unavailable")
+        response = await self.client.request(method, path, json=json_body, params=params)
+        if response.status_code not in expected:
+            try:
+                payload = response.json()
+                message = str(payload.get("message", "Appwrite request failed"))
+            except Exception:
+                message = "Appwrite request failed"
+            raise AppwriteError(response.status_code, message)
+        if not response.content:
+            return {}
+        return response.json()
 
     async def ping(self) -> bool:
-        if self.pool is None:
-            return False
-        async with self.pool.acquire() as connection:
-            await connection.fetchval("SELECT 1")
+        await self._request(
+            "GET",
+            f"/tablesdb/{quote(self.database_id, safe='')}",
+            expected=(200,),
+        )
         return True
 
-    async def ensure_user(self, issuer: str, subject: str) -> uuid.UUID:
-        if self.pool is None:
-            raise RuntimeError("Database is unavailable")
-        user_id = uuid.uuid4()
-        async with self.pool.acquire() as connection:
-            await connection.execute(
-                """
-                INSERT INTO users (id, auth_issuer, auth_subject)
-                VALUES ($1, $2, $3)
-                ON CONFLICT (auth_issuer, auth_subject) DO NOTHING
-                """,
-                user_id,
-                issuer,
-                subject,
+    async def ensure_user(self, user_id: str) -> str:
+        # The Appwrite Auth user ID is the stable Dwani user key. It is used
+        # as the row ID so profile creation is idempotent without a second map.
+        try:
+            await self._request(
+                "GET", self._table_url("user_profiles", f"/{quote(user_id, safe='')}"),
+                expected=(200,),
             )
-            existing_id = await connection.fetchval(
-                """
-                SELECT id FROM users
-                WHERE auth_issuer = $1 AND auth_subject = $2
-                """,
-                issuer,
-                subject,
-            )
-        if existing_id is None:
-            raise RuntimeError("Unable to resolve authenticated user")
-        return existing_id
+        except AppwriteError as exc:
+            if exc.status_code != 404:
+                raise
+            try:
+                await self._request(
+                    "POST", self._table_url("user_profiles", f"/{quote(user_id, safe='')}"),
+                    json_body={"data": {"created_at": _iso_now()}},
+                    expected=(201,),
+                )
+            except AppwriteError as create_exc:
+                # Another request may have created the same profile first.
+                if create_exc.status_code != 409:
+                    raise
+        return user_id
 
-    async def get_cloud_audio_consent(self, user_id: uuid.UUID) -> dict[str, Any]:
-        if self.pool is None:
-            raise RuntimeError("Database is unavailable")
-        async with self.pool.acquire() as connection:
-            row = await connection.fetchrow(
-                """
-                SELECT cloud_audio_consent_at, cloud_audio_consent_version
-                FROM users WHERE id = $1
-                """,
-                user_id,
-            )
-        if row is None:
-            raise RuntimeError("Authenticated user record was not found")
+    async def get_cloud_audio_consent(self, user_id: str) -> dict[str, Any]:
+        row = await self._request(
+            "GET", self._table_url("user_profiles", f"/{quote(user_id, safe='')}"),
+            expected=(200,),
+        )
         return {
-            "accepted": row["cloud_audio_consent_at"] is not None,
-            "disclosureVersion": row["cloud_audio_consent_version"],
-            "consentedAt": row["cloud_audio_consent_at"],
+            "accepted": row.get("cloud_audio_consent_at") is not None,
+            "disclosureVersion": row.get("cloud_audio_consent_version"),
+            "consentedAt": row.get("cloud_audio_consent_at"),
         }
 
     async def set_cloud_audio_consent(
-        self,
-        user_id: uuid.UUID,
-        accepted: bool,
-        disclosure_version: str | None,
+        self, user_id: str, accepted: bool, disclosure_version: str | None
     ) -> dict[str, Any]:
-        if self.pool is None:
-            raise RuntimeError("Database is unavailable")
-        async with self.pool.acquire() as connection:
-            async with connection.transaction():
-                current_version = await connection.fetchval(
-                    "SELECT cloud_audio_consent_version FROM users WHERE id = $1",
-                    user_id,
-                )
-                row = await connection.fetchrow(
-                    """
-                    UPDATE users
-                    SET cloud_audio_consent_at = CASE WHEN $2 THEN NOW() ELSE NULL END,
-                        cloud_audio_consent_version = CASE WHEN $2 THEN $3 ELSE NULL END
-                    WHERE id = $1
-                    RETURNING cloud_audio_consent_at, cloud_audio_consent_version
-                    """,
-                    user_id,
-                    accepted,
-                    disclosure_version,
-                )
-                if row is None:
-                    raise RuntimeError("Authenticated user record was not found")
-                event_version = disclosure_version if accepted else current_version
-                await connection.execute(
-                    """
-                    INSERT INTO cloud_audio_consent_events (
-                        id, user_id, accepted, disclosure_version
-                    ) VALUES ($1, $2, $3, $4)
-                    """,
-                    uuid.uuid4(),
-                    user_id,
-                    accepted,
-                    event_version,
-                )
+        current = await self.get_cloud_audio_consent(user_id)
+        consented_at = _iso_now() if accepted else None
+        version = disclosure_version if accepted else None
+
+        # Record the explicit action before updating the current profile. The
+        # append-only audit row is retained even if the profile update fails.
+        await self._request(
+            "POST", self._table_url("cloud_audio_consent_events", f"/{uuid.uuid4()}"),
+            json_body={"data": {
+                "user_id": user_id,
+                "accepted": accepted,
+                "disclosure_version": disclosure_version if accepted else current["disclosureVersion"],
+                "created_at": _iso_now(),
+            }},
+            expected=(201,),
+        )
+        row = await self._request(
+            "PATCH", self._table_url("user_profiles", f"/{quote(user_id, safe='')}"),
+            json_body={"data": {
+                "cloud_audio_consent_at": consented_at,
+                "cloud_audio_consent_version": version,
+            }},
+            expected=(200,),
+        )
         return {
-            "accepted": row["cloud_audio_consent_at"] is not None,
-            "disclosureVersion": row["cloud_audio_consent_version"],
-            "consentedAt": row["cloud_audio_consent_at"],
+            "accepted": row.get("cloud_audio_consent_at") is not None,
+            "disclosureVersion": row.get("cloud_audio_consent_version"),
+            "consentedAt": row.get("cloud_audio_consent_at"),
         }
 
-    async def consume_user_rate_limit(self, user_id: uuid.UUID) -> int:
-        if self.pool is None:
-            raise RuntimeError("Database is unavailable")
-        window_start = datetime.now(timezone.utc).replace(second=0, microsecond=0)
-        async with self.pool.acquire() as connection:
-            count = await connection.fetchval(
-                """
-                INSERT INTO api_rate_limits (user_id, window_start, request_count)
-                VALUES ($1, $2, 1)
-                ON CONFLICT (user_id) DO UPDATE SET
-                    window_start = EXCLUDED.window_start,
-                    request_count = CASE
-                        WHEN api_rate_limits.window_start = EXCLUDED.window_start
-                        THEN api_rate_limits.request_count + 1
-                        ELSE 1
-                    END
-                RETURNING request_count
-                """,
-                user_id,
-                window_start,
+    async def consume_user_rate_limit(self, user_id: str) -> int:
+        now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
+        window = now.isoformat()
+        # One deterministic row per user/minute. Atomic increment prevents
+        # concurrent requests from bypassing the per-user RPM guard.
+        row_id = hashlib.sha256(f"{user_id}:{window}".encode()).hexdigest()[:32]
+        try:
+            row = await self._request(
+                "POST", self._table_url("api_rate_limits", f"/{row_id}"),
+                json_body={"data": {"window_start": window, "request_count": 1}},
+                expected=(201,),
             )
-        return int(count)
+            return int(row.get("request_count", 1))
+        except AppwriteError as exc:
+            if exc.status_code != 409:
+                raise
+        row = await self._request(
+            "POST",
+            self._table_url("api_rate_limits", f"/{row_id}/increment/request_count"),
+            json_body={"value": 1},
+            expected=(200,),
+        )
+        return int(row.get("request_count", 0))
 
     async def record_usage_event(
         self,
         request_id: uuid.UUID,
-        user_id: uuid.UUID,
+        user_id: str,
         provider: str,
         language_code: str,
         audio_duration_ms: int,
         processing_duration_ms: int,
         outcome: str,
     ) -> None:
-        if self.pool is None:
-            raise RuntimeError("Database is unavailable")
-        async with self.pool.acquire() as connection:
-            await connection.execute(
-                """
-                INSERT INTO usage_events (
-                    id, request_id, user_id, provider, language_code,
-                    audio_duration_ms, processing_duration_ms, outcome
-                )
-                VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-                ON CONFLICT (request_id) DO NOTHING
-                """,
-                uuid.uuid4(),
-                request_id,
-                user_id,
-                provider,
-                language_code,
-                audio_duration_ms,
-                processing_duration_ms,
-                outcome,
-            )
+        await self._request(
+            "POST", self._table_url("usage_events", f"/{request_id}"),
+            json_body={"data": {
+                "request_id": str(request_id),
+                "user_id": user_id,
+                "provider": provider,
+                "language_code": language_code,
+                "audio_duration_ms": audio_duration_ms,
+                "processing_duration_ms": processing_duration_ms,
+                "outcome": outcome,
+                "created_at": _iso_now(),
+            }},
+            expected=(201,),
+        )
 
     async def update_usage_event(
-        self,
-        request_id: uuid.UUID,
-        language_code: str,
-        processing_duration_ms: int,
-        outcome: str,
+        self, request_id: uuid.UUID, language_code: str,
+        processing_duration_ms: int, outcome: str,
     ) -> None:
-        if self.pool is None:
-            raise RuntimeError("Database is unavailable")
-        async with self.pool.acquire() as connection:
-            await connection.execute(
-                """
-                UPDATE usage_events
-                SET language_code = $2,
-                    processing_duration_ms = $3,
-                    outcome = $4
-                WHERE request_id = $1
-                """,
-                request_id,
-                language_code,
-                processing_duration_ms,
-                outcome,
-            )
+        await self._request(
+            "PATCH", self._table_url("usage_events", f"/{request_id}"),
+            json_body={"data": {
+                "language_code": language_code,
+                "processing_duration_ms": processing_duration_ms,
+                "outcome": outcome,
+            }},
+            expected=(200,),
+        )
 
     async def usage_summary(
-        self, user_id: uuid.UUID, period_start: date, period_end: date
+        self, user_id: str, period_start: date, period_end: date
     ) -> dict[str, Any]:
-        if self.pool is None:
-            raise RuntimeError("Database is unavailable")
-        async with self.pool.acquire() as connection:
-            row = await connection.fetchrow(
-                """
-                SELECT
-                    COUNT(*)::BIGINT AS request_count,
-                    COALESCE(SUM(audio_duration_ms), 0)::BIGINT AS audio_duration_ms,
-                    CASE
-                        WHEN COUNT(estimated_cost_microusd) = 0 THEN NULL
-                        ELSE SUM(estimated_cost_microusd)::BIGINT
-                    END AS estimated_cost_microusd
-                FROM usage_events
-                WHERE user_id = $1
-                  AND created_at >= $2::date
-                  AND created_at < ($3::date + INTERVAL '1 day')
-                """,
-                user_id,
-                period_start,
-                period_end,
-            )
+        queries = [
+            json.dumps({"method": "equal", "attribute": "user_id", "values": [user_id]}),
+            json.dumps({"method": "greaterThanEqual", "attribute": "created_at", "values": [f"{period_start.isoformat()}T00:00:00.000Z"]}),
+            json.dumps({"method": "lessThan", "attribute": "created_at", "values": [f"{period_end.isoformat()}T23:59:59.999Z"]}),
+            json.dumps({"method": "limit", "values": [5000]}),
+        ]
+        result = await self._request(
+            "GET", self._table_url("usage_events"),
+            params=[("queries[]", query) for query in queries],
+            expected=(200,),
+        )
+        rows = result.get("rows", [])
         return {
             "periodStart": period_start.isoformat(),
             "periodEnd": period_end.isoformat(),
-            "requestCount": row["request_count"],
-            "audioDurationMs": row["audio_duration_ms"],
-            "estimatedCostMicrousd": row["estimated_cost_microusd"],
+            "requestCount": len(rows),
+            "audioDurationMs": sum(int(row.get("audio_duration_ms", 0)) for row in rows),
+            "estimatedCostMicrousd": (
+                sum(int(row["estimated_cost_microusd"]) for row in rows if row.get("estimated_cost_microusd") is not None)
+                if any(row.get("estimated_cost_microusd") is not None for row in rows)
+                else None
+            ),
         }
+
+
+def _iso_now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
 database = Database()
