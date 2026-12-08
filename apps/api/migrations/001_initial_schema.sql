@@ -32,3 +32,11 @@ CREATE INDEX IF NOT EXISTS usage_events_created_idx
 
 -- Application DB role should receive only the minimum required privileges.
 -- Do not grant schema ownership or superuser access to the runtime role.
+
+-- One rolling minute bucket per user; the row is reused rather than creating
+-- an unbounded row for every request window.
+CREATE TABLE IF NOT EXISTS api_rate_limits (
+    user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    window_start TIMESTAMPTZ NOT NULL,
+    request_count INTEGER NOT NULL CHECK (request_count >= 1)
+);
