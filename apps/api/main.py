@@ -44,6 +44,21 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+def resolve_usage_period(
+    period_start: date | None,
+    period_end: date | None,
+    today: date | None = None,
+) -> tuple[date, date]:
+    current_day = today or date.today()
+    start = period_start or current_day.replace(day=1)
+    end = period_end or current_day
+    if start > end:
+        raise ValueError("The from date must be on or before the to date.")
+    if (end - start).days > 366:
+        raise ValueError("Usage queries are limited to 367 calendar days.")
+    return start, end
+
+
 
 class Liveness(BaseModel):
     status: str = "alive"
@@ -112,20 +127,14 @@ async def get_my_usage(
     period_end: date | None = Query(default=None, alias="to"),
     user: AuthenticatedUser = Depends(require_user),
 ):
-    today = date.today()
-    start = period_start or today.replace(day=1)
-    end = period_end or today
-
-    if start > end:
+    try:
+        start, end = resolve_usage_period(period_start, period_end)
+    except ValueError as exc:
+        code = "INVALID_DATE_RANGE" if period_start and period_end and period_start > period_end else "DATE_RANGE_TOO_LARGE"
         raise HTTPException(
             status_code=400,
-            detail={"code": "INVALID_DATE_RANGE", "message": "The from date must be on or before the to date."},
-        )
-    if (end - start).days > 366:
-        raise HTTPException(
-            status_code=400,
-            detail={"code": "DATE_RANGE_TOO_LARGE", "message": "Usage queries are limited to 367 calendar days."},
-        )
+            detail={"code": code, "message": str(exc)},
+        ) from None
 
     try:
         result = await database.usage_summary(uuid.UUID(user.id), start, end)
