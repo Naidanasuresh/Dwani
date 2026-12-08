@@ -66,6 +66,14 @@ pub fn resolve_language_config_from_detected(
     min_probability: f32,
 ) -> Result<LanguageConfig, SttError> {
     let code = detected_code.trim().to_ascii_lowercase();
+    if !probability.is_finite() || !(0.0..=1.0).contains(&probability) {
+        return Err(SttError::new(
+            SttErrorCode::UnsupportedLanguage,
+            format!(
+                "Invalid spoken-language confidence ({probability}). Please try again or select a language manually."
+            ),
+        ));
+    }
     if probability < min_probability {
         return Err(SttError::new(
             SttErrorCode::UnsupportedLanguage,
@@ -434,6 +442,13 @@ mod tests {
         let low = resolve_language_config_from_detected("hi", 0.48, 0.60)
             .expect_err("low confidence must not silently pick a language");
         assert_eq!(low.code, SttErrorCode::UnsupportedLanguage);
+
+        for invalid_probability in [-0.1_f32, 1.01_f32, f32::NAN, f32::INFINITY] {
+            let invalid = resolve_language_config_from_detected("te", invalid_probability, 0.60)
+                .expect_err("out-of-range confidence must never route a language");
+            assert_eq!(invalid.code, SttErrorCode::UnsupportedLanguage);
+            assert!(invalid.message.contains("Invalid spoken-language confidence"));
+        }
 
         let unsupported = resolve_language_config_from_detected("fr", 0.95, 0.60)
             .expect_err("unsupported language must fail clearly");
