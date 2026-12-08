@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: dwani-api-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: dwani
+      POSTGRES_USER: dwani
+      POSTGRES_PASSWORD: dwani_dev_only
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - dwani_api_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dwani -d dwani"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  dwani_api_pgdata:
