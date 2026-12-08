@@ -39,7 +39,7 @@ Cloud ASR is disabled by default. The route requires `CLOUD_ASR_ENABLED=true`, `
 
 **Retention check:** Sarvam's Trust Center says retention is configurable and an ephemeral mode is available, but this is an account/contract setting—not a request parameter set by this adapter. Confirm ephemeral processing/no audio retention for the actual Sarvam account and plan before setting `SARVAM_EPHEMERAL_RETENTION_CONFIRMED=true`.
 
-The API also requires a stored per-user consent record created by an explicit client action using the privacy endpoint. Revocation blocks subsequent cloud transcription requests. The API enforces a per-user requests-per-minute limit using PostgreSQL and rejects uploads above the configured byte limit or the provider's 30-second REST duration cap. The current per-user RPM limit is a guardrail, not a free-tier monthly quota.
+The API also requires a stored per-user consent record created by an explicit client action using the privacy endpoint. Grant and revoke actions are kept in an append-only consent audit table; revocation blocks subsequent cloud transcription requests. The API enforces a per-user requests-per-minute limit using PostgreSQL and rejects uploads above the configured byte limit or the provider's 30-second REST duration cap. The current per-user RPM limit is a guardrail, not a free-tier monthly quota.
 
 The initial provider is Sarvam Saaras v4 because the existing Dwani desktop code already integrates Saaras and the provider offers explicit Telugu/Indic language codes, automatic language detection, transliteration and code-mixed output. The adapter maps Dwani modes such as `tenglish` to Telugu + transliteration, matching the existing desktop integration. The provider remains replaceable.
 
