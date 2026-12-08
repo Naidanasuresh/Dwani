@@ -20,11 +20,23 @@ DWANI_API_URL = os.getenv("DWANI_API_URL", "http://127.0.0.1:8787").rstrip("/")
 
 def require_status(response: httpx.Response, expected: int, label: str) -> None:
     if response.status_code != expected:
-        # Do not print response bodies: they may contain account/session details.
         raise RuntimeError(
             f"{label}: expected HTTP {expected}, received HTTP {response.status_code}"
         )
     print(f"PASS  {label} (HTTP {expected})")
+
+
+def safe_api_error(response: httpx.Response) -> str:
+    """Return only the API's sanitized error code/message, never request data."""
+    try:
+        detail = response.json().get("detail", {})
+        if isinstance(detail, dict):
+            code = detail.get("code", "UNKNOWN")
+            message = detail.get("message", "No diagnostic message")
+            return f"{code}: {message}"
+    except (ValueError, AttributeError):
+        pass
+    return "No structured diagnostic detail"
 
 
 def main() -> int:
@@ -35,14 +47,12 @@ def main() -> int:
         return 1
 
     headers = {"X-Appwrite-Project": APPWRITE_PROJECT_ID}
+    token = ""
     try:
         with httpx.Client(timeout=httpx.Timeout(15.0, connect=5.0), follow_redirects=False) as client:
-            # Confirm the protected API rejects requests without credentials.
             anonymous = client.get(f"{DWANI_API_URL}/v1/usage/me")
             require_status(anonymous, 401, "Dwani rejects anonymous API request")
 
-            # Sign in through Appwrite Auth. The session cookie stays in this
-            # client and is never forwarded to Dwani.
             login = client.post(
                 f"{APPWRITE_ENDPOINT}/account/sessions/email",
                 headers=headers,
@@ -50,20 +60,48 @@ def main() -> int:
             )
             require_status(login, 201, "Appwrite test-user sign-in")
 
-            # The current Appwrite session cookie identifies the session.
             jwt_response = client.post(
                 f"{APPWRITE_ENDPOINT}/account/jwts",
                 headers=headers,
                 json={},
             )
             require_status(jwt_response, 201, "Appwrite short-lived JWT creation")
-            token = jwt_response.json().get("jwt")
+            token = jwt_response.json().get("jwt", "")
             if not isinstance(token, str) or not token:
                 raise RuntimeError("Appwrite JWT response did not contain a token.")
 
+            # Isolate Appwrite token validation from Dwani's database/profile work.
+            direct_account = client.get(
+                f"{APPWRITE_ENDPOINT}/account",
+                headers={
+                    "X-Appwrite-Project": APPWRITE_PROJECT_ID,
+                    "X-Appwrite-JWT": token,
+                },
+            )
+            if direct_account.status_code == 200:
+                account_id = direct_account.json().get("$id")
+                if not isinstance(account_id, str) or not account_id:
+                    raise RuntimeError("Appwrite account validation returned no user ID.")
+                print("PASS  Appwrite directly validates the generated user JWT (HTTP 200)")
+            else:
+                # Only status and generic Appwrite error type are shown; no body/token.
+                try:
+                    provider_error = direct_account.json().get("type", "unknown")
+                except ValueError:
+                    provider_error = "unknown"
+                raise RuntimeError(
+                    f"Appwrite direct JWT validation failed: HTTP {direct_account.status_code}, "
+                    f"provider error type {provider_error}"
+                )
+
             auth_headers = {"Authorization": f"Bearer {token}"}
             usage = client.get(f"{DWANI_API_URL}/v1/usage/me", headers=auth_headers)
-            require_status(usage, 200, "Dwani validates real Appwrite JWT and returns user usage")
+            if usage.status_code != 200:
+                raise RuntimeError(
+                    f"Dwani authenticated usage request returned HTTP {usage.status_code}; "
+                    f"{safe_api_error(usage)}"
+                )
+            print("PASS  Dwani validates real Appwrite JWT and returns user usage (HTTP 200)")
             usage_payload = usage.json()
             required = {"periodStart", "periodEnd", "requestCount", "audioDurationMs"}
             if not required.issubset(usage_payload):
@@ -74,10 +112,14 @@ def main() -> int:
                 f"{DWANI_API_URL}/v1/privacy/cloud-audio-consent",
                 headers=auth_headers,
             )
-            require_status(consent, 200, "Dwani authorizes consent endpoint for the signed-in user")
+            if consent.status_code != 200:
+                raise RuntimeError(
+                    f"Dwani consent request returned HTTP {consent.status_code}; "
+                    f"{safe_api_error(consent)}"
+                )
             if "accepted" not in consent.json():
                 raise RuntimeError("Consent response is missing the accepted field.")
-            print("PASS  Authenticated consent response matches the API contract")
+            print("PASS  Authenticated consent endpoint returns the signed-in user's state (HTTP 200)")
 
             invalid = client.get(
                 f"{DWANI_API_URL}/v1/usage/me",
@@ -95,7 +137,6 @@ def main() -> int:
         print(f"FAIL  {exc}")
         return 1
     finally:
-        # Drop local references; the JWT is never persisted.
         password = ""
         token = ""
 
