@@ -22,6 +22,51 @@ const LEVEL_EMIT_INTERVAL: Duration = Duration::from_millis(40);
 
 static RECORDING_COUNTER: AtomicU64 = AtomicU64::new(1);
 
+/// Failed transcriptions remain available for an in-session retry. The retry
+/// state is not persisted, so remove orphaned recordings from previous sessions
+/// after a bounded retention window.
+pub const FAILED_RECORDING_RETENTION: Duration = Duration::from_secs(24 * 60 * 60);
+
+pub fn cleanup_stale_recordings(cache_root: &Path, now: SystemTime) {
+    let recordings_dir = cache_root.join("recordings");
+    let Ok(entries) = fs::read_dir(&recordings_dir) else {
+        return;
+    };
+
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let name = path.file_name().and_then(|n| n.to_str()).unwrap_or_default();
+        if !name.starts_with("rec-") || path.extension().and_then(|e| e.to_str()) != Some("wav") {
+            continue;
+        }
+
+        let Ok(file_type) = entry.file_type() else {
+            continue;
+        };
+        if !file_type.is_file() {
+            continue;
+        }
+
+        let Ok(metadata) = entry.metadata() else {
+            continue;
+        };
+        let Ok(modified) = metadata.modified() else {
+            continue;
+        };
+        let age = now.duration_since(modified).unwrap_or_default();
+        if age < FAILED_RECORDING_RETENTION {
+            continue;
+        }
+
+        if let Err(err) = fs::remove_file(&path) {
+            eprintln!(
+                "Warning: failed to remove expired recording '{}': {err}",
+                path.display()
+            );
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum AudioErrorCode {
@@ -1156,6 +1201,49 @@ mod tests {
 
         let _ = fs::remove_file(&path);
         let _ = fs::remove_dir(&dir);
+    }
+
+    #[test]
+    fn stale_recording_cleanup_removes_only_expired_dwani_wavs() {
+        use std::fs::FileTimes;
+
+        let root = std::env::temp_dir().join(format!(
+            "dwani_recording_cleanup_{}",
+            RECORDING_COUNTER.fetch_add(1, Ordering::Relaxed)
+        ));
+        let dir = root.join("recordings");
+        fs::create_dir_all(&dir).expect("create recordings dir");
+
+        let stale = dir.join("rec-stale.wav");
+        let fresh = dir.join("rec-fresh.wav");
+        let unrelated = dir.join("user-audio.wav");
+        fs::write(&stale, b"stale").expect("write stale recording");
+        fs::write(&fresh, b"fresh").expect("write fresh recording");
+        fs::write(&unrelated, b"unrelated").expect("write unrelated file");
+
+        let old_time = SystemTime::now() - FAILED_RECORDING_RETENTION - Duration::from_secs(60);
+        File::options()
+            .write(true)
+            .open(&stale)
+            .expect("open stale recording")
+            .set_times(FileTimes::new().set_modified(old_time))
+            .expect("age stale recording");
+
+        cleanup_stale_recordings(&root, SystemTime::now());
+
+        assert!(!stale.exists(), "expired Dwani recording should be deleted");
+        assert!(fresh.exists(), "recent retry recording should be preserved");
+        assert!(unrelated.exists(), "unrelated audio must not be deleted");
+
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn stale_recording_cleanup_is_safe_when_directory_is_missing() {
+        let root = std::env::temp_dir().join("dwani_recording_cleanup_missing");
+        let _ = fs::remove_dir_all(&root);
+        cleanup_stale_recordings(&root, SystemTime::now());
+        assert!(!root.join("recordings").exists());
     }
 
     #[test]
