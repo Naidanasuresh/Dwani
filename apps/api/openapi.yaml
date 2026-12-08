@@ -1,0 +1,331 @@
+openapi: 3.1.0
+info:
+  title: Dwani Cloud API
+  version: 1.0.0
+  description: >
+    Provider-neutral API contract for Dwani cloud speech processing and usage.
+    Audio and transcript data are not retained by default.
+servers:
+  - url: https://api.dwani.example
+    description: Placeholder production hostname; replace before deployment.
+  - url: http://127.0.0.1:8787
+    description: Local development
+tags:
+  - name: Health
+  - name: Transcription
+  - name: Usage
+paths:
+  /health/live:
+    get:
+      tags: [Health]
+      summary: Process liveness
+      security: []
+      responses:
+        "200":
+          description: API process is alive.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Liveness"
+  /health/ready:
+    get:
+      tags: [Health]
+      summary: Dependency readiness
+      security: []
+      responses:
+        "200":
+          description: Required dependencies are ready.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Readiness"
+        "503":
+          description: One or more required dependencies are unavailable.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Readiness"
+  /v1/privacy/cloud-audio-consent:
+    get:
+      tags: [Privacy]
+      summary: Read the authenticated user's cloud audio consent
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current cloud audio consent state.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CloudAudioConsent"
+        "401":
+          description: Missing or invalid access token.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    put:
+      tags: [Privacy]
+      summary: Grant or revoke cloud audio-processing consent
+      description: >
+        Consent is per user and must be granted by an explicit user action
+        after the client displays the current cloud-processing disclosure.
+        Send accepted=false to revoke consent.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CloudAudioConsentRequest"
+      responses:
+        "200":
+          description: Consent state saved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CloudAudioConsent"
+        "400":
+          description: Disclosure version is missing when granting consent.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Missing or invalid access token.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/transcriptions:
+    post:
+      tags: [Transcription]
+      summary: Transcribe an audio recording
+      description: >
+        Authenticated synchronous transcription. The server must enforce
+        configured byte and duration limits, avoid logging request bodies,
+        and avoid retaining audio after processing. The initial Saaras REST
+        adapter accepts PCM WAV recordings up to 30 seconds. Cloud ASR is
+        disabled by default and requires explicit server-side enablement.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [audio, language]
+              properties:
+                audio:
+                  type: string
+                  format: binary
+                  description: Uncompressed PCM WAV audio, at most 30 seconds and within configured byte limit.
+                language:
+                  type: string
+                  description: BCP-47 language code, auto, or Dwani code-mixed mode such as tenglish/hinglish.
+                  examples: [te-IN, en-IN, auto, tenglish]
+                outputMode:
+                  type: string
+                  enum: [transcribe, translit, codemix, verbatim]
+                  description: Optional Saaras v4 output mode. Code-mixed Dwani aliases default to translit.
+      responses:
+        "200":
+          description: Transcription completed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TranscriptionResult"
+        "400":
+          description: Invalid audio or request fields.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Missing or invalid access token.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: Explicit cloud audio-processing consent is required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "413":
+          description: Audio or multipart request exceeds configured upload limit.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Rate or usage limit exceeded.
+          headers:
+            Retry-After:
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: No eligible ASR provider is currently available.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /v1/usage/me:
+    get:
+      tags: [Usage]
+      summary: Get the authenticated user's usage summary
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: Usage totals for the requested period.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsageSummary"
+        "401":
+          description: Missing or invalid access token.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Liveness:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          const: alive
+    Readiness:
+      type: object
+      required: [status, dependencies]
+      properties:
+        status:
+          type: string
+          enum: [ready, not_ready]
+        dependencies:
+          type: object
+          additionalProperties:
+            type: string
+            enum: [up, down, not_configured]
+    CloudAudioConsentRequest:
+      type: object
+      required: [accepted]
+      properties:
+        accepted:
+          type: boolean
+        disclosureVersion:
+          type:
+            - string
+            - "null"
+          maxLength: 64
+    CloudAudioConsent:
+      type: object
+      required: [accepted, disclosureVersion, consentedAt]
+      properties:
+        accepted:
+          type: boolean
+        disclosureVersion:
+          type:
+            - string
+            - "null"
+        consentedAt:
+          type:
+            - string
+            - "null"
+          format: date-time
+    TranscriptionResult:
+      type: object
+      required: [requestId, transcript, provider, outputMode, processingMs, audioDurationMs]
+      properties:
+        requestId:
+          type: string
+          format: uuid
+        transcript:
+          type: string
+        language:
+          type:
+            - string
+            - "null"
+          description: Detected or selected BCP-47 language code.
+        languageProbability:
+          type:
+            - number
+            - "null"
+          minimum: 0
+          maximum: 1
+        provider:
+          type: string
+          description: Server-selected provider identifier.
+        providerRequestId:
+          type:
+            - string
+            - "null"
+        outputMode:
+          type: string
+          enum: [transcribe, translit, codemix, verbatim]
+        processingMs:
+          type: integer
+          minimum: 0
+        audioDurationMs:
+          type: integer
+          minimum: 0
+    UsageSummary:
+      type: object
+      required: [periodStart, periodEnd, requestCount, audioDurationMs]
+      properties:
+        periodStart:
+          type: string
+          format: date
+        periodEnd:
+          type: string
+          format: date
+        requestCount:
+          type: integer
+          minimum: 0
+        audioDurationMs:
+          type: integer
+          minimum: 0
+        estimatedCostMicrousd:
+          type:
+            - integer
+            - "null"
+          minimum: 0
+    Error:
+      type: object
+      required: [code, message, requestId]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        requestId:
+          type: string
+          format: uuid
