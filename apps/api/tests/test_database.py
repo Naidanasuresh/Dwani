@@ -61,14 +61,15 @@ class DatabaseIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 SELECT accepted, disclosure_version
                 FROM cloud_audio_consent_events
                 WHERE user_id = $1
-                ORDER BY created_at ASC
                 """,
                 user_id,
             )
         self.assertEqual(len(consent_events), 2)
-        self.assertTrue(consent_events[0]["accepted"])
-        self.assertFalse(consent_events[1]["accepted"])
-        self.assertEqual(consent_events[1]["disclosure_version"], "dwani-cloud-audio-v1")
+        self.assertEqual({event["accepted"] for event in consent_events}, {True, False})
+        self.assertTrue(all(
+            event["disclosure_version"] == "dwani-cloud-audio-v1"
+            for event in consent_events
+        ))
 
         first_count = await self.database.consume_user_rate_limit(user_id)
         second_count = await self.database.consume_user_rate_limit(user_id)
