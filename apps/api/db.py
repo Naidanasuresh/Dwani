@@ -72,6 +72,54 @@ class Database:
             raise RuntimeError("Unable to resolve authenticated user")
         return existing_id
 
+    async def get_cloud_audio_consent(self, user_id: uuid.UUID) -> dict[str, Any]:
+        if self.pool is None:
+            raise RuntimeError("Database is unavailable")
+        async with self.pool.acquire() as connection:
+            row = await connection.fetchrow(
+                """
+                SELECT cloud_audio_consent_at, cloud_audio_consent_version
+                FROM users WHERE id = $1
+                """,
+                user_id,
+            )
+        if row is None:
+            raise RuntimeError("Authenticated user record was not found")
+        return {
+            "accepted": row["cloud_audio_consent_at"] is not None,
+            "disclosureVersion": row["cloud_audio_consent_version"],
+            "consentedAt": row["cloud_audio_consent_at"],
+        }
+
+    async def set_cloud_audio_consent(
+        self,
+        user_id: uuid.UUID,
+        accepted: bool,
+        disclosure_version: str | None,
+    ) -> dict[str, Any]:
+        if self.pool is None:
+            raise RuntimeError("Database is unavailable")
+        async with self.pool.acquire() as connection:
+            row = await connection.fetchrow(
+                """
+                UPDATE users
+                SET cloud_audio_consent_at = CASE WHEN $2 THEN NOW() ELSE NULL END,
+                    cloud_audio_consent_version = CASE WHEN $2 THEN $3 ELSE NULL END
+                WHERE id = $1
+                RETURNING cloud_audio_consent_at, cloud_audio_consent_version
+                """,
+                user_id,
+                accepted,
+                disclosure_version,
+            )
+        if row is None:
+            raise RuntimeError("Authenticated user record was not found")
+        return {
+            "accepted": row["cloud_audio_consent_at"] is not None,
+            "disclosureVersion": row["cloud_audio_consent_version"],
+            "consentedAt": row["cloud_audio_consent_at"],
+        }
+
     async def consume_user_rate_limit(self, user_id: uuid.UUID) -> int:
         if self.pool is None:
             raise RuntimeError("Database is unavailable")
