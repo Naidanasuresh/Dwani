@@ -1,45 +1,45 @@
 {
-    "$schema":  "https://schema.tauri.app/config/2",
-    "productName":  "Dwani",
-    "version":  "0.1.0",
-    "identifier":  "com.dwani.desktop",
-    "build":  {
-                  "beforeDevCommand":  "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prepare-indic-worker.ps1 -Profile debug && pnpm dev",
-                  "devUrl":  "http://localhost:1420",
-                  "beforeBuildCommand":  "pnpm build && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prepare-indic-worker.ps1 -Profile release",
-                  "frontendDist":  "../dist"
-              },
-    "app":  {
-                "windows":  [
-                                {
-                                    "title":  "Dwani",
-                                    "width":  800,
-                                    "height":  600
-                                }
-                            ],
-                "security":  {
-                                 "csp":  null
-                             }
-            },
-    "bundle":  {
-                   "active":  true,
-                   "targets":  "all",
-                   "resources":  [
-                                     "resources/onnxruntime.dll",
-                                     "resources/silero_vad.onnx",
-                                     "bin/sherpa-capi/sherpa-onnx-c-api.dll",
-                                     "bin/sherpa-capi/onnxruntime.dll",
-                                     "bin/sherpa-capi/onnxruntime_providers_shared.dll",
-                                     "bin/sherpa-capi/LICENSE-sherpa-onnx.txt",
-                                     "bin/sherpa-capi/LICENSE-onnxruntime.txt",
-                                     "bin/sherpa-capi/THIRD_PARTY_NOTICES.txt"
-                                 ],
-                   "icon":  [
-                                "icons/32x32.png",
-                                "icons/128x128.png",
-                                "icons/128x128@2x.png",
-                                "icons/icon.icns",
-                                "icons/icon.ico"
-                            ]
-               }
+    "$schema": "https://schema.tauri.app/config/2",
+    "productName": "Dwani",
+    "version": "0.1.0",
+    "identifier": "com.dwani.desktop",
+    "build": {
+        "beforeDevCommand": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prepare-indic-worker.ps1 -Profile debug && pnpm dev",
+        "devUrl": "http://127.0.0.1:1420",
+        "beforeBuildCommand": "pnpm build && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prepare-indic-worker.ps1 -Profile release",
+        "frontendDist": "../dist"
+    },
+    "app": {
+        "windows": [
+            {
+                "title": "Dwani",
+                "width": 800,
+                "height": 600
+            }
+        ],
+        "security": {
+            "csp": null
+        }
+    },
+    "bundle": {
+        "active": true,
+        "targets": "all",
+        "resources": [
+            "resources/onnxruntime.dll",
+            "resources/silero_vad.onnx",
+            "bin/sherpa-capi/sherpa-onnx-c-api.dll",
+            "bin/sherpa-capi/onnxruntime.dll",
+            "bin/sherpa-capi/onnxruntime_providers_shared.dll",
+            "bin/sherpa-capi/LICENSE-sherpa-onnx.txt",
+            "bin/sherpa-capi/LICENSE-onnxruntime.txt",
+            "bin/sherpa-capi/THIRD_PARTY_NOTICES.txt"
+        ],
+        "icon": [
+            "icons/32x32.png",
+            "icons/128x128.png",
+            "icons/128x128@2x.png",
+            "icons/icon.icns",
+            "icons/icon.ico"
+        ]
+    }
 }
