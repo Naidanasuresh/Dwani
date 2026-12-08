@@ -197,6 +197,16 @@ async def request_id_middleware(request: Request, call_next):
     return response
 
 
+@app.exception_handler(RequestBodyTooLarge)
+async def request_body_too_large_handler(request: Request, _: RequestBodyTooLarge):
+    body = {
+        "code": "PAYLOAD_TOO_LARGE",
+        "message": "The audio upload exceeds the configured request limit.",
+        "requestId": getattr(request.state, "request_id", str(uuid.uuid4())),
+    }
+    return JSONResponse(status_code=413, content=body)
+
+
 @app.exception_handler(HTTPException)
 async def http_exception_handler(request: Request, exc: HTTPException):
     detail = exc.detail
