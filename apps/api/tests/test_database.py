@@ -53,12 +53,21 @@ class DatabaseIntegrationTests(unittest.IsolatedAsyncioTestCase):
 
         request_id = uuid.uuid4()
         await self.database.record_usage_event(
-            request_id, user_id, "test-provider", "te-IN", 12000, 800, "succeeded"
+            request_id, user_id, "test-provider", "unknown", 12000, 0, "failed"
         )
         # Request IDs are unique; replaying a meter write must not double-count.
         await self.database.record_usage_event(
-            request_id, user_id, "test-provider", "te-IN", 12000, 800, "succeeded"
+            request_id, user_id, "test-provider", "unknown", 12000, 0, "failed"
         )
+        await self.database.update_usage_event(request_id, "te-IN", 800, "succeeded")
+
+        async with self.database.pool.acquire() as connection:
+            event = await connection.fetchrow(
+                "SELECT outcome, processing_duration_ms FROM usage_events WHERE request_id = $1",
+                request_id,
+            )
+        self.assertEqual(event["outcome"], "succeeded")
+        self.assertEqual(event["processing_duration_ms"], 800)
 
         summary = await self.database.usage_summary(
             user_id,
