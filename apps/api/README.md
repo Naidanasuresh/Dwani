@@ -1,78 +1,102 @@
 # Dwani Cloud API — v1 foundation
 
-This directory defines the first cloud-backend contract for Dwani. It is an additive service boundary: the Windows/Android clients and existing local ASR providers remain usable when the cloud API is unavailable.
+This is a separate cloud service boundary. It is additive: Windows/Android clients and existing local ASR providers remain usable when the cloud API is unavailable.
 
 ## Architecture
 
 ```
 Windows / Android client
   ├─ captures audio locally
-  ├─ requests a short-lived authenticated API call
+  ├─ authenticates to Dwani API with an OIDC access token
   └─ receives transcript + processing metadata
           |
           v
-Dwani API (stateless)
-  ├─ validates JWT issuer/audience and user identity
-  ├─ enforces request size, duration, rate and usage limits
-  ├─ routes ASR through a replaceable provider interface
-  ├─ applies cleanup only after ASR and validates output
+Dwani API (FastAPI, stateless)
+  ├─ verifies JWT signature, issuer, audience and expiry via JWKS
+  ├─ maps external identity to internal user ID
+  ├─ serves usage summaries from PostgreSQL
+  ├─ routes ASR through a replaceable server-side provider (next milestone)
   └─ records usage metadata (never raw audio by default)
           |
           +── PostgreSQL: users + usage events
-          +── ASR provider: self-hosted or commercial
-          +── optional temporary object storage (not enabled in v1)
+          +── ASR provider: self-hosted or commercial (not wired yet)
 ```
 
-## Decisions for this foundation
+## Current runtime
 
-- **Cloud-first, local-compatible:** cloud processing is an additional route; it does not replace local Whisper/IndicConformer.
-- **Provider-neutral:** API contracts do not expose Sarvam or any model vendor to clients. Provider selection stays server-side.
-- **No audio retention by default:** audio is streamed to the selected ASR provider where possible. The v1 schema stores usage metadata only, not audio or transcript text.
-- **No provider secrets in clients:** API keys and model credentials exist only in server-side secret configuration.
-- **Metering is metadata-only:** record user, provider, language, duration, outcome and request ID. Do not log audio, transcript, bearer tokens or API keys.
-- **Identity-provider neutral:** the API accepts a JWT issued by a configured trusted issuer. Selecting and wiring an identity provider is a separate implementation step; do not invent a local password flow or ship an insecure placeholder.
-- **Fail closed:** missing auth configuration, database connectivity or usage-limit configuration must not silently make protected routes public.
+- `GET /health/live` — process liveness; independent of dependencies.
+- `GET /health/ready` — checks PostgreSQL connectivity.
+- `GET /v1/usage/me` — JWT-protected usage summary.
+- `POST /v1/transcriptions` — authenticated placeholder returns `503 ASR_PROVIDER_NOT_CONFIGURED` until a provider is wired.
+- `GET /` — service identity.
 
-## API contract
+Authentication fails closed if issuer, audience or JWKS URL is missing. Only RS256 and ES256 JWT signatures are accepted. Token verification checks signature, issuer, audience, expiry and required claims. API logs do not include bearer tokens, audio or transcript text.
 
-See [openapi.yaml](./openapi.yaml). Initial endpoints:
+## Local development
 
-- `GET /health/live` — process liveness; no dependencies.
-- `GET /health/ready` — readiness; must include database connectivity once the runtime adapter is implemented.
-- `POST /v1/transcriptions` — authenticated audio transcription contract.
-- `GET /v1/usage/me` — authenticated usage summary.
+Requirements: Python 3.11+ and Docker.
 
-The OpenAPI file is a contract, not a claim that these routes are already deployed.
+1. Start PostgreSQL from this directory:
 
-## Database
+   ```sh
+   docker compose up -d db
+   ```
 
-Apply migrations in lexical order from [migrations/](./migrations/). The first migration creates:
+2. Create and activate a virtual environment:
 
-- `users`: internal user ID mapped to a trusted external identity subject.
-- `usage_events`: append-only request-level usage metadata with idempotent request IDs.
+   ```sh
+   python -m venv .venv
+   # Windows PowerShell: .venv\\Scripts\\Activate.ps1
+   # macOS/Linux: source .venv/bin/activate
+   ```
 
-No audio, transcript, refresh token, password, API key or payment-card data is stored by this schema.
+3. Install pinned dependencies:
 
-## Local PostgreSQL for development
+   ```sh
+   pip install -r requirements.txt
+   ```
 
-From this directory:
+4. Copy `.env.example` to `.env` and set local values. Export variables in your shell; the API does not silently load dotenv files.
 
-```sh
-docker compose up -d db
-```
+5. Apply the schema:
 
-Copy `.env.example` to `.env` for the future API runtime. Never commit real secrets. The compose database is for local development only; production must use managed/private PostgreSQL, TLS, backups and a least-privilege application role.
+   ```sh
+   psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f migrations/001_initial_schema.sql
+   ```
+
+6. Start the API:
+
+   ```sh
+   uvicorn main:app --host 127.0.0.1 --port 8787
+   ```
+
+7. Verify liveness and readiness:
+
+   ```sh
+   curl http://127.0.0.1:8787/health/live
+   curl -i http://127.0.0.1:8787/health/ready
+   ```
+
+Swagger docs are disabled by default. Set `API_DOCS_ENABLED=true` only in a trusted development environment.
+
+## Privacy and cost decisions
+
+- No audio or transcript columns in the initial database schema.
+- No provider secrets in desktop/mobile clients.
+- Usage events store user, provider, language, duration, outcome and estimated cost metadata.
+- Do not log audio, transcript, bearer tokens or provider API keys.
+- Do not retain recordings by default.
+- Provider choice remains server-side and replaceable.
 
 ## Before production
 
-1. Implement the Node API runtime and PostgreSQL adapter.
-2. Select and configure a JWT issuer (issuer + audience allowlist, JWKS verification, expiry checks).
-3. Add per-user and per-IP rate limits plus plan/usage enforcement.
-4. Implement a provider adapter and benchmark Telugu/Tenglish against a consented evaluation set.
-5. Stream audio with strict byte/duration limits; do not write temporary audio to persistent storage unless the user explicitly opts in.
-6. Add request tracing and cost attribution without logging personal audio/transcripts.
-7. Add deployment, migrations, backup/restore, monitoring and security tests.
+1. Select an OIDC identity provider and configure exact issuer, audience and JWKS URL.
+2. Add per-user/per-IP rate limits and plan/usage enforcement.
+3. Implement a provider adapter with strict upload byte/duration limits and no persistent audio storage by default.
+4. Benchmark Telugu/Tenglish, Indian English and other supported languages using a consented evaluation set.
+5. Add request tracing, cost attribution, deployment, backups, monitoring and security tests.
+6. Configure HTTPS, private PostgreSQL networking, TLS, least-privilege DB role and secret management.
 
-## Status
+## Scope note
 
-This is the API/database foundation contract only. No API server, identity provider, ASR cloud worker, production database, billing system or deployment has been implemented by this change.
+The health and authenticated usage routes are implemented. Cloud ASR, audio upload, translation, subscription billing and deployment are not implemented yet. The transcription route intentionally returns a clear 503 rather than pretending to transcribe audio.
