@@ -191,20 +191,25 @@ class Database:
         processing_duration_ms: int,
         outcome: str,
     ) -> None:
-        await self._request(
-            "POST", self._table_url("usage_events", f"/{request_id}"),
-            json_body={"data": {
-                "request_id": str(request_id),
-                "user_id": user_id,
-                "provider": provider,
-                "language_code": language_code,
-                "audio_duration_ms": audio_duration_ms,
-                "processing_duration_ms": processing_duration_ms,
-                "outcome": outcome,
-                "created_at": _iso_now(),
-            }},
-            expected=(201,),
-        )
+        try:
+            await self._request(
+                "POST", self._table_url("usage_events", f"/{request_id}"),
+                json_body={"data": {
+                    "request_id": str(request_id),
+                    "user_id": user_id,
+                    "provider": provider,
+                    "language_code": language_code,
+                    "audio_duration_ms": audio_duration_ms,
+                    "processing_duration_ms": processing_duration_ms,
+                    "outcome": outcome,
+                    "created_at": _iso_now(),
+                }},
+                expected=(201,),
+            )
+        except AppwriteError as exc:
+            # A retry with the same request ID must not double-count usage.
+            if exc.status_code != 409:
+                raise
 
     async def update_usage_event(
         self, request_id: uuid.UUID, language_code: str,
@@ -223,18 +228,29 @@ class Database:
     async def usage_summary(
         self, user_id: str, period_start: date, period_end: date
     ) -> dict[str, Any]:
-        queries = [
+        end_exclusive = date.fromordinal(period_end.toordinal() + 1)
+        base_queries = [
             json.dumps({"method": "equal", "attribute": "user_id", "values": [user_id]}),
             json.dumps({"method": "greaterThanEqual", "attribute": "created_at", "values": [f"{period_start.isoformat()}T00:00:00.000Z"]}),
-            json.dumps({"method": "lessThan", "attribute": "created_at", "values": [f"{period_end.isoformat()}T23:59:59.999Z"]}),
-            json.dumps({"method": "limit", "values": [5000]}),
+            json.dumps({"method": "lessThan", "attribute": "created_at", "values": [f"{end_exclusive.isoformat()}T00:00:00.000Z"]}),
         ]
-        result = await self._request(
-            "GET", self._table_url("usage_events"),
-            params=[("queries[]", query) for query in queries],
-            expected=(200,),
-        )
-        rows = result.get("rows", [])
+        rows: list[dict[str, Any]] = []
+        offset = 0
+        while True:
+            queries = base_queries + [
+                json.dumps({"method": "limit", "values": [5000]}),
+                json.dumps({"method": "offset", "values": [offset]}),
+            ]
+            result = await self._request(
+                "GET", self._table_url("usage_events"),
+                params=[("queries[]", query) for query in queries],
+                expected=(200,),
+            )
+            page = result.get("rows", [])
+            rows.extend(page)
+            if len(page) < 5000:
+                break
+            offset += len(page)
         return {
             "periodStart": period_start.isoformat(),
             "periodEnd": period_end.isoformat(),
