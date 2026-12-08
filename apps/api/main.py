@@ -18,7 +18,7 @@ from typing import AsyncIterator
 import httpx
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from auth import AuthenticatedUser, require_user
 from db import database
@@ -174,6 +174,17 @@ class UsageSummary(BaseModel):
     estimatedCostMicrousd: int | None
 
 
+class CloudAudioConsentRequest(BaseModel):
+    accepted: bool
+    disclosureVersion: str | None = Field(default=None, max_length=64)
+
+
+class CloudAudioConsentResponse(BaseModel):
+    accepted: bool
+    disclosureVersion: str | None
+    consentedAt: datetime | None
+
+
 class TranscriptionResponse(BaseModel):
     requestId: uuid.UUID
     transcript: str
@@ -263,6 +274,50 @@ async def get_my_usage(
     return result
 
 
+@app.get(
+    "/v1/privacy/cloud-audio-consent",
+    response_model=CloudAudioConsentResponse,
+    tags=["Privacy"],
+)
+async def get_cloud_audio_consent(
+    user: AuthenticatedUser = Depends(require_user),
+):
+    try:
+        return await database.get_cloud_audio_consent(uuid.UUID(user.id))
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "DATABASE_UNAVAILABLE", "message": "Privacy preferences are temporarily unavailable."},
+        ) from None
+
+
+@app.put(
+    "/v1/privacy/cloud-audio-consent",
+    response_model=CloudAudioConsentResponse,
+    tags=["Privacy"],
+)
+async def update_cloud_audio_consent(
+    consent: CloudAudioConsentRequest,
+    user: AuthenticatedUser = Depends(require_user),
+):
+    if consent.accepted and not consent.disclosureVersion:
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "DISCLOSURE_VERSION_REQUIRED", "message": "A disclosure version is required when granting cloud audio consent."},
+        )
+    try:
+        return await database.set_cloud_audio_consent(
+            uuid.UUID(user.id),
+            consent.accepted,
+            consent.disclosureVersion,
+        )
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "DATABASE_UNAVAILABLE", "message": "Privacy preferences could not be saved."},
+        ) from None
+
+
 @app.post(
     "/v1/transcriptions",
     response_model=TranscriptionResponse,
@@ -300,6 +355,25 @@ async def transcribe(
             detail={
                 "code": "SARVAM_COMPLIANCE_NOT_CONFIRMED",
                 "message": "The provider's end-user SaaS terms and ephemeral audio-retention settings must be confirmed before cloud transcription is enabled.",
+            },
+        )
+
+    try:
+        consent = await database.get_cloud_audio_consent(uuid.UUID(user.id))
+    except Exception:
+        await audio.close()
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "DATABASE_UNAVAILABLE", "message": "The service is temporarily unavailable."},
+        ) from None
+
+    if not consent["accepted"]:
+        await audio.close()
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "code": "CLOUD_AUDIO_CONSENT_REQUIRED",
+                "message": "Explicit cloud audio-processing consent is required before transcription.",
             },
         )
 
