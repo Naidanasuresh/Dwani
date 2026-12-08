@@ -100,20 +100,37 @@ class Database:
         if self.pool is None:
             raise RuntimeError("Database is unavailable")
         async with self.pool.acquire() as connection:
-            row = await connection.fetchrow(
-                """
-                UPDATE users
-                SET cloud_audio_consent_at = CASE WHEN $2 THEN NOW() ELSE NULL END,
-                    cloud_audio_consent_version = CASE WHEN $2 THEN $3 ELSE NULL END
-                WHERE id = $1
-                RETURNING cloud_audio_consent_at, cloud_audio_consent_version
-                """,
-                user_id,
-                accepted,
-                disclosure_version,
-            )
-        if row is None:
-            raise RuntimeError("Authenticated user record was not found")
+            async with connection.transaction():
+                current_version = await connection.fetchval(
+                    "SELECT cloud_audio_consent_version FROM users WHERE id = $1",
+                    user_id,
+                )
+                row = await connection.fetchrow(
+                    """
+                    UPDATE users
+                    SET cloud_audio_consent_at = CASE WHEN $2 THEN NOW() ELSE NULL END,
+                        cloud_audio_consent_version = CASE WHEN $2 THEN $3 ELSE NULL END
+                    WHERE id = $1
+                    RETURNING cloud_audio_consent_at, cloud_audio_consent_version
+                    """,
+                    user_id,
+                    accepted,
+                    disclosure_version,
+                )
+                if row is None:
+                    raise RuntimeError("Authenticated user record was not found")
+                event_version = disclosure_version if accepted else current_version
+                await connection.execute(
+                    """
+                    INSERT INTO cloud_audio_consent_events (
+                        id, user_id, accepted, disclosure_version
+                    ) VALUES ($1, $2, $3, $4)
+                    """,
+                    uuid.uuid4(),
+                    user_id,
+                    accepted,
+                    event_version,
+                )
         return {
             "accepted": row["cloud_audio_consent_at"] is not None,
             "disclosureVersion": row["cloud_audio_consent_version"],
