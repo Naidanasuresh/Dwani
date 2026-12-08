@@ -50,19 +50,27 @@ class Database:
             raise RuntimeError("Database is unavailable")
         user_id = uuid.uuid4()
         async with self.pool.acquire() as connection:
-            row = await connection.fetchrow(
+            await connection.execute(
                 """
                 INSERT INTO users (id, auth_issuer, auth_subject)
                 VALUES ($1, $2, $3)
-                ON CONFLICT (auth_issuer, auth_subject)
-                DO UPDATE SET auth_subject = EXCLUDED.auth_subject
-                RETURNING id
+                ON CONFLICT (auth_issuer, auth_subject) DO NOTHING
                 """,
                 user_id,
                 issuer,
                 subject,
             )
-        return row["id"]
+            existing_id = await connection.fetchval(
+                """
+                SELECT id FROM users
+                WHERE auth_issuer = $1 AND auth_subject = $2
+                """,
+                issuer,
+                subject,
+            )
+        if existing_id is None:
+            raise RuntimeError("Unable to resolve authenticated user")
+        return existing_id
 
     async def usage_summary(
         self, user_id: uuid.UUID, period_start: date, period_end: date
