@@ -264,7 +264,7 @@ async def get_my_usage(
         ) from None
 
     try:
-        result = await database.usage_summary(uuid.UUID(user.id), start, end)
+        result = await database.usage_summary(user.id, start, end)
     except Exception:
         logger.exception("usage query failed")
         raise HTTPException(
@@ -283,7 +283,7 @@ async def get_cloud_audio_consent(
     user: AuthenticatedUser = Depends(require_user),
 ):
     try:
-        return await database.get_cloud_audio_consent(uuid.UUID(user.id))
+        return await database.get_cloud_audio_consent(user.id)
     except Exception:
         raise HTTPException(
             status_code=503,
@@ -312,7 +312,7 @@ async def update_cloud_audio_consent(
         )
     try:
         return await database.set_cloud_audio_consent(
-            uuid.UUID(user.id),
+            user.id,
             consent.accepted,
             disclosure_version,
         )
@@ -364,7 +364,7 @@ async def transcribe(
         )
 
     try:
-        consent = await database.get_cloud_audio_consent(uuid.UUID(user.id))
+        consent = await database.get_cloud_audio_consent(user.id)
     except Exception:
         await audio.close()
         raise HTTPException(
@@ -393,7 +393,7 @@ async def transcribe(
         ) from None
 
     try:
-        request_count = await database.consume_user_rate_limit(uuid.UUID(user.id))
+        request_count = await database.consume_user_rate_limit(user.id)
     except Exception:
         await audio.close()
         raise HTTPException(
@@ -439,7 +439,7 @@ async def transcribe(
     # If the process stops mid-request, the attempt is still visible in usage.
     try:
         await database.record_usage_event(
-            request_id, uuid.UUID(user.id), provider_id, usage_language,
+            request_id, user.id, provider_id, usage_language,
             audio_metadata.duration_ms, 0, "failed",
         )
     except Exception:

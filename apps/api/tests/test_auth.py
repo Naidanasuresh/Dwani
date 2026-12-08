@@ -2,141 +2,111 @@ from __future__ import annotations
 
 import os
 import unittest
-import uuid
-from datetime import datetime, timedelta, timezone
-from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import AsyncMock, patch
 
-import jwt
-from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import HTTPException
 from fastapi.security import HTTPAuthorizationCredentials
 
 from auth import require_user
 
 
-class JwtAuthTests(unittest.IsolatedAsyncioTestCase):
-    @classmethod
-    def setUpClass(cls) -> None:
-        cls.private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-        cls.public_key = cls.private_key.public_key()
+class FakeResponse:
+    def __init__(self, status_code: int, payload: dict):
+        self.status_code = status_code
+        self._payload = payload
 
-    def make_token(self, **overrides: object) -> str:
-        now = datetime.now(timezone.utc)
-        claims = {
-            "iss": "https://identity.example.test/",
-            "aud": "dwani-api",
-            "sub": "user-123",
-            "iat": now,
-            "exp": now + timedelta(minutes=5),
-        }
-        claims.update(overrides)
-        return jwt.encode(claims, self.private_key, algorithm="RS256")
+    def json(self):
+        return self._payload
 
-    async def test_missing_auth_configuration_fails_closed(self) -> None:
-        with patch.dict(os.environ, {"AUTH_ISSUER": "", "AUTH_AUDIENCE": "", "AUTH_JWKS_URL": ""}):
+
+class FakeAsyncClient:
+    response = FakeResponse(200, {"$id": "appwrite-user-123"})
+
+    def __init__(self, *args, **kwargs):
+        self.kwargs = kwargs
+        self.request_args = None
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *args):
+        return False
+
+    async def get(self, url, headers):
+        self.request_args = (url, headers)
+        return self.response
+
+
+class AppwriteJwtAuthTests(unittest.IsolatedAsyncioTestCase):
+    async def test_missing_project_configuration_fails_closed(self):
+        with patch.dict(os.environ, {"APPWRITE_PROJECT_ID": ""}):
             with self.assertRaises(HTTPException) as raised:
                 await require_user(None)
         self.assertEqual(raised.exception.status_code, 503)
         self.assertEqual(raised.exception.detail["code"], "AUTH_NOT_CONFIGURED")
 
-    async def test_valid_token_maps_external_identity(self) -> None:
-        token = self.make_token()
-        jwks = Mock()
-        jwks.get_signing_key_from_jwt.return_value = SimpleNamespace(key=self.public_key)
-        expected_id = uuid.uuid4()
+    async def test_missing_bearer_token_is_rejected(self):
+        with patch.dict(os.environ, {"APPWRITE_PROJECT_ID": "dwani"}):
+            with self.assertRaises(HTTPException) as raised:
+                await require_user(None)
+        self.assertEqual(raised.exception.status_code, 401)
 
+    async def test_valid_appwrite_jwt_resolves_user_id(self):
+        fake_client = FakeAsyncClient()
         with (
-            patch.dict(
-                os.environ,
-                {
-                    "AUTH_ISSUER": "https://identity.example.test/",
-                    "AUTH_AUDIENCE": "dwani-api",
-                    "AUTH_JWKS_URL": "https://identity.example.test/.well-known/jwks.json",
-                },
-            ),
-            patch("auth._jwks_client", return_value=jwks),
-            patch("auth.database.ensure_user", new_callable=AsyncMock, return_value=expected_id) as ensure_user,
+            patch.dict(os.environ, {
+                "APPWRITE_ENDPOINT": "https://sgp.cloud.appwrite.io/v1",
+                "APPWRITE_PROJECT_ID": "dwani",
+            }),
+            patch("auth.httpx.AsyncClient", return_value=fake_client),
+            patch("auth.database.ensure_user", new_callable=AsyncMock) as ensure_user,
         ):
             user = await require_user(
-                HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
+                HTTPAuthorizationCredentials(scheme="Bearer", credentials="short-lived-user-jwt")
             )
 
-        self.assertEqual(user.id, str(expected_id))
-        self.assertEqual(user.subject, "user-123")
-        ensure_user.assert_awaited_once_with("https://identity.example.test/", "user-123")
+        self.assertEqual(user.id, "appwrite-user-123")
+        self.assertEqual(user.subject, "appwrite-user-123")
+        self.assertEqual(
+            fake_client.request_args[0],
+            "https://sgp.cloud.appwrite.io/v1/account",
+        )
+        self.assertEqual(
+            fake_client.request_args[1],
+            {
+                "X-Appwrite-Project": "dwani",
+                "X-Appwrite-JWT": "short-lived-user-jwt",
+            },
+        )
+        ensure_user.assert_awaited_once_with("appwrite-user-123")
 
-    async def test_wrong_audience_is_rejected(self) -> None:
-        token = self.make_token(aud="another-api")
-        jwks = Mock()
-        jwks.get_signing_key_from_jwt.return_value = SimpleNamespace(key=self.public_key)
-
+    async def test_expired_or_revoked_jwt_returns_401(self):
+        fake_client = FakeAsyncClient()
+        fake_client.response = FakeResponse(401, {"message": "JWT expired"})
         with (
-            patch.dict(
-                os.environ,
-                {
-                    "AUTH_ISSUER": "https://identity.example.test/",
-                    "AUTH_AUDIENCE": "dwani-api",
-                    "AUTH_JWKS_URL": "https://identity.example.test/.well-known/jwks.json",
-                },
-            ),
-            patch("auth._jwks_client", return_value=jwks),
+            patch.dict(os.environ, {"APPWRITE_PROJECT_ID": "dwani"}),
+            patch("auth.httpx.AsyncClient", return_value=fake_client),
         ):
             with self.assertRaises(HTTPException) as raised:
                 await require_user(
-                    HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
+                    HTTPAuthorizationCredentials(scheme="Bearer", credentials="expired-token")
                 )
-
-        self.assertEqual(raised.exception.status_code, 401)
-
-    async def test_jwks_network_failure_returns_503(self) -> None:
-        token = self.make_token()
-        jwks = Mock()
-        jwks.get_signing_key_from_jwt.side_effect = jwt.PyJWKClientConnectionError("offline")
-
-        with (
-            patch.dict(
-                os.environ,
-                {
-                    "AUTH_ISSUER": "https://identity.example.test/",
-                    "AUTH_AUDIENCE": "dwani-api",
-                    "AUTH_JWKS_URL": "https://identity.example.test/.well-known/jwks.json",
-                },
-            ),
-            patch("auth._jwks_client", return_value=jwks),
-        ):
-            with self.assertRaises(HTTPException) as raised:
-                await require_user(
-                    HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
-                )
-
-        self.assertEqual(raised.exception.status_code, 503)
-        self.assertEqual(raised.exception.detail["code"], "AUTH_PROVIDER_UNAVAILABLE")
-
-    async def test_invalid_signature_is_rejected(self) -> None:
-        token = self.make_token()
-        other_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-        jwks = Mock()
-        jwks.get_signing_key_from_jwt.return_value = SimpleNamespace(key=other_key.public_key())
-
-        with (
-            patch.dict(
-                os.environ,
-                {
-                    "AUTH_ISSUER": "https://identity.example.test/",
-                    "AUTH_AUDIENCE": "dwani-api",
-                    "AUTH_JWKS_URL": "https://identity.example.test/.well-known/jwks.json",
-                },
-            ),
-            patch("auth._jwks_client", return_value=jwks),
-        ):
-            with self.assertRaises(HTTPException) as raised:
-                await require_user(
-                    HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
-                )
-
         self.assertEqual(raised.exception.status_code, 401)
         self.assertEqual(raised.exception.detail["code"], "INVALID_TOKEN")
+
+    async def test_appwrite_outage_returns_503(self):
+        fake_client = FakeAsyncClient()
+        fake_client.response = FakeResponse(500, {"message": "Unavailable"})
+        with (
+            patch.dict(os.environ, {"APPWRITE_PROJECT_ID": "dwani"}),
+            patch("auth.httpx.AsyncClient", return_value=fake_client),
+        ):
+            with self.assertRaises(HTTPException) as raised:
+                await require_user(
+                    HTTPAuthorizationCredentials(scheme="Bearer", credentials="user-token")
+                )
+        self.assertEqual(raised.exception.status_code, 503)
+        self.assertEqual(raised.exception.detail["code"], "AUTH_PROVIDER_UNAVAILABLE")
 
 
 if __name__ == "__main__":
