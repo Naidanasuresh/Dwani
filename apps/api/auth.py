@@ -5,6 +5,7 @@ import os
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Any
+from urllib.parse import urlparse
 
 import jwt
 from fastapi import Depends, HTTPException
@@ -36,7 +37,13 @@ async def require_user(
     audience = os.getenv("AUTH_AUDIENCE", "").strip()
     jwks_url = os.getenv("AUTH_JWKS_URL", "").strip()
 
-    if not issuer or not audience or not jwks_url:
+    parsed_jwks_url = urlparse(jwks_url)
+    if (
+        not issuer
+        or not audience
+        or parsed_jwks_url.scheme != "https"
+        or not parsed_jwks_url.netloc
+    ):
         raise HTTPException(
             status_code=503,
             detail={"code": "AUTH_NOT_CONFIGURED", "message": "Authentication is not configured."},
@@ -66,7 +73,12 @@ async def require_user(
         token_issuer = claims.get("iss")
         if not isinstance(subject, str) or not subject or not isinstance(token_issuer, str):
             raise InvalidTokenError("Missing subject or issuer")
-    except (InvalidTokenError, jwt.PyJWKClientError, jwt.PyJWKClientConnectionError):
+    except jwt.PyJWKClientConnectionError:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "AUTH_PROVIDER_UNAVAILABLE", "message": "Authentication provider is temporarily unavailable."},
+        ) from None
+    except (InvalidTokenError, jwt.PyJWKClientError):
         raise HTTPException(
             status_code=401,
             detail={"code": "INVALID_TOKEN", "message": "The access token is invalid or expired."},
