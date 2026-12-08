@@ -127,6 +127,30 @@ class Database:
                 outcome,
             )
 
+    async def update_usage_event(
+        self,
+        request_id: uuid.UUID,
+        language_code: str,
+        processing_duration_ms: int,
+        outcome: str,
+    ) -> None:
+        if self.pool is None:
+            raise RuntimeError("Database is unavailable")
+        async with self.pool.acquire() as connection:
+            await connection.execute(
+                """
+                UPDATE usage_events
+                SET language_code = $2,
+                    processing_duration_ms = $3,
+                    outcome = $4
+                WHERE request_id = $1
+                """,
+                request_id,
+                language_code,
+                processing_duration_ms,
+                outcome,
+            )
+
     async def usage_summary(
         self, user_id: uuid.UUID, period_start: date, period_end: date
     ) -> dict[str, Any]:
