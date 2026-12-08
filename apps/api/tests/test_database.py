@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import uuid
 import unittest
+from datetime import date
 from pathlib import Path
 
 from db import Database
@@ -62,8 +63,8 @@ class DatabaseIntegrationTests(unittest.IsolatedAsyncioTestCase):
 
         summary = await self.database.usage_summary(
             user_id,
-            __import__("datetime").date.today(),
-            __import__("datetime").date.today(),
+            date.today(),
+            date.today(),
         )
         self.assertGreaterEqual(summary["requestCount"], 1)
         self.assertGreaterEqual(summary["audioDurationMs"], 12000)
