@@ -104,6 +104,28 @@ class TranscriptionRouteTests(unittest.IsolatedAsyncioTestCase):
         finalize_usage.assert_awaited_once()
         self.assertEqual(finalize_usage.await_args.args[-1], "succeeded")
 
+    async def test_provider_compliance_gate_blocks_end_user_traffic(self) -> None:
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "CLOUD_ASR_ENABLED": "true",
+                    "SARVAM_END_USER_TERMS_APPROVED": "false",
+                    "SARVAM_EPHEMERAL_RETENTION_CONFIRMED": "false",
+                },
+            ),
+            patch.object(database, "consume_user_rate_limit", new=AsyncMock()) as consume,
+        ):
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=main.app),
+                base_url="http://test",
+            ) as client:
+                response = await self.request(client)
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["code"], "SARVAM_COMPLIANCE_NOT_CONFIRMED")
+        consume.assert_not_awaited()
+
     async def test_per_user_rate_limit_returns_429(self) -> None:
         with (
             patch.dict(
