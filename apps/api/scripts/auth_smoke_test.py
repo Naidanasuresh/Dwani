@@ -29,7 +29,10 @@ def require_status(response: httpx.Response, expected: int, label: str) -> None:
 def safe_api_error(response: httpx.Response) -> str:
     """Return only the API's sanitized error code/message, never request data."""
     try:
-        detail = response.json().get("detail", {})
+        payload = response.json()
+        # Dwani's HTTPException handler emits a flattened {code, message} body.
+        # Also accept FastAPI's conventional nested {detail: {...}} shape.
+        detail = payload.get("detail", payload)
         if isinstance(detail, dict):
             code = detail.get("code", "UNKNOWN")
             message = detail.get("message", "No diagnostic message")
