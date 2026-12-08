@@ -130,7 +130,7 @@ async def get_my_usage(
     try:
         start, end = resolve_usage_period(period_start, period_end)
     except ValueError as exc:
-        code = "INVALID_DATE_RANGE" if period_start and period_end and period_start > period_end else "DATE_RANGE_TOO_LARGE"
+        code = "INVALID_DATE_RANGE" if "on or before" in str(exc) else "DATE_RANGE_TOO_LARGE"
         raise HTTPException(
             status_code=400,
             detail={"code": code, "message": str(exc)},
