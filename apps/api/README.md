@@ -15,11 +15,11 @@ Dwani API (FastAPI, stateless)
   ├─ verifies JWT signature, issuer, audience and expiry via JWKS
   ├─ maps external identity to internal user ID
   ├─ serves usage summaries from PostgreSQL
-  ├─ routes ASR through a replaceable server-side provider (next milestone)
-  └─ records usage metadata (never raw audio by default)
+  ├─ routes ASR through a replaceable server-side provider (Saaras v4 adapter)
+  └─ records usage and consent metadata (never raw audio by default)
           |
-          +── PostgreSQL: users + usage events
-          +── ASR provider: self-hosted or commercial (not wired yet)
+          +── PostgreSQL: users, usage, consent audit, rate limits
+          +── Sarvam Saaras v4 (feature-flagged and compliance-gated)
 ```
 
 ## Current runtime
@@ -96,6 +96,10 @@ Swagger docs are disabled by default. Set `API_DOCS_ENABLED=true` only in a trus
 
 ## Privacy and cost decisions
 
+- `users`: external identity mapping and current cloud-audio consent state.
+- `cloud_audio_consent_events`: append-only consent grant/revocation history.
+- `usage_events`: idempotent request-level provider, language, duration and outcome metadata.
+- `api_rate_limits`: one rolling-minute request counter per user.
 - No audio or transcript columns in the initial database schema.
 - No provider secrets in desktop/mobile clients.
 - Usage events store user, provider, language, duration, outcome and estimated cost metadata.
