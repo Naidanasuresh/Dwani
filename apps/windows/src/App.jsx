@@ -343,6 +343,7 @@ function App() {
       );
       let finalText = finalText || "";
       let cloudTaskNotice = null;
+      let cloudTaskApplied = false;
       if (processingMode !== "raw" && finalText.trim()) {
         try {
           const cloudResult = await runCloudTextTask({
@@ -351,7 +352,10 @@ function App() {
             sourceLanguage: sttResult.detectedLanguage || language,
             ...(processingMode === "translate" ? { targetLanguage: translationTarget } : {}),
           });
-          if (cloudResult?.text) finalText = cloudResult.text;
+          if (cloudResult?.text) {
+            finalText = cloudResult.text;
+            cloudTaskApplied = true;
+          }
         } catch (err) {
           cloudTaskNotice = "Cloud AI unavailable; kept the local result. " + (err.message || "");
         }
@@ -360,6 +364,11 @@ function App() {
       const uiEndToEndMs = Math.round(performance.now() - uiStarted);
       setRawTranscript(sttResult.rawText ?? finalText ?? "");
       setTranscriptText(finalText || "");
+      setTranslationNotice(
+        sttResult.translationStatus === "unavailable" && !cloudTaskApplied
+          ? sttResult.translationError
+          : null,
+      );
       setCleanupStatus(sttResult.cleanupStatus || null);
       setCleanupProvider(sttResult.cleanupProvider || null);
       setCleanupNotice(cloudTaskNotice || sttResult.cleanupNotice || null);
@@ -367,7 +376,7 @@ function App() {
         setTranslationSession(sttResult.translationSession);
       }
       setTranslationNotice(
-        sttResult.translationStatus === "unavailable"
+        sttResult.translationStatus === "unavailable" && !cloudTaskApplied
           ? sttResult.translationError
           : null,
       );
@@ -457,6 +466,7 @@ function App() {
       );
       let finalText = finalText || "";
       let cloudTaskNotice = null;
+      let cloudTaskApplied = false;
       if (processingMode !== "raw" && finalText.trim()) {
         try {
           const cloudResult = await runCloudTextTask({
@@ -465,7 +475,10 @@ function App() {
             sourceLanguage: sttResult.detectedLanguage || language,
             ...(processingMode === "translate" ? { targetLanguage: translationTarget } : {}),
           });
-          if (cloudResult?.text) finalText = cloudResult.text;
+          if (cloudResult?.text) {
+            finalText = cloudResult.text;
+            cloudTaskApplied = true;
+          }
         } catch (err) {
           cloudTaskNotice = "Cloud AI unavailable; kept the local result. " + (err.message || "");
         }
