@@ -8,7 +8,7 @@ import {
   updateCloudAudioConsent,
 } from "../services/cloudApi";
 
-const DISCLOSURE_VERSION = "dwani-cloud-audio-v1";
+const DISCLOSURE_VERSION = "dwani-cloud-text-processing-v2";
 
 export function CloudAccountSettings() {
   const [account, setAccount] = useState(null);
@@ -101,8 +101,8 @@ export function CloudAccountSettings() {
       const updated = await updateCloudAudioConsent(accepted, DISCLOSURE_VERSION);
       setConsent(updated);
       setNotice(accepted
-        ? "Cloud audio consent enabled. Audio is still not uploaded unless cloud transcription is separately enabled."
-        : "Cloud audio consent revoked.");
+        ? "Cloud AI processing consent enabled. Audio is not uploaded unless you explicitly choose cloud transcription; transcript text may be sent for cleanup or translation."
+        : "Cloud AI processing consent revoked.");
     } catch (err) {
       setError(err.message || "Unable to update privacy consent.");
     } finally {
@@ -146,12 +146,12 @@ export function CloudAccountSettings() {
 
           <div className="setting-row">
             <div>
-              <div className="setting-title">Cloud audio processing consent</div>
+              <div className="setting-title">Cloud AI processing consent</div>
               <div className="setting-desc">
-                If enabled, you authorize Dwani to send recorded audio to its cloud transcription service when you explicitly choose cloud transcription. Audio is processed by the configured provider; do not enable this unless you agree.
+                If enabled, you authorize Dwani to send recorded audio to cloud transcription when you explicitly choose it, and to send the resulting transcript text to Dwani Cloud AI for cleanup or translation when you use those features. Text tasks are sent only while signed in and consent is active.
               </div>
               <div className="setting-desc">
-                Dwani does not save raw audio or transcripts in its Appwrite database. Provider-side handling is subject to the provider's terms and retention settings.
+                Dwani does not save raw audio or transcript text in its Appwrite database. Processing providers may handle submitted content under their own terms and retention settings. Do not enable cloud processing unless you agree.
               </div>
             </div>
             <span className={consent.accepted ? "status-chip-success" : "status-chip-muted"}>
@@ -160,7 +160,7 @@ export function CloudAccountSettings() {
           </div>
           <div className="my-languages-footer">
             <button className="action-btn" type="button" disabled={busy || consent.accepted} onClick={() => handleConsent(true)}>
-              I agree — enable cloud audio
+              I agree — enable cloud AI processing
             </button>
             <button className="secondary-btn" type="button" disabled={busy || !consent.accepted} onClick={() => handleConsent(false)}>
               Revoke consent
