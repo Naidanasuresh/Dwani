@@ -73,3 +73,26 @@ export async function updateCloudAudioConsent(accepted, disclosureVersion) {
     }),
   });
 }
+
+
+/**
+ * Run a transcript text task only after the user has explicitly accepted the
+ * current Dwani cloud-processing disclosure. The server independently checks
+ * the same consent and authorization before inference.
+ */
+export async function runCloudTextTask({ task, text, sourceLanguage, targetLanguage, style }) {
+  if (!text?.trim()) return null;
+  const consent = await apiRequest("/v1/privacy/cloud-audio-consent");
+  if (!consent?.accepted) return null;
+
+  return apiRequest("/v1/text-tasks", {
+    method: "POST",
+    body: JSON.stringify({
+      task,
+      text,
+      ...(sourceLanguage ? { sourceLanguage } : {}),
+      ...(targetLanguage ? { targetLanguage } : {}),
+      ...(style ? { style } : {}),
+    }),
+  });
+}
