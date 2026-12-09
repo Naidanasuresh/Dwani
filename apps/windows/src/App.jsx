@@ -341,7 +341,7 @@ function App() {
         processingMode === "translate" ? translationTarget : null,
         myLanguages,
       );
-      let finalText = finalText || "";
+      let finalText = sttResult.text || "";
       let cloudTaskNotice = null;
       let cloudTaskApplied = false;
       if (processingMode !== "raw" && finalText.trim()) {
@@ -464,7 +464,7 @@ function App() {
         processingMode === "translate" ? translationTarget : null,
         myLanguages,
       );
-      let finalText = finalText || "";
+      let finalText = sttResult.text || "";
       let cloudTaskNotice = null;
       let cloudTaskApplied = false;
       if (processingMode !== "raw" && finalText.trim()) {
