@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { CloudAccountSettings } from "./CloudAccountSettings";
 import {
   LANGUAGE_OPTIONS,
   SAMPLE_DICTIONARY,
@@ -156,6 +157,8 @@ export function SettingsView({
           </p>
         </div>
       </header>
+
+      <CloudAccountSettings />
 
       <div className="panel-card my-languages-card">
         <div className="my-languages-header">
