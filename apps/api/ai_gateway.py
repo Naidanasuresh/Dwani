@@ -65,7 +65,7 @@ class OpenAICompatibleProvider:
             configured_timeout = float(os.getenv("DWANI_LLM_TIMEOUT_SECONDS", "30"))
         except ValueError:
             configured_timeout = 30.0
-        self.timeout_seconds = min(90.0, max(3.0, configured_timeout)
+        self.timeout_seconds = min(90.0, max(3.0, configured_timeout))
 
     def model_for(self, task: TextTask) -> str:
         return os.getenv(f"DWANI_LLM_MODEL_{task.value.upper()}", self.default_model).strip()
