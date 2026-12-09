@@ -47,7 +47,12 @@ impl LocalAiConfig {
     pub fn from_env() -> Self {
         let bin_path = std::env::var("DWANI_LLM_BIN")
             .map(PathBuf::from)
-            .unwrap_or_else(|_| default_local_data_dir().join("bin").join(DEFAULT_LLM_BIN));
+            .unwrap_or_else(|_| {
+                default_local_data_dir()
+                    .join("bin")
+                    .join("llama-cpp")
+                    .join(DEFAULT_LLM_BIN)
+            });
 
         let model_path = std::env::var("DWANI_LLM_MODEL")
             .map(PathBuf::from)
