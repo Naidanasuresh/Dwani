@@ -734,9 +734,19 @@ mod tests {
         assert!(te_prompt.contains("Telugu script"));
         assert!(te_prompt.contains("Do not transliterate"));
 
-        let tenglish_prompt = build_cleanup_prompt("nenu office ki veltunnanu", Some("tenglish"));
-        assert!(tenglish_prompt.contains("Roman script"));
-        assert!(tenglish_prompt.contains("do not convert into Indic script"));
+        let code_mixed_cases = [
+            ("tenglish", "Telugu-English", "Roman script"),
+            ("hinglish", "Hindi-English", "Roman script"),
+            ("tamlish", "Tamil-English", "Roman script"),
+            ("kanglish", "Kannada-English", "Roman script"),
+            ("manglish", "Malayalam-English", "Roman script"),
+        ];
+        for (mode, language_pair, script) in code_mixed_cases {
+            let prompt = build_cleanup_prompt("sample mixed speech", Some(mode));
+            assert!(prompt.contains(language_pair), "missing language pair for {mode}");
+            assert!(prompt.contains(script), "missing output script for {mode}");
+            assert!(prompt.contains("never translate"), "missing no-translation rule for {mode}");
+        }
     }
 
     #[test]
