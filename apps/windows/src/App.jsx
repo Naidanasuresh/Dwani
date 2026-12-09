@@ -33,6 +33,7 @@ import {
   stopRecording,
   transcribeRecording,
 } from "./services/audioService";
+import { runCloudTextTask } from "./services/cloudApi";
 import "./App.css";
 
 function App() {
@@ -340,13 +341,28 @@ function App() {
         processingMode === "translate" ? translationTarget : null,
         myLanguages,
       );
+      let finalText = finalText || "";
+      let cloudTaskNotice = null;
+      if (processingMode !== "raw" && finalText.trim()) {
+        try {
+          const cloudResult = await runCloudTextTask({
+            task: processingMode === "translate" ? "translate" : "cleanup",
+            text: sttResult.rawText || finalText,
+            sourceLanguage: sttResult.detectedLanguage || language,
+            ...(processingMode === "translate" ? { targetLanguage: translationTarget } : {}),
+          });
+          if (cloudResult?.text) finalText = cloudResult.text;
+        } catch (err) {
+          cloudTaskNotice = "Cloud AI unavailable; kept the local result. " + (err.message || "");
+        }
+      }
       setLastFailedAudio(null);
       const uiEndToEndMs = Math.round(performance.now() - uiStarted);
-      setRawTranscript(sttResult.rawText ?? sttResult.text ?? "");
-      setTranscriptText(sttResult.text || "");
+      setRawTranscript(sttResult.rawText ?? finalText ?? "");
+      setTranscriptText(finalText || "");
       setCleanupStatus(sttResult.cleanupStatus || null);
       setCleanupProvider(sttResult.cleanupProvider || null);
-      setCleanupNotice(sttResult.cleanupNotice || null);
+      setCleanupNotice(cloudTaskNotice || sttResult.cleanupNotice || null);
       if (sttResult.translationSession) {
         setTranslationSession(sttResult.translationSession);
       }
@@ -369,10 +385,10 @@ function App() {
       });
       setDictationState("completed");
       let ins = null;
-      if (sttResult.text && sttResult.text.trim()) {
+      if (finalText && finalText.trim()) {
         try {
           ins = await insertTextAtFocus({
-            text: sttResult.text,
+            text: finalText,
             sessionKey: audioResult.filePath,
             autoInsert,
             clipboardFallback,
@@ -439,9 +455,24 @@ function App() {
         processingMode === "translate" ? translationTarget : null,
         myLanguages,
       );
+      let finalText = finalText || "";
+      let cloudTaskNotice = null;
+      if (processingMode !== "raw" && finalText.trim()) {
+        try {
+          const cloudResult = await runCloudTextTask({
+            task: processingMode === "translate" ? "translate" : "cleanup",
+            text: sttResult.rawText || finalText,
+            sourceLanguage: sttResult.detectedLanguage || language,
+            ...(processingMode === "translate" ? { targetLanguage: translationTarget } : {}),
+          });
+          if (cloudResult?.text) finalText = cloudResult.text;
+        } catch (err) {
+          cloudTaskNotice = "Cloud AI unavailable; kept the local result. " + (err.message || "");
+        }
+      }
       const uiEndToEndMs = Math.round(performance.now() - uiStarted);
-      setRawTranscript(sttResult.rawText ?? sttResult.text ?? "");
-      setTranscriptText(sttResult.text || "");
+      setRawTranscript(sttResult.rawText ?? finalText ?? "");
+      setTranscriptText(finalText || "");
       setTranscriptionMeta({
         selectedLanguage: sttResult.selectedLanguage,
         whisperLanguage: sttResult.whisperLanguage,
@@ -458,10 +489,10 @@ function App() {
       const failedPath = lastFailedAudio.filePath;
       setLastFailedAudio(null);
       let ins = null;
-      if (sttResult.text && sttResult.text.trim()) {
+      if (finalText && finalText.trim()) {
         try {
           ins = await insertTextAtFocus({
-            text: sttResult.text,
+            text: finalText,
             sessionKey: failedPath,
             autoInsert,
             clipboardFallback,
