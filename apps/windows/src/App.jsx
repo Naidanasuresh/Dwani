@@ -375,11 +375,7 @@ function App() {
       if (sttResult.translationSession) {
         setTranslationSession(sttResult.translationSession);
       }
-      setTranslationNotice(
-        sttResult.translationStatus === "unavailable" && !cloudTaskApplied
-          ? sttResult.translationError
-          : null,
-      );
+
       setTranscriptionMeta({
         selectedLanguage: sttResult.selectedLanguage,
         whisperLanguage: sttResult.whisperLanguage,
@@ -486,6 +482,12 @@ function App() {
       const uiEndToEndMs = Math.round(performance.now() - uiStarted);
       setRawTranscript(sttResult.rawText ?? finalText ?? "");
       setTranscriptText(finalText || "");
+      setTranslationNotice(
+        sttResult.translationStatus === "unavailable" && !cloudTaskApplied
+          ? sttResult.translationError
+          : null,
+      );
+      setCleanupNotice(cloudTaskNotice || sttResult.cleanupNotice || null);
       setTranscriptionMeta({
         selectedLanguage: sttResult.selectedLanguage,
         whisperLanguage: sttResult.whisperLanguage,
