@@ -73,7 +73,8 @@ class TextTaskRouteTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_requires_cloud_processing_consent(self):
         with (
-            patch.dict(os.environ, {"DWANI_LLM_BASE_URL": "https://llm.example.test/v1", "DWANI_LLM_MODEL": "test-model"}),
+            patch.object(main.text_task_router.provider, "base_url", "https://llm.example.test/v1"),
+            patch.object(main.text_task_router.provider, "default_model", "test-model"),
             patch.object(database, "get_cloud_audio_consent", new=AsyncMock(return_value={"accepted": False})),
             patch.object(database, "consume_user_rate_limit", new=AsyncMock()) as consume,
         ):
@@ -84,7 +85,8 @@ class TextTaskRouteTests(unittest.IsolatedAsyncioTestCase):
         consume.assert_not_awaited()
 
     async def test_rejects_unconfigured_model_without_calling_provider(self):
-        with patch.dict(os.environ, {"DWANI_LLM_BASE_URL": "", "DWANI_LLM_MODEL": ""}):
+        with (patch.object(main.text_task_router.provider, "base_url", ""),
+              patch.object(main.text_task_router.provider, "default_model", "")):
             async with httpx.AsyncClient(transport=httpx.ASGITransport(app=main.app), base_url="http://test") as client:
                 response = await self._post(client, {"task": "cleanup", "text": "hello"})
         self.assertEqual(response.status_code, 503)
@@ -92,7 +94,9 @@ class TextTaskRouteTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_success_records_metadata_and_returns_model_output(self):
         with (
-            patch.dict(os.environ, {"DWANI_LLM_BASE_URL": "https://llm.example.test/v1", "DWANI_LLM_MODEL": "general-model", "CLOUD_TEXT_USER_RPM": "10"}),
+            patch.object(main.text_task_router.provider, "base_url", "https://llm.example.test/v1"),
+            patch.object(main.text_task_router.provider, "default_model", "general-model"),
+            patch.dict(os.environ, {"CLOUD_TEXT_USER_RPM": "10"}),
             patch.object(database, "get_cloud_audio_consent", new=AsyncMock(return_value={"accepted": True})),
             patch.object(database, "consume_user_rate_limit", new=AsyncMock(return_value=1)),
             patch.object(database, "record_usage_event", new=AsyncMock()) as reserve,
