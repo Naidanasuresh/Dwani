@@ -23,6 +23,12 @@ from pydantic import BaseModel, Field
 
 from auth import AuthenticatedUser, require_user
 from db import database
+from ai_gateway import (
+    TextProviderError,
+    TextTaskRequest,
+    TextTaskResponse,
+    text_task_router,
+)
 from sarvam_provider import (
     SarvamProvider,
     SarvamProviderError,
@@ -514,6 +520,96 @@ async def transcribe(
         audioDurationMs=audio_metadata.duration_ms,
     )
 
+
+
+
+@app.post(
+    "/v1/text-tasks",
+    response_model=TextTaskResponse,
+    tags=["AI Text"],
+)
+async def run_text_task(
+    request: Request,
+    body: TextTaskRequest,
+    user: AuthenticatedUser = Depends(require_user),
+):
+    """Run one explicit text task through the configured model route."""
+    if not text_task_router.provider.is_configured(body.task):
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "TEXT_INFERENCE_NOT_CONFIGURED", "message": "Text AI is not configured yet."},
+        )
+
+    try:
+        consent = await database.get_cloud_audio_consent(user.id)
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "PRIVACY_PREFERENCES_UNAVAILABLE", "message": "Privacy preferences are temporarily unavailable."},
+        ) from None
+    if not consent["accepted"]:
+        raise HTTPException(
+            status_code=403,
+            detail={"code": "CLOUD_PROCESSING_CONSENT_REQUIRED", "message": "Explicit cloud-processing consent is required before sending transcript text to Dwani's AI service."},
+        )
+
+    try:
+        user_rpm = max(1, int(os.getenv("CLOUD_TEXT_USER_RPM", "30")))
+        request_count = await database.consume_user_rate_limit(user.id)
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "RATE_LIMIT_UNAVAILABLE", "message": "AI text processing is temporarily unavailable."},
+        ) from None
+    if request_count > user_rpm:
+        retry_after = max(1, 60 - datetime.now(timezone.utc).second)
+        raise HTTPException(
+            status_code=429,
+            detail={"code": "USER_RATE_LIMITED", "message": "Too many AI requests. Please retry shortly."},
+            headers={"Retry-After": str(retry_after)},
+        )
+
+    request_id = uuid.UUID(request.state.request_id)
+    started = time.perf_counter()
+    provider_name = text_task_router.provider.provider_name
+    model_name = text_task_router.provider.model_for(body.task)
+    language_code = body.sourceLanguage or "unknown"
+    try:
+        await database.record_usage_event(
+            request_id, user.id, provider_name, language_code, 0, 0, "failed",
+        )
+    except Exception:
+        logger.exception("failed to reserve AI text usage event")
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "USAGE_METERING_UNAVAILABLE", "message": "AI processing is unavailable because usage metering is offline."},
+        ) from None
+
+    try:
+        output, provider_name, model_name = await text_task_router.execute(
+            request.app.state.http_client, body,
+        )
+    except TextProviderError as exc:
+        processing_ms = int((time.perf_counter() - started) * 1000)
+        try:
+            await database.update_usage_event(request_id, language_code, processing_ms, "failed")
+        except Exception:
+            logger.exception("failed to finalize failed AI text usage event")
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "TEXT_PROVIDER_UNAVAILABLE", "message": str(exc)},
+        ) from None
+
+    processing_ms = int((time.perf_counter() - started) * 1000)
+    try:
+        await database.update_usage_event(request_id, language_code, processing_ms, "succeeded")
+    except Exception:
+        logger.exception("failed to finalize successful AI text usage event")
+
+    return TextTaskResponse(
+        requestId=str(request_id), task=body.task, text=output,
+        provider=provider_name, model=model_name, processingMs=processing_ms,
+    )
 
 @app.get("/", include_in_schema=False)
 async def root():
