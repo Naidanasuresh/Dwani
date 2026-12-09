@@ -560,22 +560,6 @@ async def transcribe(
 
 
 
-
-ALLOWED_WAV_MIME_TYPES = {
-    "audio/wav",
-    "audio/x-wav",
-    "audio/wave",
-    "audio/vnd.wave",
-}
-
-
-def is_allowed_wav_mime_type(content_type: str | None) -> bool:
-    if not content_type:
-        return False
-    base_type = content_type.split(";", 1)[0].strip().lower()
-    return base_type in ALLOWED_WAV_MIME_TYPES
-
-
 @app.post(
     "/v1/text-tasks",
     response_model=TextTaskResponse,
