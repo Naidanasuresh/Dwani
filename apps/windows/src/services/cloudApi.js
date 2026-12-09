@@ -81,7 +81,12 @@ export async function updateCloudAudioConsent(accepted, disclosureVersion) {
  * the same consent and authorization before inference.
  */
 export async function runCloudTextTask({ task, text, sourceLanguage, targetLanguage, style }) {
-  if (!text?.trim()) return null;
+  if (!text?.trim() || !isCloudAuthConfigured()) return null;
+  try {
+    await account.get();
+  } catch {
+    return null;
+  }
   const consent = await apiRequest("/v1/privacy/cloud-audio-consent");
   if (!consent?.accepted) return null;
 
