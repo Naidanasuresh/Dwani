@@ -331,9 +331,20 @@ pub fn build_cleanup_prompt(input: &str, selected_mode: Option<&str>) -> String 
             "Clean punctuation and spacing of the following Malayalam speech transcript. \
              Keep the output strictly in Malayalam script. Do not transliterate or translate."
         }
-        Some("tenglish" | "hinglish" | "tamlish" | "kanglish" | "manglish") => {
-            "Clean punctuation and spacing of the following Roman-script code-mixed speech transcript. \
-             Keep all words in Roman script; do not convert into Indic script and do not translate."
+        Some("tenglish") => {
+            "Polish this Telugu-English Tenglish speech transcript. Preserve natural Telugu-English code-switching,              the speaker's Roman-script Telugu spellings, English words, names, and intended meaning.              Keep the entire output in Roman script. Fix only clear spelling/spacing issues, punctuation,              and light grammar; never translate or transliterate."
+        }
+        Some("hinglish") => {
+            "Polish this Hindi-English Hinglish speech transcript. Preserve natural Hindi-English code-switching,              Roman-script Hindi spellings, English words, names, and intended meaning.              Keep the entire output in Roman script. Fix only clear spelling/spacing issues, punctuation,              and light grammar; never translate or transliterate."
+        }
+        Some("tamlish") => {
+            "Polish this Tamil-English code-mixed speech transcript. Preserve natural Tamil-English code-switching,              Roman-script Tamil spellings, English words, names, and intended meaning.              Keep the entire output in Roman script. Fix only clear spelling/spacing issues, punctuation,              and light grammar; never translate or transliterate."
+        }
+        Some("kanglish") => {
+            "Polish this Kannada-English code-mixed speech transcript. Preserve natural Kannada-English code-switching,              Roman-script Kannada spellings, English words, names, and intended meaning.              Keep the entire output in Roman script. Fix only clear spelling/spacing issues, punctuation,              and light grammar; never translate or transliterate."
+        }
+        Some("manglish") => {
+            "Polish this Malayalam-English code-mixed speech transcript. Preserve natural Malayalam-English code-switching,              Roman-script Malayalam spellings, English words, names, and intended meaning.              Keep the entire output in Roman script. Fix only clear spelling/spacing issues, punctuation,              and light grammar; never translate or transliterate."
         }
         _ => {
             "Clean grammar, capitalization, and punctuation of the following English speech transcript."
