@@ -167,6 +167,20 @@ export async function transcribeRecording(
   });
 }
 
+export async function readRecordingWavBytes(filePath) {
+  if (!isTauriRuntime()) {
+    throw desktopOnlyError();
+  }
+  return invoke("read_recording_wav_bytes", { filePath });
+}
+
+export async function cleanupRecordingWav(filePath) {
+  if (!isTauriRuntime()) {
+    return;
+  }
+  return invoke("cleanup_recording_wav", { filePath });
+}
+
 export async function getTranslationSession() {
   if (!isTauriRuntime()) {
     return { active: false, targetLanguage: null };

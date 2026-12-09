@@ -59,8 +59,6 @@ export const TRANSLATION_TARGETS = [
   "Kannada",
   "Tamil",
   "Malayalam",
-  "Marathi",
-  "Bengali",
 ];
 
 export const SAMPLE_DICTATIONS = [

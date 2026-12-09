@@ -101,3 +101,50 @@ export async function runCloudTextTask({ task, text, sourceLanguage, targetLangu
     }),
   });
 }
+
+/**
+ * Transcribe a code-mixed WAV recording through Dwani's authenticated
+ * `/v1/transcriptions` backend route (which holds SARVAM_API_KEY server-side).
+ * Returns `null` when cloud auth is unconfigured, user is signed out, or
+ * cloud audio-processing consent has not been granted.
+ */
+export async function transcribeCloudAudio({ audioBytes, language, outputMode = "translit" }) {
+  if (!audioBytes || !isCloudAuthConfigured()) return null;
+  try {
+    await account.get();
+  } catch {
+    return null;
+  }
+  const consent = await apiRequest("/v1/privacy/cloud-audio-consent");
+  if (!consent?.accepted) return null;
+
+  const jwtResult = await account.createJWT();
+  const formData = new FormData();
+  const bytes = audioBytes instanceof Uint8Array ? audioBytes : new Uint8Array(audioBytes);
+  formData.append("audio", new Blob([bytes], { type: "audio/wav" }), "recording.wav");
+  formData.append("language", language);
+  if (outputMode) {
+    formData.append("outputMode", outputMode);
+  }
+
+  const response = await fetch(`${apiBase}/v1/transcriptions`, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${jwtResult.jwt}`,
+    },
+    body: formData,
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message =
+      payload?.message ||
+      payload?.detail?.message ||
+      `Cloud transcription failed (HTTP ${response.status}).`;
+    const error = new Error(message);
+    error.status = response.status;
+    error.code = payload?.code || payload?.detail?.code || "CLOUD_ASR_ERROR";
+    throw error;
+  }
+  return payload;
+}

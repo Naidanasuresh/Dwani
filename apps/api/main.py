@@ -13,13 +13,26 @@ import time
 import uuid
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timezone
+from pathlib import Path
 from typing import AsyncIterator
 
 import httpx
+from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+
+
+def load_local_env(env_path: Path | None = None) -> bool:
+    """Load local .env without overriding existing process/container variables."""
+    target = env_path or Path(__file__).resolve().with_name(".env")
+    if not target.is_file():
+        return False
+    return bool(load_dotenv(dotenv_path=target, override=False))
+
+
+load_local_env()
 
 from auth import AuthenticatedUser, require_user
 from db import database
@@ -346,6 +359,21 @@ async def update_cloud_audio_consent(
         ) from None
 
 
+ALLOWED_WAV_MIME_TYPES = {
+    "audio/wav",
+    "audio/x-wav",
+    "audio/wave",
+    "audio/vnd.wave",
+}
+
+
+def is_allowed_wav_mime_type(content_type: str | None) -> bool:
+    if not content_type:
+        return False
+    base_type = content_type.split(";", 1)[0].strip().lower()
+    return base_type in ALLOWED_WAV_MIME_TYPES
+
+
 @app.post(
     "/v1/transcriptions",
     response_model=TranscriptionResponse,
@@ -431,6 +459,16 @@ async def transcribe(
             status_code=429,
             detail={"code": "USER_RATE_LIMITED", "message": "Too many transcription requests. Please retry shortly."},
             headers={"Retry-After": str(retry_after)},
+        )
+
+    if not is_allowed_wav_mime_type(audio.content_type):
+        await audio.close()
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "code": "INVALID_TRANSCRIPTION_INPUT",
+                "message": "Unsupported audio MIME type. Only WAV audio (audio/wav) is supported.",
+            },
         )
 
     try:
@@ -521,6 +559,21 @@ async def transcribe(
     )
 
 
+
+
+ALLOWED_WAV_MIME_TYPES = {
+    "audio/wav",
+    "audio/x-wav",
+    "audio/wave",
+    "audio/vnd.wave",
+}
+
+
+def is_allowed_wav_mime_type(content_type: str | None) -> bool:
+    if not content_type:
+        return False
+    base_type = content_type.split(";", 1)[0].strip().lower()
+    return base_type in ALLOWED_WAV_MIME_TYPES
 
 
 @app.post(

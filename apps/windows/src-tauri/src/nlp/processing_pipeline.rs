@@ -162,6 +162,23 @@ impl<C: TextCleanupProvider, T: TranslationProvider> ProcessingPipeline<C, T> {
                 let updated = session_state.activate(target_language.clone());
                 (source_text.as_str(), updated, Some(target_language.clone()))
             }
+            TranslationIntent::TranslateOnce {
+                target_language,
+                source_text,
+                ..
+            } => (
+                source_text.as_str(),
+                session_state.snapshot(),
+                Some(target_language.clone()),
+            ),
+            TranslationIntent::NeedsClarification { source_text, .. } => {
+                let src = if source_text.trim().is_empty() {
+                    preserved_raw.as_str()
+                } else {
+                    source_text.as_str()
+                };
+                (src, session_state.snapshot(), None)
+            }
             TranslationIntent::None => {
                 let snap = session_state.snapshot();
                 let target = if mode == ProcessingMode::Translate {
@@ -214,6 +231,25 @@ impl<C: TextCleanupProvider, T: TranslationProvider> ProcessingPipeline<C, T> {
                 cleanup_notice,
                 translation_status: "not_requested".to_string(),
                 translation_error: None,
+                translation_session: session_snapshot,
+            };
+        }
+
+        // If translation command lacked an unambiguous target language, preserve source text and ask for clarification.
+        if let TranslationIntent::NeedsClarification { reason, .. } = &intent {
+            return ProcessedTranscript {
+                raw_text: preserved_raw,
+                processed_text: cleaned,
+                processing_mode: mode,
+                script_analysis: detection.script_analysis.clone(),
+                language_detection: detection,
+                code_mix_profile: code_mix.map(|p| p.id.to_string()),
+                intent: intent.clone(),
+                cleanup_status,
+                cleanup_provider,
+                cleanup_notice,
+                translation_status: "clarification_required".to_string(),
+                translation_error: Some(reason.clone()),
                 translation_session: session_snapshot,
             };
         }
@@ -339,7 +375,9 @@ mod tests {
     use crate::nlp::ai_cleanup::{
         CloudAiCleanupProvider, LocalAiCleanupProvider, LocalAiConfig, validate_ai_output,
     };
+    use crate::nlp::intent_detection::analyze_translation_intent;
     use crate::nlp::text_cleanup::RuleBasedCleanupProvider;
+    use crate::nlp::translation::{GatewayTranslationProvider, LocalTranslationProvider};
 
     struct MockTranslator;
     impl TranslationProvider for MockTranslator {
@@ -768,5 +806,169 @@ mod tests {
         assert_eq!(out.cleanup_status, CleanupStatus::Fallback);
         assert!(out.cleanup_provider.contains("rule_based_fallback"));
         assert_eq!(out.processed_text, "నేను ఈరోజు ఆఫీస్ కి వెళ్తాను");
+    }
+
+    #[test]
+    fn vtt_detects_english_telugu_tenglish_hindi_and_indic_commands_and_separates_source() {
+        let cases = [
+            (
+                "Good morning. I will attend the meeting. Translate this into Telugu.",
+                "Good morning. I will attend the meeting",
+                "Telugu",
+            ),
+            (
+                "Nenu office ki vellanu. I completed my meeting. Convert this into Telugu.",
+                "Nenu office ki vellanu. I completed my meeting",
+                "Telugu",
+            ),
+            (
+                "I finished the build. Convert this to Hindi.",
+                "I finished the build",
+                "Hindi",
+            ),
+            (
+                "Please review this draft. Change this into English.",
+                "Please review this draft",
+                "English",
+            ),
+            (
+                "We will meet at 5 PM. Translate the above into Tamil.",
+                "We will meet at 5 PM",
+                "Tamil",
+            ),
+            (
+                "Meeting is at 10 AM. Convert everything into Kannada.",
+                "Meeting is at 10 AM",
+                "Kannada",
+            ),
+            (
+                "నేను ఆఫీసుకు వెళ్లాను. దీన్ని తెలుగులోకి అనువదించు.",
+                "నేను ఆఫీసుకు వెళ్లాను",
+                "Telugu",
+            ),
+            (
+                "నేను ఇంటికి వెళ్తున్నాను. దీన్ని హిందీలోకి మార్చు.",
+                "నేను ఇంటికి వెళ్తున్నాను",
+                "Hindi",
+            ),
+            (
+                "నా పేరు సురేష్. ఇంగ్లీషులోకి కన్వర్ట్ చెయ్యి.",
+                "నా పేరు సురేష్",
+                "English",
+            ),
+            (
+                "Nenu office ki vellanu. Dheenni Telugu lo translate cheyyi.",
+                "Nenu office ki vellanu",
+                "Telugu",
+            ),
+            (
+                "Meeting aipoindi. Hindi loki convert cheyyi.",
+                "Meeting aipoindi",
+                "Hindi",
+            ),
+            (
+                "Nenu repu vastaanu. English lo marchu.",
+                "Nenu repu vastaanu",
+                "English",
+            ),
+            (
+                "Main kal office jaunga. Isko Telugu mein translate karo.",
+                "Main kal office jaunga",
+                "Telugu",
+            ),
+            (
+                "Kal meeting hai. Hindi mein convert karo.",
+                "Kal meeting hai",
+                "Hindi",
+            ),
+            (
+                "Aaj kaam ho gaya. English mein badal do.",
+                "Aaj kaam ho gaya",
+                "English",
+            ),
+            (
+                "Naan office poren. Ithai Tamil la translate pannu.",
+                "Naan office poren",
+                "Tamil",
+            ),
+            (
+                "Naanu office ge hogtini. Idannu Kannada ge translate maadi.",
+                "Naanu office ge hogtini",
+                "Kannada",
+            ),
+            (
+                "Njan office il pokunnu. Ithu Malayalathilekku translate cheyyu.",
+                "Njan office il pokunnu",
+                "Malayalam",
+            ),
+        ];
+
+        for (utterance, expected_source, expected_target) in cases {
+            let analysis = analyze_translation_intent(utterance);
+            assert!(analysis.requested, "expected VTT request for: {utterance}");
+            assert!(!analysis.clarification_required, "unexpected clarification for: {utterance}");
+            assert_eq!(analysis.target_language.as_deref(), Some(expected_target), "target mismatch for: {utterance}");
+            assert_eq!(analysis.source_text, expected_source, "source mismatch for: {utterance}");
+            assert!(analysis.command_phrase.is_some());
+            assert!(analysis.confidence >= 0.90);
+        }
+    }
+
+    #[test]
+    fn vtt_ignores_ordinary_speech_with_language_names_and_flags_ambiguous_targets() {
+        for normal in [
+            "We are adding Telugu support to Dwani today.",
+            "I speak Telugu, Hindi, and English at home.",
+            "I will change my schedule for tomorrow.",
+        ] {
+            let analysis = analyze_translation_intent(normal);
+            assert!(!analysis.requested, "false positive VTT on: {normal}");
+            assert_eq!(analysis.intent, TranslationIntent::None);
+        }
+
+        let ambiguous = analyze_translation_intent("Good morning everyone. Translate this.");
+        assert!(ambiguous.requested);
+        assert!(ambiguous.clarification_required);
+        assert_eq!(ambiguous.target_language, None);
+        assert_eq!(ambiguous.source_text, "Good morning everyone");
+
+        let pipeline = ProcessingPipeline::with_providers(RuleBasedCleanupProvider::new(), MockTranslator);
+        let session = TranslationSessionState::new();
+        let out = pipeline.process("Good morning everyone. Translate this.", "en-US", "en", ProcessingMode::Auto, None, &session);
+        assert_eq!(out.translation_status, "clarification_required");
+        assert!(out.translation_error.is_some());
+        assert_eq!(out.processed_text, "Good morning everyone.");
+    }
+
+    #[test]
+    fn vtt_executes_one_shot_translation_and_falls_back_cleanly_on_unavailable_or_error() {
+        let session = TranslationSessionState::new();
+        let pipeline = ProcessingPipeline::with_providers(RuleBasedCleanupProvider::new(), MockTranslator);
+        let raw = "Nenu office ki vellanu. Convert this into Telugu.";
+        let out = pipeline.process(raw, "tenglish", "te", ProcessingMode::Auto, None, &session);
+        assert_eq!(out.raw_text, raw);
+        assert_eq!(out.processed_text, "[Telugu] Nenu office ki vellanu");
+        assert_eq!(out.translation_status, "translated");
+        // One-shot VTT must not leave persistent translation mode active.
+        assert!(!session.snapshot().active);
+
+        // Unavailable / timeout / failure preserves source text (command removed) and reports unavailable.
+        let unavail_pipeline = ProcessingPipeline::with_providers(
+            RuleBasedCleanupProvider::new(),
+            LocalTranslationProvider::new(),
+        );
+        let fallback_out = unavail_pipeline.process(raw, "tenglish", "te", ProcessingMode::Auto, None, &session);
+        assert_eq!(fallback_out.raw_text, raw);
+        assert_eq!(fallback_out.processed_text, "Nenu office ki vellanu");
+        assert_eq!(fallback_out.translation_status, "unavailable");
+        assert!(fallback_out.translation_error.is_some());
+
+        // Gateway response parsing checks (timeout/error/empty).
+        assert!(GatewayTranslationProvider::parse_gateway_response(r#"{"text":""}"#, "Telugu").is_err());
+        assert!(GatewayTranslationProvider::parse_gateway_response(r#"{"detail":"timeout"}"#, "Telugu").is_err());
+        assert_eq!(
+            GatewayTranslationProvider::parse_gateway_response(r#"{"text":"నమస్కారం"}"#, "Telugu").as_deref(),
+            Ok("నమస్కారం")
+        );
     }
 }

@@ -14,6 +14,74 @@ import httpx
 from pydantic import BaseModel, Field, model_validator
 
 
+SUPPORTED_TRANSLATION_TARGETS: dict[str, str] = {
+    "en": "English",
+    "en-us": "English",
+    "en-gb": "English",
+    "en-in": "English",
+    "english": "English",
+    "te": "Telugu",
+    "te-in": "Telugu",
+    "telugu": "Telugu",
+    "hi": "Hindi",
+    "hi-in": "Hindi",
+    "hindi": "Hindi",
+    "ta": "Tamil",
+    "ta-in": "Tamil",
+    "tamil": "Tamil",
+    "kn": "Kannada",
+    "kn-in": "Kannada",
+    "kannada": "Kannada",
+    "ml": "Malayalam",
+    "ml-in": "Malayalam",
+    "malayalam": "Malayalam",
+}
+
+SUPPORTED_CODE_MIXED_SOURCES: dict[str, str] = {
+    "tenglish": "Tenglish (Telugu-English code-mixed speech)",
+    "hinglish": "Hinglish (Hindi-English code-mixed speech)",
+    "tamlish": "Tanglish (Tamil-English code-mixed speech)",
+    "tanglish": "Tanglish (Tamil-English code-mixed speech)",
+    "kanglish": "Kanglish (Kannada-English code-mixed speech)",
+    "manglish": "Manglish (Malayalam-English code-mixed speech)",
+}
+
+
+def normalize_target_language(raw: str | None) -> str | None:
+    if raw is None:
+        return None
+    key = raw.strip().lower()
+    if not key:
+        return None
+    return SUPPORTED_TRANSLATION_TARGETS.get(key)
+
+
+def normalize_source_language(raw: str | None) -> str | None:
+    if raw is None:
+        return None
+    key = raw.strip().lower()
+    if not key or key in {"auto", "auto detect", "unknown"}:
+        return "auto"
+    if key in SUPPORTED_CODE_MIXED_SOURCES:
+        return key
+    if key in SUPPORTED_TRANSLATION_TARGETS:
+        return SUPPORTED_TRANSLATION_TARGETS[key]
+    return None
+
+
+def describe_source_language(raw: str | None) -> str:
+    if raw is None:
+        return "the detected source language (including pure or code-mixed Indian-English speech)"
+    key = raw.strip().lower()
+    if not key or key in {"auto", "auto detect", "unknown"}:
+        return "the detected source language (including pure or code-mixed Indian-English speech)"
+    if key in SUPPORTED_CODE_MIXED_SOURCES:
+        return SUPPORTED_CODE_MIXED_SOURCES[key]
+    if key in SUPPORTED_TRANSLATION_TARGETS:
+        return SUPPORTED_TRANSLATION_TARGETS[key]
+    return raw.strip()
+
+
 class TextTask(str, Enum):
     CLEANUP = "cleanup"
     TRANSLATE = "translate"
@@ -33,8 +101,24 @@ class TextTaskRequest(BaseModel):
     def validate_task_fields(self):
         if not self.text.strip():
             raise ValueError("Text must not be blank.")
-        if self.task == TextTask.TRANSLATE and not (self.targetLanguage or "").strip():
-            raise ValueError("targetLanguage is required for translation.")
+        if self.sourceLanguage is not None and self.sourceLanguage.strip():
+            if normalize_source_language(self.sourceLanguage) is None:
+                raise ValueError(
+                    f"Unsupported sourceLanguage '{self.sourceLanguage.strip()}'. "
+                    "Supported languages: English, Telugu, Hindi, Kannada, Tamil, Malayalam, "
+                    "Tenglish, Hinglish, Tanglish, Kanglish, Manglish, or auto."
+                )
+        if self.task == TextTask.TRANSLATE:
+            raw_target = (self.targetLanguage or "").strip()
+            if not raw_target:
+                raise ValueError("targetLanguage is required for translation.")
+            canonical_target = normalize_target_language(raw_target)
+            if not canonical_target:
+                raise ValueError(
+                    f"Unsupported targetLanguage '{raw_target}'. Supported target languages: "
+                    "English, Telugu, Hindi, Kannada, Tamil, Malayalam."
+                )
+            self.targetLanguage = canonical_target
         if self.task != TextTask.TRANSLATE and self.targetLanguage:
             raise ValueError("targetLanguage is only valid for translation.")
         return self
@@ -85,10 +169,13 @@ class OpenAICompatibleProvider:
                 f"Input language/mode: {language}. Return only the corrected transcript."
             )
         if request.task == TextTask.TRANSLATE:
+            source_desc = describe_source_language(request.sourceLanguage)
+            target = normalize_target_language(request.targetLanguage) or request.targetLanguage
             return (
-                f"Translate faithfully from {language} into {request.targetLanguage}. Preserve meaning, "
-                "names, numbers, URLs and technical terms. Do not summarize or add commentary. Return "
-                "only the translation."
+                f"Translate faithfully from {source_desc} into {target}. "
+                f"Interpret code-mixed phrasing naturally and output natural {target} script and grammar. "
+                "Preserve the speaker's exact meaning, names, numbers, dates, URLs, and technical terms. "
+                "Do not summarize or add commentary. Return only the translation."
             )
         if request.task == TextTask.SUMMARIZE:
             return "Summarize the supplied text faithfully. Preserve important facts and decisions. Return only the summary."

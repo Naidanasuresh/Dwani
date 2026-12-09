@@ -1081,6 +1081,54 @@ pub async fn open_recording_file(app: AppHandle, file_path: String) -> Result<()
         })
 }
 
+pub fn cleanup_stale_recordings_in_dir(
+    recordings_dir: &Path,
+    active_recording_path: Option<&Path>,
+    keep_recordings: bool,
+) -> usize {
+    if keep_recordings || !recordings_dir.is_dir() {
+        return 0;
+    }
+    let canonical_active = active_recording_path.and_then(|p| fs::canonicalize(p).ok());
+    let mut removed = 0usize;
+    let Ok(entries) = fs::read_dir(recordings_dir) else {
+        return 0;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if !path.is_file() {
+            continue;
+        }
+        let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+            continue;
+        };
+        if !(name.starts_with("rec-") && name.ends_with(".wav")) {
+            continue;
+        }
+        if let Some(active) = active_recording_path {
+            if path == active {
+                continue;
+            }
+        }
+        if let Some(ref active_canon) = canonical_active {
+            if fs::canonicalize(&path).ok().as_ref() == Some(active_canon) {
+                continue;
+            }
+        }
+        if fs::remove_file(&path).is_ok() {
+            removed += 1;
+        }
+    }
+    removed
+}
+
+pub fn cleanup_stale_recordings(app: &AppHandle) -> usize {
+    let Ok(recordings_dir) = resolve_recordings_dir(app) else {
+        return 0;
+    };
+    cleanup_stale_recordings_in_dir(&recordings_dir, None, crate::stt::should_keep_recordings())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1191,5 +1239,36 @@ mod tests {
 
         let _ = fs::remove_file(&path);
         let _ = fs::remove_dir(&dir);
+    }
+
+    #[test]
+    fn startup_cleanup_removes_only_stale_rec_wavs_and_preserves_active_and_other_files() {
+        let dir = std::env::temp_dir().join("dwani_stale_cleanup_test");
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).expect("create test recordings dir");
+
+        let stale1 = dir.join("rec-1000-1.wav");
+        let stale2 = dir.join("rec-1001-2.wav");
+        let active = dir.join("rec-1002-3.wav");
+        let unrelated = dir.join("notes.txt");
+        let other_wav = dir.join("custom.wav");
+
+        for p in [&stale1, &stale2, &active, &unrelated, &other_wav] {
+            File::create(p).expect("create test file");
+        }
+
+        // When keep_recordings is true, nothing is deleted.
+        assert_eq!(cleanup_stale_recordings_in_dir(&dir, Some(&active), true), 0);
+        assert!(stale1.exists() && stale2.exists() && active.exists());
+
+        // When keep_recordings is false, only stale rec-*.wav (excluding active) are removed.
+        assert_eq!(cleanup_stale_recordings_in_dir(&dir, Some(&active), false), 2);
+        assert!(!stale1.exists());
+        assert!(!stale2.exists());
+        assert!(active.exists());
+        assert!(unrelated.exists());
+        assert!(other_wav.exists());
+
+        let _ = fs::remove_dir_all(&dir);
     }
 }

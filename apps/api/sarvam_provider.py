@@ -199,6 +199,12 @@ class SarvamProvider:
                 "The speech provider response did not contain a transcript.",
                 503,
             )
+        if not transcript.strip():
+            raise SarvamProviderError(
+                "ASR_PROVIDER_EMPTY_TRANSCRIPT",
+                "The speech provider returned an empty transcript.",
+                503,
+            )
 
         detected_language = payload.get("language_code")
         if detected_language is not None and not isinstance(detected_language, str):

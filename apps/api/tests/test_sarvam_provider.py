@@ -121,6 +121,32 @@ class SarvamProviderTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(calls, 1)
         self.assertEqual(raised.exception.code, "ASR_PROVIDER_RATE_LIMITED")
 
+    async def test_invalid_credentials_timeout_and_empty_transcript_errors(self) -> None:
+        async with httpx.AsyncClient(
+            transport=httpx.MockTransport(lambda _: httpx.Response(401))
+        ) as client:
+            with patch.dict(os.environ, {"SARVAM_API_KEY": "bad-key"}):
+                with self.assertRaises(SarvamProviderError) as raised:
+                    await SarvamProvider().transcribe(client, make_wav(), "te-IN", "translit")
+        self.assertEqual(raised.exception.code, "ASR_PROVIDER_CREDENTIALS")
+
+        def timeout_handler(_: httpx.Request) -> httpx.Response:
+            raise httpx.ReadTimeout("timed out")
+
+        async with httpx.AsyncClient(transport=httpx.MockTransport(timeout_handler)) as client:
+            with patch.dict(os.environ, {"SARVAM_API_KEY": "server-test-key"}):
+                with self.assertRaises(SarvamProviderError) as raised:
+                    await SarvamProvider().transcribe(client, make_wav(), "hi-IN", "translit")
+        self.assertEqual(raised.exception.code, "ASR_PROVIDER_TIMEOUT")
+
+        async with httpx.AsyncClient(
+            transport=httpx.MockTransport(lambda _: httpx.Response(200, json={"transcript": "   "}))
+        ) as client:
+            with patch.dict(os.environ, {"SARVAM_API_KEY": "server-test-key"}):
+                with self.assertRaises(SarvamProviderError) as raised:
+                    await SarvamProvider().transcribe(client, make_wav(), "ta-IN", "translit")
+        self.assertEqual(raised.exception.code, "ASR_PROVIDER_EMPTY_TRANSCRIPT")
+
 
 if __name__ == "__main__":
     unittest.main()

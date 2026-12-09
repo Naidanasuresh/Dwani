@@ -1,6 +1,4 @@
 use super::provider::{ProviderId, SttError, SttErrorCode};
-use super::sarvam::{is_sarvam_enabled, is_sarvam_tenglish_enabled};
-use super::tenglish::is_tenglish_indic_enabled;
 
 pub const DEFAULT_AUTO_DETECT_MIN_PROB: f32 = 0.60;
 
@@ -141,12 +139,140 @@ pub const MANGLISH_PROMPT: &str =
     "Njan Dwani app test cheyyukayaanu. Malayalam and English support venam. Innu meeting undu.";
 
 pub fn resolve_language_config(language: Option<&str>) -> LanguageConfig {
-    resolve_language_config_with_all_flags(
-        language,
-        is_tenglish_indic_enabled(),
-        is_sarvam_tenglish_enabled(),
-        is_sarvam_enabled(),
-    )
+    match language.unwrap_or("en-US") {
+        "en" | "en-US" => LanguageConfig {
+            mode_code: "en-US",
+            selected_label: "English (US)",
+            provider: ProviderId::Whisper,
+            asr_lang: "en",
+            prompt: None,
+        },
+        "en-GB" => LanguageConfig {
+            mode_code: "en-GB",
+            selected_label: "English (UK)",
+            provider: ProviderId::Whisper,
+            asr_lang: "en",
+            prompt: None,
+        },
+        "te" | "te-IN" => LanguageConfig {
+            mode_code: "te-IN",
+            selected_label: "Telugu",
+            provider: ProviderId::IndicConformer,
+            asr_lang: "te",
+            prompt: None,
+        },
+        "hi" | "hi-IN" => LanguageConfig {
+            mode_code: "hi-IN",
+            selected_label: "Hindi",
+            provider: ProviderId::IndicConformer,
+            asr_lang: "hi",
+            prompt: None,
+        },
+        "kn" | "kn-IN" => LanguageConfig {
+            mode_code: "kn-IN",
+            selected_label: "Kannada",
+            provider: ProviderId::IndicConformer,
+            asr_lang: "kn",
+            prompt: None,
+        },
+        "ta" | "ta-IN" => LanguageConfig {
+            mode_code: "ta-IN",
+            selected_label: "Tamil",
+            provider: ProviderId::IndicConformer,
+            asr_lang: "ta",
+            prompt: None,
+        },
+        "ml" | "ml-IN" => LanguageConfig {
+            mode_code: "ml-IN",
+            selected_label: "Malayalam",
+            provider: ProviderId::IndicConformer,
+            asr_lang: "ml",
+            prompt: None,
+        },
+        "tenglish" => LanguageConfig {
+            mode_code: "tenglish",
+            selected_label: "Tenglish",
+            provider: ProviderId::Sarvam,
+            asr_lang: "te-IN",
+            prompt: None,
+        },
+        "hinglish" => LanguageConfig {
+            mode_code: "hinglish",
+            selected_label: "Hinglish",
+            provider: ProviderId::Sarvam,
+            asr_lang: "hi-IN",
+            prompt: None,
+        },
+        "tamlish" => LanguageConfig {
+            mode_code: "tamlish",
+            selected_label: "Tanglish",
+            provider: ProviderId::Sarvam,
+            asr_lang: "ta-IN",
+            prompt: None,
+        },
+        "kanglish" => LanguageConfig {
+            mode_code: "kanglish",
+            selected_label: "Kanglish",
+            provider: ProviderId::Sarvam,
+            asr_lang: "kn-IN",
+            prompt: None,
+        },
+        "manglish" => LanguageConfig {
+            mode_code: "manglish",
+            selected_label: "Manglish",
+            provider: ProviderId::Sarvam,
+            asr_lang: "ml-IN",
+            prompt: None,
+        },
+        _ => LanguageConfig {
+            mode_code: "en-US",
+            selected_label: "English (US)",
+            provider: ProviderId::Whisper,
+            asr_lang: "en",
+            prompt: None,
+        },
+    }
+}
+
+pub fn whisper_fallback_config_for_code_mixed(mode_code: &str) -> Option<LanguageConfig> {
+    match mode_code.trim().to_ascii_lowercase().as_str() {
+        "tenglish" => Some(LanguageConfig {
+            mode_code: "tenglish",
+            selected_label: "Tenglish",
+            provider: ProviderId::Whisper,
+            asr_lang: "en",
+            prompt: Some(TENGLISH_PROMPT),
+        }),
+        "hinglish" => Some(LanguageConfig {
+            mode_code: "hinglish",
+            selected_label: "Hinglish",
+            provider: ProviderId::Whisper,
+            asr_lang: "en",
+            prompt: Some(HINGLISH_PROMPT),
+        }),
+        "tamlish" => Some(LanguageConfig {
+            mode_code: "tamlish",
+            selected_label: "Tanglish",
+            provider: ProviderId::Whisper,
+            asr_lang: "en",
+            prompt: Some(TAMLISH_PROMPT),
+        }),
+        "kanglish" => Some(LanguageConfig {
+            mode_code: "kanglish",
+            selected_label: "Kanglish",
+            provider: ProviderId::Whisper,
+            asr_lang: "en",
+            prompt: Some(KANGLISH_PROMPT),
+        }),
+        "manglish" => Some(LanguageConfig {
+            mode_code: "manglish",
+            selected_label: "Manglish",
+            provider: ProviderId::Whisper,
+            asr_lang: "en",
+            prompt: Some(MANGLISH_PROMPT),
+        }),
+        _ => None,
+    }
 }
 
 pub fn resolve_language_config_with_flag(

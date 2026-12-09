@@ -13,6 +13,7 @@ import {
 } from "./components/SecondaryViews";
 import {
   cancelRecording,
+  cleanupRecordingWav,
   emitHudState,
   formatAudioError,
   getHotkeyStatus,
@@ -26,6 +27,7 @@ import {
   onHudAction,
   onRecordingError,
   playFeedbackSound,
+  readRecordingWavBytes,
   reprocessTranscript,
   setHudVisible,
   setTranslationSession as updateTranslationSession,
@@ -33,7 +35,9 @@ import {
   stopRecording,
   transcribeRecording,
 } from "./services/audioService";
-import { runCloudTextTask } from "./services/cloudApi";
+import { runCloudTextTask, transcribeCloudAudio } from "./services/cloudApi";
+import { transcribeWithCodeMixedCloud } from "./utils/cloudAsr";
+import { applyCloudTextTaskForResult } from "./utils/cloudTextTask";
 import "./App.css";
 
 function App() {
@@ -50,7 +54,13 @@ function App() {
   const language = languagePrefs.effectiveLanguage;
   const { autoDetectEnabled, manualLanguage, myLanguages } = languagePrefs;
   const [processingMode, setProcessingMode] = useState("auto");
-  const [translationTarget, setTranslationTarget] = useState("Telugu");
+  const [translationTarget, setTranslationTarget] = useState(() => {
+    try {
+      return window.localStorage.getItem("dwani.translationTarget") || "Telugu";
+    } catch {
+      return "Telugu";
+    }
+  });
   const [translationSession, setTranslationSession] = useState({
     active: false,
     targetLanguage: null,
@@ -334,38 +344,32 @@ function App() {
       playFeedbackSound("stop", { enabled: soundEnabled, volume: soundVolume }).catch(() => {});
       syncHud({ phase: "processing", message: "Processing your speech…" });
 
-      const sttResult = await transcribeRecording(
-        audioResult.filePath,
+      const sttResult = await transcribeWithCodeMixedCloud({
+        filePath: audioResult.filePath,
         language,
         processingMode,
-        processingMode === "translate" ? translationTarget : null,
-        myLanguages,
-      );
-      let finalText = sttResult.text || "";
-      let cloudTaskNotice = null;
-      let cloudTaskApplied = false;
-      if (processingMode !== "raw" && finalText.trim()) {
-        try {
-          const cloudResult = await runCloudTextTask({
-            task: processingMode === "translate" ? "translate" : "cleanup",
-            text: sttResult.rawText || finalText,
-            sourceLanguage: sttResult.detectedLanguage || language,
-            ...(processingMode === "translate" ? { targetLanguage: translationTarget } : {}),
-          });
-          if (cloudResult?.text) {
-            finalText = cloudResult.text;
-            cloudTaskApplied = true;
-          }
-        } catch (err) {
-          cloudTaskNotice = "Cloud AI unavailable; kept the local result. " + (err.message || "");
-        }
-      }
+        translationTarget: processingMode === "translate" ? translationTarget : null,
+        preferredLanguages: myLanguages,
+        readWavBytes: readRecordingWavBytes,
+        cleanupWav: cleanupRecordingWav,
+        transcribeCloud: transcribeCloudAudio,
+        reprocess: reprocessTranscript,
+        transcribeLocal: transcribeRecording,
+      });
+      let { finalText, cloudTaskNotice, cloudTaskApplied, vttClarification } =
+        await applyCloudTextTaskForResult({
+          sttResult,
+          processingMode,
+          translationTarget,
+          language,
+          runTask: runCloudTextTask,
+        });
       setLastFailedAudio(null);
       const uiEndToEndMs = Math.round(performance.now() - uiStarted);
       setRawTranscript(sttResult.rawText ?? finalText ?? "");
       setTranscriptText(finalText || "");
       setTranslationNotice(
-        sttResult.translationStatus === "unavailable" && !cloudTaskApplied
+        (sttResult.translationStatus === "unavailable" || vttClarification) && !cloudTaskApplied
           ? sttResult.translationError
           : null,
       );
@@ -453,37 +457,31 @@ function App() {
 
     try {
       const uiStarted = performance.now();
-      const sttResult = await transcribeRecording(
-        lastFailedAudio.filePath,
+      const sttResult = await transcribeWithCodeMixedCloud({
+        filePath: lastFailedAudio.filePath,
         language,
         processingMode,
-        processingMode === "translate" ? translationTarget : null,
-        myLanguages,
-      );
-      let finalText = sttResult.text || "";
-      let cloudTaskNotice = null;
-      let cloudTaskApplied = false;
-      if (processingMode !== "raw" && finalText.trim()) {
-        try {
-          const cloudResult = await runCloudTextTask({
-            task: processingMode === "translate" ? "translate" : "cleanup",
-            text: sttResult.rawText || finalText,
-            sourceLanguage: sttResult.detectedLanguage || language,
-            ...(processingMode === "translate" ? { targetLanguage: translationTarget } : {}),
-          });
-          if (cloudResult?.text) {
-            finalText = cloudResult.text;
-            cloudTaskApplied = true;
-          }
-        } catch (err) {
-          cloudTaskNotice = "Cloud AI unavailable; kept the local result. " + (err.message || "");
-        }
-      }
+        translationTarget: processingMode === "translate" ? translationTarget : null,
+        preferredLanguages: myLanguages,
+        readWavBytes: readRecordingWavBytes,
+        cleanupWav: cleanupRecordingWav,
+        transcribeCloud: transcribeCloudAudio,
+        reprocess: reprocessTranscript,
+        transcribeLocal: transcribeRecording,
+      });
+      const { finalText, cloudTaskNotice, cloudTaskApplied, vttClarification } =
+        await applyCloudTextTaskForResult({
+          sttResult,
+          processingMode,
+          translationTarget,
+          language,
+          runTask: runCloudTextTask,
+        });
       const uiEndToEndMs = Math.round(performance.now() - uiStarted);
       setRawTranscript(sttResult.rawText ?? finalText ?? "");
       setTranscriptText(finalText || "");
       setTranslationNotice(
-        sttResult.translationStatus === "unavailable" && !cloudTaskApplied
+        (sttResult.translationStatus === "unavailable" || vttClarification) && !cloudTaskApplied
           ? sttResult.translationError
           : null,
       );
@@ -679,6 +677,15 @@ function App() {
     [dictationState, isBusy, handleSaveLanguagePreferences, manualLanguage, myLanguages],
   );
 
+  const handleChangeTranslationTarget = useCallback((nextTarget) => {
+    setTranslationTarget(nextTarget);
+    try {
+      window.localStorage.setItem("dwani.translationTarget", nextTarget);
+    } catch {
+      // Ignore storage errors.
+    }
+  }, []);
+
   const handleChangeProcessingMode = useCallback(
     async (nextMode) => {
       setProcessingMode(nextMode);
@@ -835,7 +842,7 @@ function App() {
               processingMode={processingMode}
               onChangeProcessingMode={handleChangeProcessingMode}
               translationTarget={translationTarget}
-              onChangeTranslationTarget={setTranslationTarget}
+              onChangeTranslationTarget={handleChangeTranslationTarget}
               translationSession={translationSession}
               onDisableTranslationSession={handleDisableTranslationSession}
               translationNotice={translationNotice}

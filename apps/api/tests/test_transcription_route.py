@@ -236,6 +236,38 @@ class TranscriptionRouteTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.json()["code"], "USER_RATE_LIMITED")
         self.assertIn("retry-after", response.headers)
 
+    async def test_rejects_unsupported_mime_types_and_accepts_valid_wav_mimes(self) -> None:
+        env = {
+            "CLOUD_ASR_ENABLED": "true",
+            "CLOUD_ASR_USER_RPM": "10",
+            "MAX_AUDIO_BYTES": "10485760",
+            "SARVAM_END_USER_TERMS_APPROVED": "true",
+            "SARVAM_EPHEMERAL_RETENTION_CONFIRMED": "true",
+        }
+        with (
+            patch.dict(os.environ, env),
+            patch.object(database, "get_cloud_audio_consent", new=AsyncMock(return_value={"accepted": True})),
+            patch.object(database, "consume_user_rate_limit", new=AsyncMock(return_value=1)),
+        ):
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=main.app),
+                base_url="http://test",
+            ) as client:
+                for bad_mime in ("text/plain", "application/json", "audio/mpeg", ""):
+                    response = await client.post(
+                        "/v1/transcriptions",
+                        files={"audio": ("recording.wav", make_wav(), bad_mime)},
+                        data={"language": "tenglish"},
+                    )
+                    self.assertEqual(response.status_code, 400)
+                    self.assertEqual(response.json()["code"], "INVALID_TRANSCRIPTION_INPUT")
+
+        self.assertTrue(main.is_allowed_wav_mime_type("audio/wav"))
+        self.assertTrue(main.is_allowed_wav_mime_type("audio/x-wav"))
+        self.assertTrue(main.is_allowed_wav_mime_type("audio/wave; codecs=1"))
+        self.assertFalse(main.is_allowed_wav_mime_type("audio/mpeg"))
+        self.assertFalse(main.is_allowed_wav_mime_type(None))
+
 
 if __name__ == "__main__":
     unittest.main()
