@@ -20,15 +20,25 @@ function requireConfiguration() {
 async function apiRequest(path, options = {}) {
   requireConfiguration();
   const jwtResult = await account.createJWT();
-  const response = await fetch(`${apiBase}${path}`, {
-    ...options,
-    headers: {
-      Accept: "application/json",
-      ...(options.body ? { "Content-Type": "application/json" } : {}),
-      Authorization: `Bearer ${jwtResult.jwt}`,
-      ...options.headers,
-    },
-  });
+  let response;
+  try {
+    response = await fetch(`${apiBase}${path}`, {
+      ...options,
+      headers: {
+        Accept: "application/json",
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        Authorization: `Bearer ${jwtResult.jwt}`,
+        ...options.headers,
+      },
+    });
+  } catch (err) {
+    const netErr = new Error(
+      `Cannot reach Dwani Cloud API at ${apiBase}. Make sure the Dwani API server is running or check VITE_DWANI_API_URL.`
+    );
+    netErr.code = "CLOUD_API_UNREACHABLE";
+    netErr.cause = err;
+    throw netErr;
+  }
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
     const message = payload?.message || payload?.detail?.message || `Cloud API request failed (HTTP ${response.status}).`;
@@ -127,14 +137,24 @@ export async function transcribeCloudAudio({ audioBytes, language, outputMode = 
     formData.append("outputMode", outputMode);
   }
 
-  const response = await fetch(`${apiBase}/v1/transcriptions`, {
-    method: "POST",
-    headers: {
-      Accept: "application/json",
-      Authorization: `Bearer ${jwtResult.jwt}`,
-    },
-    body: formData,
-  });
+  let response;
+  try {
+    response = await fetch(`${apiBase}/v1/transcriptions`, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${jwtResult.jwt}`,
+      },
+      body: formData,
+    });
+  } catch (err) {
+    const netErr = new Error(
+      `Cannot reach Dwani Cloud API at ${apiBase} for cloud transcription. Make sure the Dwani API server is running.`
+    );
+    netErr.code = "CLOUD_API_UNREACHABLE";
+    netErr.cause = err;
+    throw netErr;
+  }
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
     const message =
@@ -147,4 +167,49 @@ export async function transcribeCloudAudio({ audioBytes, language, outputMode = 
     throw error;
   }
   return payload;
+}
+
+/**
+ * Translate text explicitly through Dwani's `/v1/translate` endpoint using
+ * Appwrite JWT auth, server-side consent verification, and optional Idempotency-Key.
+ */
+export async function translateCloudText({
+  text,
+  sourceLanguage = "auto",
+  targetLanguage,
+  translationMode = "modern-colloquial",
+  customTerms,
+  idempotencyKey,
+}) {
+  if (!text?.trim() || !targetLanguage || !isCloudAuthConfigured()) return null;
+  try {
+    await account.get();
+  } catch {
+    return null;
+  }
+  const consent = await apiRequest("/v1/privacy/cloud-audio-consent");
+  if (!consent?.accepted) return null;
+
+  const payload = await apiRequest("/v1/translate", {
+    method: "POST",
+    headers: idempotencyKey ? { "Idempotency-Key": idempotencyKey } : undefined,
+    body: JSON.stringify({
+      text,
+      source_language: sourceLanguage || "auto",
+      target_language: targetLanguage,
+      translation_mode: translationMode,
+      ...(Array.isArray(customTerms) && customTerms.length > 0
+        ? { custom_terms: customTerms }
+        : {}),
+    }),
+  });
+  return {
+    text: payload.translated_text,
+    sourceLanguage: payload.source_language,
+    targetLanguage: payload.target_language,
+    provider: payload.provider,
+    model: payload.model,
+    processingMs: payload.processing_duration_ms,
+    requestId: payload.request_id,
+  };
 }

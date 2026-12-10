@@ -151,7 +151,7 @@ test("provider failure preserves original text and sets non-blocking notice", as
 
   assert.equal(res.cloudTaskApplied, false);
   assert.equal(res.finalText, "Hello team");
-  assert.match(res.cloudTaskNotice, /Cloud AI unavailable; kept the local result\./);
+  assert.match(res.cloudTaskNotice, /Cloud translation unavailable; kept the original transcript\./);
 });
 
 test("ordinary auto dictation without translation intent runs cleanup, not translate", async () => {
@@ -176,4 +176,44 @@ test("ordinary auto dictation without translation intent runs cleanup, not trans
 
   assert.equal(calls.length, 1);
   assert.equal(calls[0].task, "cleanup");
+});
+
+test("dedicated translateTask (/v1/translate) is used when provided with idempotencyKey", async () => {
+  const translateCalls = [];
+  let cleanupCalled = false;
+  const res = await applyCloudTextTaskForResult({
+    sttResult: {
+      text: "Nenu repu office ki velthanu",
+      rawText: "Nenu repu office ki velthanu",
+      detectedLanguage: "en",
+      codeMixProfile: "tenglish",
+      translationStatus: "unavailable",
+      translationSession: { active: false, targetLanguage: null },
+      intent: { type: "none" },
+    },
+    processingMode: "translate",
+    translationTarget: "English",
+    language: "tenglish",
+    idempotencyKey: "rec-123.wav",
+    runTask: async () => {
+      cleanupCalled = true;
+      return { text: "wrong" };
+    },
+    translateTask: async (payload) => {
+      translateCalls.push(payload);
+      return { text: "I have to go to the office tomorrow." };
+    },
+  });
+
+  assert.equal(cleanupCalled, false);
+  assert.equal(translateCalls.length, 1);
+  assert.deepEqual(translateCalls[0], {
+    text: "Nenu repu office ki velthanu",
+    sourceLanguage: "tenglish",
+    targetLanguage: "English",
+    idempotencyKey: "rec-123.wav",
+  });
+  assert.equal(res.finalText, "I have to go to the office tomorrow.");
+  assert.equal(res.isTranslation, true);
+  assert.equal(res.targetLanguage, "English");
 });

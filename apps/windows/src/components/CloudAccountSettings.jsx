@@ -10,10 +10,10 @@ import {
 
 const DISCLOSURE_VERSION = "dwani-cloud-text-processing-v2";
 
-export function CloudAccountSettings() {
+export function CloudAccountSettings({ cloudAiEnabled = false, onConsentChange }) {
   const [account, setAccount] = useState(null);
   const [usage, setUsage] = useState(null);
-  const [consent, setConsent] = useState({ accepted: false });
+  const [consent, setConsent] = useState({ accepted: Boolean(cloudAiEnabled) });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -44,6 +44,7 @@ export function CloudAccountSettings() {
         if (!active) return;
         setUsage(data.usage);
         setConsent(data.consent);
+        onConsentChange?.(Boolean(data.consent?.accepted));
         setError("");
       } catch (err) {
         if (active) {
@@ -69,7 +70,12 @@ export function CloudAccountSettings() {
       const data = await getCloudAccountData();
       setUsage(data.usage);
       setConsent(data.consent);
-      setNotice("Signed in. Your cloud audio consent is currently off.");
+      onConsentChange?.(Boolean(data.consent?.accepted));
+      setNotice(
+        data.consent?.accepted
+          ? "Signed in. Cloud AI processing consent is active."
+          : "Signed in. Your cloud audio consent is currently off.",
+      );
     } catch (err) {
       setError(err.message || "Unable to sign in.");
     } finally {
@@ -85,6 +91,7 @@ export function CloudAccountSettings() {
       setAccount(null);
       setUsage(null);
       setConsent({ accepted: false });
+      onConsentChange?.(false);
       setNotice("Signed out of Dwani Cloud.");
     } catch (err) {
       setError(err.message || "Unable to sign out.");
@@ -100,6 +107,7 @@ export function CloudAccountSettings() {
     try {
       const updated = await updateCloudAudioConsent(accepted, DISCLOSURE_VERSION);
       setConsent(updated);
+      onConsentChange?.(Boolean(updated?.accepted));
       setNotice(accepted
         ? "Cloud AI processing consent enabled. Audio is not uploaded unless you explicitly choose cloud transcription; transcript text may be sent for cleanup or translation."
         : "Cloud AI processing consent revoked.");

@@ -98,6 +98,8 @@ export default function HomeView({
   translationSession,
   onDisableTranslationSession,
   translationNotice,
+  onRetryTranslation,
+  onInsertTranscript,
   showWidget,
   onToggleWidget,
 }) {
@@ -244,6 +246,16 @@ export default function HomeView({
       {translationNotice && (
         <div className="info-banner" role="status">
           <span>{translationNotice}</span>
+          {rawTranscript && onRetryTranslation && (
+            <button
+              type="button"
+              className="action-btn action-btn-secondary"
+              disabled={isBusy}
+              onClick={onRetryTranslation}
+            >
+              Retry Translation
+            </button>
+          )}
         </div>
       )}
 
@@ -434,6 +446,16 @@ export default function HomeView({
                 >
                   {copiedBanner ? "Copied" : "Copy Text"}
                 </button>
+                {isDesktopApp && onInsertTranscript && (
+                  <button
+                    type="button"
+                    className="action-btn action-btn-secondary"
+                    onClick={onInsertTranscript}
+                    disabled={isBusy || !transcriptText.trim()}
+                  >
+                    Insert Text
+                  </button>
+                )}
               </div>
             </div>
 

@@ -42,6 +42,12 @@ from ai_gateway import (
     TextTaskResponse,
     text_task_router,
 )
+from translation_service import (
+    TranslateRequest,
+    TranslateResponse,
+    TranslationProviderError,
+    translation_service,
+)
 from sarvam_provider import (
     SarvamProvider,
     SarvamProviderError,
@@ -155,7 +161,7 @@ app = FastAPI(
 
 # The desktop WebView calls the loopback API with a bearer JWT. No cookies or
 # wildcard origins are needed; keep the allow-list explicit and configurable.
-_default_cors_origins = "http://localhost:1420,http://tauri.localhost,http://localhost"
+_default_cors_origins = "http://localhost:1420,http://127.0.0.1:1420,http://tauri.localhost,https://tauri.localhost,http://localhost"
 _cors_origins = [
     origin.strip()
     for origin in os.getenv("DWANI_CORS_ORIGINS", _default_cors_origins).split(",")
@@ -166,7 +172,7 @@ app.add_middleware(
     allow_origins=_cors_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST", "PUT", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type", "Accept"],
+    allow_headers=["Authorization", "Content-Type", "Accept", "Idempotency-Key"],
 )
 try:
     _max_audio_bytes = int(os.getenv("MAX_AUDIO_BYTES", "10485760"))
@@ -646,6 +652,105 @@ async def run_text_task(
     return TextTaskResponse(
         requestId=str(request_id), task=body.task, text=output,
         provider=provider_name, model=model_name, processingMs=processing_ms,
+    )
+
+
+@app.post(
+    "/v1/translate",
+    response_model=TranslateResponse,
+    tags=["Translation"],
+)
+async def translate_text(
+    request: Request,
+    body: TranslateRequest,
+    user: AuthenticatedUser = Depends(require_user),
+):
+    """Translate text explicitly through the configured replaceable translation provider."""
+    if not translation_service.is_configured():
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "TRANSLATION_NOT_CONFIGURED", "message": "Cloud translation is not configured yet."},
+        )
+
+    try:
+        consent = await database.get_cloud_audio_consent(user.id)
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "PRIVACY_PREFERENCES_UNAVAILABLE", "message": "Privacy preferences are temporarily unavailable."},
+        ) from None
+    if not consent["accepted"]:
+        raise HTTPException(
+            status_code=403,
+            detail={"code": "CLOUD_PROCESSING_CONSENT_REQUIRED", "message": "Explicit cloud-processing consent is required before sending text to Dwani's translation service."},
+        )
+
+    try:
+        user_rpm = max(1, int(os.getenv("CLOUD_TEXT_USER_RPM", "30")))
+        request_count = await database.consume_user_rate_limit(user.id)
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "RATE_LIMIT_UNAVAILABLE", "message": "Translation is temporarily unavailable."},
+        ) from None
+    if request_count > user_rpm:
+        retry_after = max(1, 60 - datetime.now(timezone.utc).second)
+        raise HTTPException(
+            status_code=429,
+            detail={"code": "USER_RATE_LIMITED", "message": "Too many translation requests. Please retry shortly."},
+            headers={"Retry-After": str(retry_after)},
+        )
+
+    idempotency_key = request.headers.get("Idempotency-Key", "").strip()
+    request_id = (
+        uuid.uuid5(uuid.NAMESPACE_URL, f"{user.id}:{idempotency_key}")
+        if idempotency_key
+        else uuid.UUID(request.state.request_id)
+    )
+    started = time.perf_counter()
+    provider_name = translation_service.provider.provider_name
+    language_pair = f"{body.source_language or 'auto'}->{body.target_language}"
+    try:
+        await database.record_usage_event(
+            request_id, user.id, provider_name, language_pair, 0, 0, "failed",
+        )
+    except Exception:
+        logger.exception("failed to reserve translation usage event")
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "USAGE_METERING_UNAVAILABLE", "message": "Translation is unavailable because usage metering is offline."},
+        ) from None
+
+    try:
+        translated, provider_name, model_name = await translation_service.translate(
+            request.app.state.http_client, body,
+        )
+    except TranslationProviderError as exc:
+        processing_ms = int((time.perf_counter() - started) * 1000)
+        try:
+            await database.update_usage_event(request_id, language_pair, processing_ms, "failed")
+        except Exception:
+            logger.exception("failed to finalize failed translation usage event")
+        raise HTTPException(
+            status_code=exc.status_code,
+            detail={"code": exc.code, "message": exc.message},
+        ) from None
+
+    processing_ms = int((time.perf_counter() - started) * 1000)
+    try:
+        await database.update_usage_event(request_id, language_pair, processing_ms, "succeeded")
+    except Exception:
+        logger.exception("failed to finalize successful translation usage event")
+
+    return TranslateResponse(
+        translated_text=translated,
+        source_language=body.source_language or "auto",
+        target_language=body.target_language,
+        provider=provider_name,
+        model=model_name,
+        route=model_name,
+        processing_duration_ms=processing_ms,
+        request_id=str(request_id),
     )
 
 @app.get("/", include_in_schema=False)

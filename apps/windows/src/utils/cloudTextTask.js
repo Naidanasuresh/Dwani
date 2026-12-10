@@ -7,7 +7,9 @@ export async function applyCloudTextTaskForResult({
   processingMode,
   translationTarget,
   language,
+  idempotencyKey,
   runTask,
+  translateTask,
 }) {
   let finalText = sttResult.text || "";
   let cloudTaskNotice = null;
@@ -29,6 +31,12 @@ export async function applyCloudTextTaskForResult({
   const isCloudTranslate =
     processingMode === "translate" || vttRequested || sessionTranslateActive;
 
+  const resolvedTargetLanguage = vttRequested
+    ? sttResult.intent?.target_language
+    : processingMode === "translate"
+      ? translationTarget
+      : sttResult.translationSession?.targetLanguage;
+
   const shouldRun =
     processingMode !== "raw" &&
     !vttClarification &&
@@ -48,29 +56,42 @@ export async function applyCloudTextTaskForResult({
         sttResult.detectedLanguage ||
         "auto";
 
-      const resolvedTargetLanguage = vttRequested
-        ? sttResult.intent?.target_language
-        : processingMode === "translate"
-          ? translationTarget
-          : sttResult.translationSession?.targetLanguage;
-
-      const cloudResult = await runTask({
-        task: isCloudTranslate ? "translate" : "cleanup",
-        text: sourceText,
-        sourceLanguage: resolvedSourceLanguage,
-        ...(isCloudTranslate && resolvedTargetLanguage
-          ? { targetLanguage: resolvedTargetLanguage }
-          : {}),
-      });
+      let cloudResult = null;
+      if (isCloudTranslate && typeof translateTask === "function") {
+        cloudResult = await translateTask({
+          text: sourceText,
+          sourceLanguage: resolvedSourceLanguage,
+          targetLanguage: resolvedTargetLanguage,
+          idempotencyKey,
+        });
+      } else {
+        cloudResult = await runTask({
+          task: isCloudTranslate ? "translate" : "cleanup",
+          text: sourceText,
+          sourceLanguage: resolvedSourceLanguage,
+          ...(isCloudTranslate && resolvedTargetLanguage
+            ? { targetLanguage: resolvedTargetLanguage }
+            : {}),
+        });
+      }
 
       if (cloudResult?.text) {
         finalText = cloudResult.text;
         cloudTaskApplied = true;
       }
     } catch (err) {
-      cloudTaskNotice = "Cloud AI unavailable; kept the local result. " + (err.message || "");
+      cloudTaskNotice = isCloudTranslate
+        ? "Cloud translation unavailable; kept the original transcript. " + (err.message || "")
+        : "Cloud AI unavailable; kept the local result. " + (err.message || "");
     }
   }
 
-  return { finalText, cloudTaskNotice, cloudTaskApplied, vttClarification };
+  return {
+    finalText,
+    cloudTaskNotice,
+    cloudTaskApplied,
+    vttClarification,
+    isTranslation: isCloudTranslate,
+    targetLanguage: resolvedTargetLanguage || null,
+  };
 }

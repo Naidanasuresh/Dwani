@@ -32,6 +32,20 @@ if ($lockedProcesses.Count -gt 0) {
     Start-Sleep -Milliseconds 700
 }
 
+# Warn if the local Dwani Cloud API (127.0.0.1:8787) is not running
+try {
+    $tcp = New-Object System.Net.Sockets.TcpClient
+    $iar = $tcp.BeginConnect("127.0.0.1", 8787, $null, $null)
+    $connected = $iar.AsyncWaitHandle.WaitOne(250, $false)
+    if ($connected) { $tcp.EndConnect($iar) }
+    $tcp.Close()
+    if (-not $connected) {
+        Write-Host "Notice: Dwani Cloud API is not listening on http://127.0.0.1:8787." -ForegroundColor Yellow
+        Write-Host "For live translation and Tenglish cloud ASR, start it in another terminal:" -ForegroundColor Yellow
+        Write-Host "  uvicorn main:app --app-dir apps/api --host 127.0.0.1 --port 8787" -ForegroundColor DarkGray
+    }
+} catch {}
+
 Push-Location (Join-Path $repoRoot "apps/windows")
 try {
     & pnpm tauri dev
