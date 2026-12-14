@@ -229,7 +229,7 @@ def select_translation_provider(
 ) -> tuple[str, str, str]:
     src_ok_mayura = src_meta is None or src_meta.mayura_supported
     if src_ok_mayura and tgt_meta.mayura_supported:
-        return ("sarvam_mayura", "mayura:v1", "modern-colloquial")
+        return ("sarvam_mayura", "mayura:v1", "formal")
     if (src_meta is None or src_meta.sarvam_translate_supported) and tgt_meta.sarvam_translate_supported:
         return ("sarvam_translate", "sarvam-translate:v1", "formal")
     raise ConversionRouteError(
