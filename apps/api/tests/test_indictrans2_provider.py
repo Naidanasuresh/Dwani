@@ -155,17 +155,18 @@ class IndicTrans2ProviderUnitTests(unittest.TestCase):
                     ),
                 )
 
-        for exc in (
-            FileNotFoundError("missing snapshot"),
-            ValueError("corrupt safetensors header"),
-            MemoryError("unable to allocate"),
-        ):
-            with self.subTest(exc=type(exc).__name__):
-                with patch("transformers.AutoTokenizer.from_pretrained", side_effect=exc):
-                    with self.assertRaises(TranslationProviderError) as ctx:
-                        asyncio.run(_call())
-                    self.assertEqual(ctx.exception.code, "TRANSLATION_PROVIDER_UNAVAILABLE")
-                    self.assertEqual(ctx.exception.status_code, 503)
+        with patch.object(provider, "is_configured", return_value=True):
+            for exc in (
+                FileNotFoundError("missing snapshot"),
+                ValueError("corrupt safetensors header"),
+                MemoryError("unable to allocate"),
+            ):
+                with self.subTest(exc=type(exc).__name__):
+                    with patch("transformers.AutoTokenizer.from_pretrained", side_effect=exc):
+                        with self.assertRaises(TranslationProviderError) as ctx:
+                            asyncio.run(_call())
+                        self.assertEqual(ctx.exception.code, "TRANSLATION_PROVIDER_UNAVAILABLE")
+                        self.assertEqual(ctx.exception.status_code, 503)
 
     @patch.dict(sys.modules, {"transformers": MagicMock()})
     def test_concurrent_eviction_waits_for_in_use_model(self) -> None:
