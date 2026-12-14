@@ -100,6 +100,7 @@ class SarvamMayuraAdapterTests(unittest.IsolatedAsyncioTestCase):
 
         for status, expected_code in [
             (401, "TRANSLATION_PROVIDER_CREDENTIALS"),
+            (402, "TRANSLATION_PROVIDER_QUOTA_EXHAUSTED"),
             (429, "TRANSLATION_PROVIDER_RATE_LIMITED"),
             (500, "TRANSLATION_PROVIDER_UNAVAILABLE"),
         ]:
@@ -114,6 +115,17 @@ class SarvamMayuraAdapterTests(unittest.IsolatedAsyncioTestCase):
 
         async with httpx.AsyncClient(
             transport=httpx.MockTransport(lambda _: httpx.Response(200, json={"translated_text": "   "}))
+        ) as client:
+            with patch.dict(os.environ, {"SARVAM_API_KEY": "sk_secret_123"}):
+                with self.assertRaises(TranslationProviderError) as ctx:
+                    await SarvamMayuraTranslationProvider().translate(client, req)
+        self.assertEqual(ctx.exception.code, "TRANSLATION_PROVIDER_INVALID_RESPONSE")
+
+        # A successful HTTP response can still contain a valid JSON value of the
+        # wrong shape (for example, a list). It must become a controlled provider
+        # error rather than leaking AttributeError as an API 500.
+        async with httpx.AsyncClient(
+            transport=httpx.MockTransport(lambda _: httpx.Response(200, json=["unexpected", "shape"]))
         ) as client:
             with patch.dict(os.environ, {"SARVAM_API_KEY": "sk_secret_123"}):
                 with self.assertRaises(TranslationProviderError) as ctx:
