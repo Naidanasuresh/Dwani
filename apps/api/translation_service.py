@@ -148,7 +148,7 @@ class TranslateRequest(BaseModel):
     source_language: str | None = Field(default="auto", max_length=32)
     target_language: str = Field(min_length=1, max_length=32)
     target_script: str | None = Field(default=None, max_length=24)
-    translation_mode: str | None = Field(default="modern-colloquial", max_length=32)
+    translation_mode: str | None = Field(default="formal", max_length=32)
     custom_terms: list[str] | None = Field(default=None, max_length=100)
 
     @model_validator(mode="after")
@@ -462,14 +462,13 @@ class SarvamMayuraTranslationProvider:
 
         source_code = route.source_language if route.source_language != "auto" else "auto"
         target_code = route.target_language
-        if chosen_model == "sarvam-translate:v1":
-            mode = "formal"
-        else:
-            mode = (
-                "code-mixed"
-                if src_key in SUPPORTED_CODE_MIXED_SOURCES
-                else (request.translation_mode or "modern-colloquial")
-            )
+        # Speech-to-text conversion must preserve the speaker's meaning before
+        # optimizing for conversational style. Mayura's modern-colloquial and
+        # code-mixed modes can paraphrase; use formal as the safe default.
+        # Callers may still explicitly request another supported mode.
+        mode = "formal" if chosen_model == "sarvam-translate:v1" else (
+            request.translation_mode or "formal"
+        )
 
         # If source is already the base language of the requested Romanized variant
         # (e.g., Telugu -> Tenglish, Tamil -> Tamilish), skip Mayura and transliterate
