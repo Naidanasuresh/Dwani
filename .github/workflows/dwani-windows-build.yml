@@ -28,6 +28,6 @@ jobs:
       - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
       - name: Run Windows frontend unit tests
-        run: pnpm --dir apps/windows exec node --test src/utils/*.test.js
+        run: node --test apps/windows/src/utils/*.test.js
       - name: Build Windows frontend
         run: pnpm --dir apps/windows build
