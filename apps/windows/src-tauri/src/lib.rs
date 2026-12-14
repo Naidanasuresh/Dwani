@@ -394,7 +394,33 @@ pub fn run() {
                     "single_instance main window show: unminimize={u:?} show={s:?} focus={f:?}"
                 ));
             } else {
-                log_startup("single_instance: main window NOT FOUND");
+                // The main window can be destroyed while the hidden HUD keeps
+                // the process alive. A later launch is routed here by the
+                // single-instance plugin, so restore the missing main window
+                // instead of leaving the user with a running invisible app.
+                log_startup("single_instance: main window NOT FOUND; recreating it");
+                match tauri::WebviewWindowBuilder::new(
+                    app,
+                    "main",
+                    tauri::WebviewUrl::App("index.html".into()),
+                )
+                .title("Dwani")
+                .inner_size(800.0, 600.0)
+                .build()
+                {
+                    Ok(window) => {
+                        let s = window.show();
+                        let f = window.set_focus();
+                        log_startup(&format!(
+                            "single_instance main window recreated: show={s:?} focus={f:?}"
+                        ));
+                    }
+                    Err(err) => {
+                        log_startup(&format!(
+                            "ERROR: single_instance could not recreate main window: {err}"
+                        ));
+                    }
+                }
             }
         }))
         .plugin(tauri_plugin_opener::init())
