@@ -274,12 +274,28 @@ _ROMAN_LOANWORD_NORMALIZATIONS: tuple[tuple[re.Pattern[str], str], ...] = (
 )
 
 
+_DETERMINISTIC_ROMANIZER_LANGUAGES = {
+    "te-IN": ("Telugu", "DWANI_TELUGU_ROMANIZER"),
+    "ta-IN": ("Tamil", "DWANI_TAMIL_ROMANIZER"),
+    "kn-IN": ("Kannada", "DWANI_KANNADA_ROMANIZER"),
+}
+
+
+def use_deterministic_romanizer(src_code: str) -> bool:
+    config = _DETERMINISTIC_ROMANIZER_LANGUAGES.get(src_code)
+    if config is None:
+        return False
+    _, env_name = config
+    return os.getenv(env_name, "indic_romanizer").strip().lower() != "sarvam"
+
+
 def use_deterministic_telugu_romanizer() -> bool:
-    return os.getenv("DWANI_TELUGU_ROMANIZER", "indic_romanizer").strip().lower() != "sarvam"
+    """Backward-compatible Telugu-specific configuration helper."""
+    return use_deterministic_romanizer("te-IN")
 
 
 def active_transliteration_provider(src_code: str) -> str:
-    if src_code == "te-IN" and use_deterministic_telugu_romanizer():
+    if use_deterministic_romanizer(src_code):
         return "indic_romanizer"
     return "sarvam_transliterate"
 
@@ -301,8 +317,9 @@ async def _transliterate_preserving_english(
     """Transliterate Indic text into Roman script while preserving ASCII English
     words, numbers, punctuation, and English loanwords.
 
-    For Telugu (te-IN), uses the deterministic indic_romanizer by default (with
-    Sarvam /transliterate retained behind DWANI_TELUGU_ROMANIZER=sarvam).
+    For Telugu, Tamil, and Kannada, uses the deterministic indic_romanizer by
+    default. Each language can opt back into Sarvam /transliterate with its
+    DWANI_<LANGUAGE>_ROMANIZER=sarvam environment setting.
     """
     from sarvam_provider import SarvamProvider, SarvamProviderError
 
@@ -310,8 +327,10 @@ async def _transliterate_preserving_english(
     if not _INDIC_RUN_RE.search(cleaned_in):
         return cleaned_in
 
-    if src_code == "te-IN" and use_deterministic_telugu_romanizer():
-        joined = transliterate_indic_to_roman(cleaned_in, "Telugu")
+    romanizer_config = _DETERMINISTIC_ROMANIZER_LANGUAGES.get(src_code)
+    if romanizer_config and use_deterministic_romanizer(src_code):
+        base_language, _ = romanizer_config
+        joined = transliterate_indic_to_roman(cleaned_in, base_language)
     elif len(cleaned_in) <= 1000:
         sarvam = SarvamProvider()
         try:
