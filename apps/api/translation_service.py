@@ -526,6 +526,12 @@ class SarvamMayuraTranslationProvider:
                 "The translation provider rate limit was reached. Please retry shortly.",
                 503,
             )
+        if response.status_code == 402:
+            raise TranslationProviderError(
+                "TRANSLATION_PROVIDER_QUOTA_EXHAUSTED",
+                "The translation provider has insufficient credits. Check the provider balance before retrying.",
+                503,
+            )
         if response.status_code >= 400:
             raise TranslationProviderError(
                 "TRANSLATION_PROVIDER_UNAVAILABLE",
@@ -535,8 +541,8 @@ class SarvamMayuraTranslationProvider:
 
         try:
             data = response.json()
-            translated = data.get("translated_text")
-        except ValueError:
+            translated = data.get("translated_text") if isinstance(data, dict) else None
+        except (TypeError, ValueError):
             translated = None
         if not isinstance(translated, str) or not translated.strip():
             raise TranslationProviderError(
