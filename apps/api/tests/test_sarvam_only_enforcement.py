@@ -193,7 +193,16 @@ class SarvamOnlyEnforcementTests(unittest.IsolatedAsyncioTestCase):
             return {"transliterated_text": mapping.get(text, text), "request_id": "tx-mock"}
 
         with (
-            patch.dict(os.environ, {"DWANI_SARVAM_ONLY_EVAL": "1", "SARVAM_API_KEY": "sk_test_never_log", "DWANI_TELUGU_ROMANIZER": "sarvam"}),
+            patch.dict(
+                os.environ,
+                {
+                    "DWANI_SARVAM_ONLY_EVAL": "1",
+                    "SARVAM_API_KEY": "sk_test_never_log",
+                    "DWANI_TELUGU_ROMANIZER": "sarvam",
+                    "DWANI_TAMIL_ROMANIZER": "sarvam",
+                    "DWANI_KANNADA_ROMANIZER": "sarvam",
+                },
+            ),
             patch.object(SarvamProvider, "transliterate", side_effect=fake_transliterate),
             patch("httpx.AsyncClient.post", side_effect=AssertionError("Mayura /translate must not be called for Indic -> Romanized transliteration")),
         ):
