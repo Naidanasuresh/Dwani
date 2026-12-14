@@ -17,6 +17,8 @@ from translation_service import (
     TranslateRequest,
     TranslationProviderError,
     TranslationService,
+    _transliterate_preserving_english,
+    active_transliteration_provider,
 )
 
 
@@ -354,3 +356,45 @@ class OpenSourceOpusProviderTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DeterministicRomanizerProviderTests(unittest.IsolatedAsyncioTestCase):
+    async def test_tamil_and_kannada_use_deterministic_romanizer_without_sarvam_calls(self) -> None:
+        with patch.dict(
+            os.environ,
+            {
+                "DWANI_TAMIL_ROMANIZER": "indic_romanizer",
+                "DWANI_KANNADA_ROMANIZER": "indic_romanizer",
+            },
+        ):
+            self.assertEqual(active_transliteration_provider("ta-IN"), "indic_romanizer")
+            self.assertEqual(active_transliteration_provider("kn-IN"), "indic_romanizer")
+            async with httpx.AsyncClient(
+                transport=httpx.MockTransport(
+                    lambda _: (_ for _ in ()).throw(AssertionError("Sarvam must not be called"))
+                )
+            ) as client:
+                tamil = await _transliterate_preserving_english(
+                    client, "நான் நாளை office-க்கு வருகிறேன்.", "ta-IN"
+                )
+                kannada = await _transliterate_preserving_english(
+                    client, "ನಾನು ನಾಳೆ office ಗೆ ಬರುತ್ತೇನೆ.", "kn-IN"
+                )
+
+        self.assertIn("naan", tamil.lower())
+        self.assertIn("naalai", tamil.lower())
+        self.assertIn("office", tamil.lower())
+        self.assertIn("naanu", kannada.lower())
+        self.assertIn("naale", kannada.lower())
+        self.assertIn("office", kannada.lower())
+
+    def test_tamil_and_kannada_can_explicitly_use_sarvam_romanizer(self) -> None:
+        with patch.dict(
+            os.environ,
+            {
+                "DWANI_TAMIL_ROMANIZER": "sarvam",
+                "DWANI_KANNADA_ROMANIZER": "sarvam",
+            },
+        ):
+            self.assertEqual(active_transliteration_provider("ta-IN"), "sarvam_transliterate")
+            self.assertEqual(active_transliteration_provider("kn-IN"), "sarvam_transliterate")
