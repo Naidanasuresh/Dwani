@@ -589,3 +589,72 @@ test("transliterationProvider indic_romanizer forwards into sttResult and diagno
   assert.equal(taskRes.diagnostics.transliteration.executed, true);
   assert.equal(taskRes.diagnostics.transliteration.provider, "indic_romanizer");
 });
+
+
+test("Translate mode always forces native Saaras transcription even if UI passes translit", async () => {
+  const calls = [];
+  const result = await transcribeWithCodeMixedCloud({
+    filePath: "C:\\recordings\\translate-native.wav",
+    language: "te-IN",
+    processingMode: "translate",
+    translationTarget: "English",
+    targetScript: "native",
+    outputMode: "translit",
+    sarvamOnlyEval: true,
+    readWavBytes: async () => new Uint8Array([1, 2, 3]),
+    cleanupWav: async () => {},
+    transcribeCloud: async (payload) => {
+      calls.push(payload);
+      return {
+        transcript: "I will go to the office tomorrow.",
+        rawTranscript: "నేను రేపు ఆఫీసుకు వెళ్తాను.",
+        conversionApplied: true,
+        conversionCompleted: true,
+        conversionRule: "RULE_C_TRANSLATE",
+        operationsExecuted: ["asr", "translate"],
+        language: "te-IN",
+        provider: "sarvam_saaras_v4",
+      };
+    },
+    reprocess: async () => {
+      throw new Error("Local reprocessing must not run in Sarvam-only mode");
+    },
+    transcribeLocal: async () => {
+      throw new Error("Local ASR must not run");
+    },
+  });
+
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].outputMode, "transcribe");
+  assert.equal(calls[0].targetLanguage, "English");
+  assert.equal(result.text, "I will go to the office tomorrow.");
+  assert.equal(result.translationStatus, "translated");
+});
+
+test("Translate mode rejects raw ASR output when backend did not complete conversion", async () => {
+  let cleanupCalled = false;
+  await assert.rejects(
+    () => transcribeWithCodeMixedCloud({
+      filePath: "C:\\recordings\\translate-incomplete.wav",
+      language: "te-IN",
+      processingMode: "translate",
+      translationTarget: "English",
+      targetScript: "native",
+      sarvamOnlyEval: true,
+      readWavBytes: async () => new Uint8Array([1, 2, 3]),
+      cleanupWav: async () => { cleanupCalled = true; },
+      transcribeCloud: async () => ({
+        transcript: "నేను రేపు ఆఫీసుకు వెళ్తాను.",
+        rawTranscript: "నేను రేపు ఆఫీసుకు వెళ్తాను.",
+        conversionApplied: false,
+        conversionCompleted: false,
+        language: "te-IN",
+        provider: "sarvam_saaras_v4",
+      }),
+      reprocess: async () => null,
+      transcribeLocal: async () => { throw new Error("Local ASR must not run"); },
+    }),
+    (err) => err.code === "CLOUD_CONVERSION_INCOMPLETE" && err.status === 502,
+  );
+  assert.equal(cleanupCalled, false);
+});
