@@ -354,10 +354,6 @@ class OpenSourceOpusProviderTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(m3, "opus-mt-hi-en")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class DeterministicRomanizerProviderTests(unittest.IsolatedAsyncioTestCase):
     async def test_tamil_and_kannada_use_deterministic_romanizer_without_sarvam_calls(self) -> None:
         with patch.dict(
@@ -398,3 +394,7 @@ class DeterministicRomanizerProviderTests(unittest.IsolatedAsyncioTestCase):
         ):
             self.assertEqual(active_transliteration_provider("ta-IN"), "sarvam_transliterate")
             self.assertEqual(active_transliteration_provider("kn-IN"), "sarvam_transliterate")
+
+
+if __name__ == "__main__":
+    unittest.main()
