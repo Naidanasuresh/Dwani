@@ -642,6 +642,44 @@ test("Translate mode always forces native Saaras transcription even if UI passes
   assert.equal(result.translationStatus, "translated");
 });
 
+
+test("Tamil codemix output is authoritative and Rust cannot convert it into Hindi", async () => {
+  let reprocessCalled = false;
+  const expected = "Manager enakku romba tension-aa irukkaru.";
+  const result = await transcribeWithCodeMixedCloud({
+    filePath: "C:\\\\recordings\\\\tamil-codemix.wav",
+    language: "ta-IN",
+    processingMode: "auto",
+    translationTarget: null,
+    outputMode: "codemix",
+    sarvamOnlyEval: true,
+    readWavBytes: async () => new Uint8Array([1, 2, 3]),
+    cleanupWav: async () => {},
+    transcribeCloud: async () => ({
+      transcript: expected,
+      rawTranscript: "Manager எனக்கு ரொம்ப tension-ஆ இருக்காரு.",
+      outputMode: "codemix",
+      operationsExecuted: ["asr", "transliterate"],
+      language: "ta-IN",
+      provider: "sarvam_saaras_v4",
+      model: "saaras:v4",
+    }),
+    reprocess: async () => {
+      reprocessCalled = true;
+      return { processedText: "Manager mujhe bahut tension-aa irukkaru." };
+    },
+    transcribeLocal: async () => {
+      throw new Error("Local ASR must not run");
+    },
+  });
+
+  assert.equal(reprocessCalled, false);
+  assert.equal(result.text, expected);
+  assert.equal(result.rawSarvamTranscript, "Manager எனக்கு ரொம்ப tension-ஆ இருக்காரு.");
+  assert.equal(result.romanizedByAsr, true);
+  assert.equal(result.rustReprocessApplied, false);
+});
+
 test("Translate mode rejects raw ASR output when backend did not complete conversion", async () => {
   let cleanupCalled = false;
   await assert.rejects(
@@ -667,5 +705,5 @@ test("Translate mode rejects raw ASR output when backend did not complete conver
     }),
     (err) => err.code === "CLOUD_CONVERSION_INCOMPLETE" && err.status === 502,
   );
-  assert.equal(cleanupCalled, false);
+  assert.equal(cleanupCalled, true);
 });
