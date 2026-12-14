@@ -114,13 +114,13 @@ class IndicTrans2ProviderUnitTests(unittest.TestCase):
             self.assertEqual(ctx.exception.code, "TRANSLATION_NOT_CONFIGURED")
             self.assertEqual(ctx.exception.status_code, 503)
 
-        with patch.object(provider, "_run_inference", side_effect=OSError("missing weights")):
+        with patch.object(provider, "is_configured", return_value=True), patch.object(provider, "_run_inference", side_effect=OSError("missing weights")):
             with self.assertRaises(TranslationProviderError) as ctx:
                 asyncio.run(_call(TranslateRequest(text="Hello", source_language="English", target_language="Telugu")))
             self.assertEqual(ctx.exception.code, "TRANSLATION_PROVIDER_UNAVAILABLE")
             self.assertEqual(ctx.exception.status_code, 503)
 
-        with patch.object(provider, "_run_inference", return_value=""):
+        with patch.object(provider, "is_configured", return_value=True), patch.object(provider, "_run_inference", return_value=""):
             with self.assertRaises(TranslationProviderError) as ctx:
                 asyncio.run(_call(TranslateRequest(text="Hello", source_language="English", target_language="Telugu")))
             self.assertEqual(ctx.exception.code, "TRANSLATION_PROVIDER_INVALID_RESPONSE")
