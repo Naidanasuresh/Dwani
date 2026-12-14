@@ -5,6 +5,7 @@ import asyncio
 import os
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 API_DIR = Path(__file__).resolve().parents[1]
@@ -166,8 +167,6 @@ class UniversalTranslationValidationTests(unittest.TestCase):
 
     @patch.object(OpenSourceOpusTranslationProvider, "is_configured", return_value=True)
     def test_model_failures_timeouts_and_empty_outputs(self) -> None:
-        from unittest.mock import patch
-
         provider = OpenSourceOpusTranslationProvider()
 
         async def _call(req: TranslateRequest):
