@@ -174,7 +174,7 @@ class UniversalTranslationValidationTests(unittest.TestCase):
                 return await provider.translate(client, req)
 
         req = TranslateRequest(text="Hello", source_language="English", target_language="Hindi")
-        with patch.object(provider, "_run_hop", side_effect=TimeoutError("timed out")):
+        with patch.object(provider, "is_configured", return_value=True), patch.object(provider, "_run_hop", side_effect=TimeoutError("timed out")):
             with self.assertRaises(TranslationProviderError) as ctx:
                 asyncio.run(_call(req))
             self.assertEqual(ctx.exception.code, "TRANSLATION_PROVIDER_UNAVAILABLE")
