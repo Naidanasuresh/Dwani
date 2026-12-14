@@ -2,14 +2,18 @@ import React, { useState } from "react";
 import {
   LANGUAGE_OPTIONS,
   PROCESSING_MODES,
+  ROMAN_SUPPORTED_TARGETS,
   SAMPLE_DICTATIONS,
+  TARGET_SCRIPT_OPTIONS,
   TRANSLATION_TARGETS,
 } from "../data/sampleDictations";
 import { DESKTOP_ONLY_MESSAGE } from "../services/audioService";
 import {
   formatAsrProvider,
   formatProcessingDetail,
+  formatTimingSummary,
 } from "../utils/providerLabels";
+import { isCodeMixedMode, isSarvamOnlyEvalEnabled } from "../utils/cloudAsr";
 import {
   MicIcon,
   GlobeIcon,
@@ -62,6 +66,7 @@ function formatCleanupBanner(cleanupStatus, cleanupProvider, cleanupNotice) {
 export default function HomeView({
   isDesktopApp = false,
   dictationState,
+  processingPhase = "idle",
   isBusy,
   audioLevel,
   devices,
@@ -95,9 +100,14 @@ export default function HomeView({
   onChangeProcessingMode,
   translationTarget = "Telugu",
   onChangeTranslationTarget,
+  translationScript = "native",
+  onChangeTranslationScript,
   translationSession,
   onDisableTranslationSession,
   translationNotice,
+  vttDiagnostics = null,
+  onRetryTranslation,
+  onInsertTranscript,
   showWidget,
   onToggleWidget,
 }) {
@@ -128,8 +138,18 @@ export default function HomeView({
     },
     processing: {
       label: "Processing",
-      title: "Transcribing locally…",
-      detail: formatProcessingDetail(activeProvider?.provider),
+      title:
+        processingPhase === "translating"
+          ? "Translating with Sarvam Mayura (Cloud)…"
+          : isSarvamOnlyEvalEnabled() || isCodeMixedMode(language)
+            ? "Transcribing with Sarvam Saaras v4 (Cloud)…"
+            : "Transcribing speech…",
+      detail:
+        processingPhase === "translating"
+          ? "Translating text via Sarvam Mayura (Cloud)..."
+          : isSarvamOnlyEvalEnabled() || isCodeMixedMode(language)
+            ? "Waiting for Sarvam Saaras v4 (Cloud)..."
+            : formatProcessingDetail(activeProvider?.provider),
     },
     completed: {
       label: "Completed",
@@ -244,7 +264,101 @@ export default function HomeView({
       {translationNotice && (
         <div className="info-banner" role="status">
           <span>{translationNotice}</span>
+          {rawTranscript && onRetryTranslation && (
+            <button
+              type="button"
+              className="action-btn action-btn-secondary"
+              disabled={isBusy}
+              onClick={onRetryTranslation}
+            >
+              Retry Translation
+            </button>
+          )}
         </div>
+      )}
+
+      {import.meta.env.DEV && vttDiagnostics && (
+        <details className="panel-card" style={{ marginTop: 8 }}>
+          <summary className="setting-title" style={{ cursor: "pointer" }}>
+            VTT Pipeline Diagnostics (Dev · {vttDiagnostics.correlationId})
+          </summary>
+          <div style={{ fontSize: 11, marginTop: 8, display: "grid", gap: 4 }}>
+            <div>
+              <strong>0. Build & Route Identity:</strong>{" "}
+              frontend={vttDiagnostics.runtimeIdentity?.frontendBuildId || "unknown"} ·
+              backend={vttDiagnostics.runtimeIdentity?.backendBuildId || "unknown"} ·
+              router={vttDiagnostics.runtimeIdentity?.conversionRouterVersion || "unknown"} ·
+              apiPid={vttDiagnostics.runtimeIdentity?.apiPid ?? "unknown"} ·
+              rule={vttDiagnostics.runtimeIdentity?.conversionRule || "none"} ·
+              ops={Array.isArray(vttDiagnostics.runtimeIdentity?.operationsExecuted) ? vttDiagnostics.runtimeIdentity.operationsExecuted.join("→") : "none"} ·
+              asrMode={vttDiagnostics.runtimeIdentity?.outputMode || "unknown"} ·
+              script={vttDiagnostics.runtimeIdentity?.resolvedTargetScript || "unknown"}
+            </div>
+            <div>
+              <strong>1. Audio Input:</strong>{" "}
+              {vttDiagnostics.audioInput?.durationMs != null
+                ? `${vttDiagnostics.audioInput.durationMs} ms`
+                : "Not available"}
+            </div>
+            <div>
+              <strong>2. ASR:</strong> provider={vttDiagnostics.asr?.provider || "Not available"} ·
+              model={vttDiagnostics.asr?.model || "Not available"} ·
+              latency={vttDiagnostics.asr?.latencyMs != null ? `${vttDiagnostics.asr.latencyMs} ms` : "Not available"} ·
+              status={vttDiagnostics.asr?.status || "Not available"}
+            </div>
+            <div>
+              <strong>3. Language Detection:</strong> selected={vttDiagnostics.languageDetection?.selectedLanguage || "auto"} ·
+              detected={vttDiagnostics.languageDetection?.detectedLanguage || "Not available"} ·
+              script={vttDiagnostics.languageDetection?.detectedScript || "Not available"} ·
+              sourceIdentity={vttDiagnostics.languageDetection?.sourceIdentity || "Not available"} ·
+              targetIdentity={vttDiagnostics.languageDetection?.requestedTargetIdentity || "None"}
+            </div>
+            <div>
+              <strong>4. Translation Intent:</strong> type={vttDiagnostics.rustIntent?.type || "none"} ·
+              target={vttDiagnostics.rustIntent?.targetLanguage || "None"} ·
+              session={vttDiagnostics.rustIntent?.sessionActive ? vttDiagnostics.rustIntent.sessionTarget : "inactive"}
+            </div>
+            <div>
+              <strong>5. Source Extraction:</strong>{" "}
+              {vttDiagnostics.rustIntent?.sourceTextLength
+                ? `${vttDiagnostics.rustIntent.sourceTextLength} chars`
+                : "Not extracted"}
+            </div>
+            <div>
+              <strong>6. Translation:</strong>{" "}
+              {vttDiagnostics.translation?.executed
+                ? `provider=${vttDiagnostics.translation.provider} · model=${vttDiagnostics.translation.model} · route=${vttDiagnostics.translation.routeType}${vttDiagnostics.translation.intermediateLanguage ? ` (via ${vttDiagnostics.translation.intermediateLanguage})` : ""} · latency=${vttDiagnostics.translation.latencyMs ?? "?"} ms · HTTP=${vttDiagnostics.translation.httpStatus ?? "?"}`
+                : `Not executed (${vttDiagnostics.frontend?.skipReason || "no_translation_requested"})`}
+            </div>
+            <div>
+              <strong>6b. Transliteration:</strong>{" "}
+              {vttDiagnostics.transliteration?.executed
+                ? `provider=${vttDiagnostics.transliteration.provider} · ${vttDiagnostics.transliteration.sourceLanguageCode || "?"}→${vttDiagnostics.transliteration.targetLanguageCode || "en-IN"} · latency=${vttDiagnostics.transliteration.latencyMs ?? "?"} ms · raw="${vttDiagnostics.transliteration.rawOutput || ""}"`
+                : "Not executed"}
+            </div>
+            <div>
+              <strong>7. Output Validation:</strong>{" "}
+              {vttDiagnostics.outputValidation?.status || vttDiagnostics.translation?.validationStatus || "Not executed"}
+            </div>
+            <div>
+              <strong>8. Final Result:</strong>{" "}
+              finalOutputSource={vttDiagnostics.finalResult?.finalOutputSource || "unknown"} ·
+              rustReprocess={String(Boolean(vttDiagnostics.finalResult?.rustReprocessApplied))} ·
+              originalPreserved={String(Boolean(vttDiagnostics.finalResult?.originalPreserved))} ·
+              requestId={vttDiagnostics.translation?.requestId || "Not executed"}
+            </div>
+          </div>
+          <pre
+            style={{
+              fontSize: 11,
+              whiteSpace: "pre-wrap",
+              wordBreak: "break-word",
+              marginTop: 8,
+            }}
+          >
+            {JSON.stringify(vttDiagnostics, null, 2)}
+          </pre>
+        </details>
       )}
 
       {recordingError && (
@@ -379,7 +493,7 @@ export default function HomeView({
                     : transcriptionMeta.selectedLanguage}{" "}
                   ({formatAsrProvider(transcriptionMeta.provider)}:{" "}
                   {(transcriptionMeta.whisperLanguage || "unknown").toUpperCase()}) •{" "}
-                  {(transcriptionMeta.processingMs / 1000).toFixed(2)}s CPU
+                  {formatTimingSummary(transcriptionMeta)}
                 </span>
               )}
             </div>
@@ -434,6 +548,16 @@ export default function HomeView({
                 >
                   {copiedBanner ? "Copied" : "Copy Text"}
                 </button>
+                {isDesktopApp && onInsertTranscript && (
+                  <button
+                    type="button"
+                    className="action-btn action-btn-secondary"
+                    onClick={onInsertTranscript}
+                    disabled={isBusy || !transcriptText.trim()}
+                  >
+                    Insert Text
+                  </button>
+                )}
               </div>
             </div>
 
@@ -510,24 +634,48 @@ export default function HomeView({
           </div>
 
           {processingMode === "translate" && (
-            <div className="control-chip">
-              <label htmlFor="translation-target-select" className="control-label">
-                Target
-              </label>
-              <select
-                id="translation-target-select"
-                className="control-select"
-                value={translationTarget}
-                disabled={dictationState === "recording" || isBusy}
-                onChange={(e) => onChangeTranslationTarget?.(e.target.value)}
-              >
-                {TRANSLATION_TARGETS.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <>
+              <div className="control-chip">
+                <label htmlFor="translation-target-select" className="control-label">
+                  Target
+                </label>
+                <select
+                  id="translation-target-select"
+                  className="control-select"
+                  value={translationTarget}
+                  disabled={dictationState === "recording" || isBusy}
+                  onChange={(e) => onChangeTranslationTarget?.(e.target.value)}
+                >
+                  {TRANSLATION_TARGETS.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="control-chip">
+                <label htmlFor="translation-script-select" className="control-label">
+                  Script
+                </label>
+                <select
+                  id="translation-script-select"
+                  className="control-select"
+                  value={translationScript}
+                  disabled={dictationState === "recording" || isBusy}
+                  onChange={(e) => onChangeTranslationScript?.(e.target.value)}
+                >
+                  {TARGET_SCRIPT_OPTIONS.map((opt) => (
+                    <option
+                      key={opt.id}
+                      value={opt.id}
+                      disabled={opt.id === "roman" && !ROMAN_SUPPORTED_TARGETS.has(translationTarget)}
+                    >
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </>
           )}
 
           <div className="control-chip">

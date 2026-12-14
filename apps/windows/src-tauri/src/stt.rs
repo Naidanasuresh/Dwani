@@ -47,7 +47,9 @@ pub struct TranscriptionResult {
     pub selected_language: String,
     pub whisper_language: String,
     pub detected_language: String,
+    pub code_mix_profile: Option<String>,
     pub provider: String,
+    pub asr_model: Option<String>,
     pub processing_ms: u64,
     pub vad_ms: u64,
     pub postprocess_ms: u64,
@@ -61,6 +63,7 @@ pub struct TranscriptionResult {
     pub translation_status: String,
     pub translation_error: Option<String>,
     pub translation_session: TranslationSession,
+    pub intent: crate::nlp::intent_detection::TranslationIntent,
 }
 
 fn validate_recording_wav(app: &AppHandle, wav_path: &str) -> Result<PathBuf, SttError> {
@@ -393,21 +396,31 @@ pub async fn transcribe_recording(
     let (lang_cfg, output, vad_ms, segmentation_warning) =
         tauri::async_runtime::spawn_blocking(move || {
             let resolved_cfg = if is_auto {
-                let det = crate::asr::lid::detect_language_auto(
-                    &app_for_worker,
-                    &wav_for_worker,
-                )?;
-                let min_prob = crate::asr::language_registry::resolve_auto_detect_min_prob();
-                crate::safe_log(&format!(
-                    "[AUTO-DETECT] code={} prob={:.3} min_prob={:.2} preferred={:?}",
-                    det.code, det.probability, min_prob, validated_preferred
-                ));
-                crate::asr::language_registry::resolve_language_config_from_detected_with_preferences(
-                    &det.code,
-                    det.probability,
-                    min_prob,
-                    validated_preferred.as_deref(),
-                )?
+                if AsrRouter::is_sarvam_only_eval_enabled() {
+                    crate::asr::language_registry::LanguageConfig {
+                        mode_code: "auto",
+                        selected_label: "Auto Detect",
+                        provider: ProviderId::Sarvam,
+                        asr_lang: "unknown",
+                        prompt: None,
+                    }
+                } else {
+                    let det = crate::asr::lid::detect_language_auto(
+                        &app_for_worker,
+                        &wav_for_worker,
+                    )?;
+                    let min_prob = crate::asr::language_registry::resolve_auto_detect_min_prob();
+                    crate::safe_log(&format!(
+                        "[AUTO-DETECT] code={} prob={:.3} min_prob={:.2} preferred={:?}",
+                        det.code, det.probability, min_prob, validated_preferred
+                    ));
+                    crate::asr::language_registry::resolve_language_config_from_detected_with_preferences(
+                        &det.code,
+                        det.probability,
+                        min_prob,
+                        validated_preferred.as_deref(),
+                    )?
+                }
             } else {
                 router_arc.resolve_language(explicit_lang.as_deref())
             };
@@ -427,9 +440,9 @@ pub async fn transcribe_recording(
             )
         })??;
 
-    // Clean up temporary WAV file after successful transcription unless DWANI_KEEP_RECORDINGS=1.
-    let keep_recordings = std::env::var("DWANI_KEEP_RECORDINGS").as_deref() == Ok("1");
-    if !keep_recordings {
+    // Clean up temporary WAV file after successful transcription unless DWANI_KEEP_RECORDINGS=1
+    // in a debug build. Release builds always delete temporary recordings.
+    if !should_keep_recordings() {
         let _ = fs::remove_file(&validated_wav);
     }
 
@@ -456,7 +469,26 @@ pub async fn transcribe_recording(
     ));
 
     let raw_text = output.raw_asr_text.unwrap_or(processed.raw_text);
-    let cleanup_notice = match (processed.cleanup_notice, &segmentation_warning) {
+    let provider_fallback_notice = if matches!(
+        lang_cfg.provider,
+        crate::asr::provider::ProviderId::Sarvam
+            | crate::asr::provider::ProviderId::SarvamTenglish
+    ) && output.provider != lang_cfg.provider
+    {
+        Some(format!(
+            "Sarvam Saaras v4 is not configured; used local {} development fallback.",
+            output.provider.as_str()
+        ))
+    } else {
+        None
+    };
+    let effective_warning = match (provider_fallback_notice, segmentation_warning) {
+        (Some(fb), Some(seg)) => Some(format!("{fb} {seg}")),
+        (Some(fb), None) => Some(fb),
+        (None, Some(seg)) => Some(seg),
+        (None, None) => None,
+    };
+    let cleanup_notice = match (processed.cleanup_notice, &effective_warning) {
         (Some(notice), Some(warn)) => Some(format!("{warn} {notice}")),
         (None, Some(warn)) => Some(warn.clone()),
         (other, None) => other,
@@ -473,7 +505,15 @@ pub async fn transcribe_recording(
         },
         whisper_language: lang_cfg.asr_lang.to_string(),
         detected_language: processed.language_detection.detected_language,
+        code_mix_profile: processed.code_mix_profile,
         provider: output.provider.as_str().to_string(),
+        asr_model: if matches!(output.provider, ProviderId::Sarvam | ProviderId::SarvamTenglish) {
+            Some("saaras:v4".to_string())
+        } else {
+            crate::asr::indic_conformer::spec_for_asr_lang(lang_cfg.asr_lang)
+                .filter(|_| output.provider == ProviderId::IndicConformer)
+                .map(|s| s.model_filename.to_string())
+        },
         processing_ms: output.processing_ms,
         vad_ms,
         postprocess_ms,
@@ -483,11 +523,42 @@ pub async fn transcribe_recording(
         cleanup_status: processed.cleanup_status,
         cleanup_provider: processed.cleanup_provider,
         cleanup_notice,
-        segmentation_warning,
+        segmentation_warning: effective_warning,
         translation_status: processed.translation_status,
         translation_error: processed.translation_error,
         translation_session: processed.translation_session,
+        intent: processed.intent,
     })
+}
+
+#[tauri::command]
+pub fn read_recording_wav_bytes(app: AppHandle, file_path: String) -> Result<Vec<u8>, SttError> {
+    let validated_wav = validate_recording_wav(&app, &file_path)?;
+    fs::read(&validated_wav).map_err(|err| {
+        SttError::new(
+            SttErrorCode::InvalidAudioFile,
+            format!("Failed to read recording WAV: {err}"),
+        )
+    })
+}
+
+pub fn should_keep_recordings_for_build(is_debug: bool, env_val: Option<&str>) -> bool {
+    is_debug && env_val == Some("1")
+}
+
+pub fn should_keep_recordings() -> bool {
+    let val = std::env::var("DWANI_KEEP_RECORDINGS").ok();
+    should_keep_recordings_for_build(cfg!(debug_assertions), val.as_deref())
+}
+
+#[tauri::command]
+pub fn cleanup_recording_wav(app: AppHandle, file_path: String) -> Result<(), SttError> {
+    if should_keep_recordings() {
+        return Ok(());
+    }
+    let validated_wav = validate_recording_wav(&app, &file_path)?;
+    let _ = fs::remove_file(&validated_wav);
+    Ok(())
 }
 
 #[tauri::command]
@@ -535,4 +606,22 @@ pub fn reprocess_transcript(
         translation_target.as_deref(),
         session_state.inner(),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::should_keep_recordings_for_build;
+
+    #[test]
+    fn release_builds_never_retain_recordings_even_when_env_is_set() {
+        assert!(!should_keep_recordings_for_build(false, Some("1")));
+        assert!(!should_keep_recordings_for_build(false, None));
+    }
+
+    #[test]
+    fn debug_builds_retain_recordings_only_when_env_is_one() {
+        assert!(should_keep_recordings_for_build(true, Some("1")));
+        assert!(!should_keep_recordings_for_build(true, None));
+        assert!(!should_keep_recordings_for_build(true, Some("0")));
+    }
 }

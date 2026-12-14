@@ -1,4 +1,5 @@
 import React from "react";
+import { isSarvamOnlyEvalEnabled } from "../utils/cloudAsr.js";
 import {
   DwaniLogo,
   HomeIcon,
@@ -93,10 +94,12 @@ export default function Sidebar({
         )}
         <div className="prototype-badge">
           <span className="prototype-dot" aria-hidden="true" />
-          <span>Local Voice-to-Text</span>
+          <span>{isSarvamOnlyEvalEnabled() ? "Sarvam AI Only" : "Local Voice-to-Text"}</span>
         </div>
         <p className="sidebar-footer-note">
-          CPAL audio capture + local whisper.cpp CPU transcription.
+          {isSarvamOnlyEvalEnabled()
+            ? "CPAL audio capture + Sarvam AI backend routing."
+            : "CPAL audio capture + local whisper.cpp CPU transcription."}
         </p>
       </div>
     </aside>

@@ -1,0 +1,28 @@
+{
+  "languages": [
+    "English",
+    "Telugu",
+    "Hindi",
+    "Tamil",
+    "Kannada",
+    "Malayalam",
+    "Tenglish",
+    "Hinglish",
+    "Tanglish",
+    "Kanglish",
+    "Malayamish"
+  ],
+  "sample_texts": {
+    "English": "I will attend the project meeting tomorrow morning.",
+    "Telugu": "నేను రేపు ఉదయం ప్రాజెక్ట్ మీటింగ్‌కు హాజరవుతాను.",
+    "Hindi": "मैं कल सुबह प्रोजेक्ट मीटिंग में शामिल होऊँगा।",
+    "Tamil": "நான் நாளை காலை திட்ட கூட்டத்தில் கலந்து கொள்வேன்.",
+    "Kannada": "ನಾನು ನಾಳೆ ಬೆಳಿಗ್ಗೆ ಪ್ರಾಜೆಕ್ಟ್ ಸಭೆಯಲ್ಲಿ ಭಾಗವಹಿಸುತ್ತೇನೆ.",
+    "Malayalam": "ഞാൻ നാളെ രാവിലെ പ്രോജക്ട് മീറ്റിംഗിൽ പങ്കെടുക്കും.",
+    "Tenglish": "Nenu repu morning project meeting ki velthanu.",
+    "Hinglish": "Main kal subah project meeting mein jaunga.",
+    "Tanglish": "Naan naalai morning project meeting ku poven.",
+    "Kanglish": "Naanu naale beligge project meeting ge hoguttene.",
+    "Malayamish": "Njan naale ravile project meeting il pokum."
+  }
+}

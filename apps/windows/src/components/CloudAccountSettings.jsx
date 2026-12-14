@@ -8,12 +8,12 @@ import {
   updateCloudAudioConsent,
 } from "../services/cloudApi";
 
-const DISCLOSURE_VERSION = "dwani-cloud-audio-v1";
+const DISCLOSURE_VERSION = "dwani-cloud-text-processing-v2";
 
-export function CloudAccountSettings() {
+export function CloudAccountSettings({ cloudAiEnabled = false, onConsentChange }) {
   const [account, setAccount] = useState(null);
   const [usage, setUsage] = useState(null);
-  const [consent, setConsent] = useState({ accepted: false });
+  const [consent, setConsent] = useState({ accepted: Boolean(cloudAiEnabled) });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -44,6 +44,7 @@ export function CloudAccountSettings() {
         if (!active) return;
         setUsage(data.usage);
         setConsent(data.consent);
+        onConsentChange?.(Boolean(data.consent?.accepted));
         setError("");
       } catch (err) {
         if (active) {
@@ -69,7 +70,12 @@ export function CloudAccountSettings() {
       const data = await getCloudAccountData();
       setUsage(data.usage);
       setConsent(data.consent);
-      setNotice("Signed in. Your cloud audio consent is currently off.");
+      onConsentChange?.(Boolean(data.consent?.accepted));
+      setNotice(
+        data.consent?.accepted
+          ? "Signed in. Cloud AI processing consent is active."
+          : "Signed in. Your cloud audio consent is currently off.",
+      );
     } catch (err) {
       setError(err.message || "Unable to sign in.");
     } finally {
@@ -85,6 +91,7 @@ export function CloudAccountSettings() {
       setAccount(null);
       setUsage(null);
       setConsent({ accepted: false });
+      onConsentChange?.(false);
       setNotice("Signed out of Dwani Cloud.");
     } catch (err) {
       setError(err.message || "Unable to sign out.");
@@ -100,9 +107,10 @@ export function CloudAccountSettings() {
     try {
       const updated = await updateCloudAudioConsent(accepted, DISCLOSURE_VERSION);
       setConsent(updated);
+      onConsentChange?.(Boolean(updated?.accepted));
       setNotice(accepted
-        ? "Cloud audio consent enabled. Audio is still not uploaded unless cloud transcription is separately enabled."
-        : "Cloud audio consent revoked.");
+        ? "Cloud AI processing consent enabled. Audio is not uploaded unless you explicitly choose cloud transcription; transcript text may be sent for cleanup or translation."
+        : "Cloud AI processing consent revoked.");
     } catch (err) {
       setError(err.message || "Unable to update privacy consent.");
     } finally {
@@ -146,12 +154,12 @@ export function CloudAccountSettings() {
 
           <div className="setting-row">
             <div>
-              <div className="setting-title">Cloud audio processing consent</div>
+              <div className="setting-title">Cloud AI processing consent</div>
               <div className="setting-desc">
-                If enabled, you authorize Dwani to send recorded audio to its cloud transcription service when you explicitly choose cloud transcription. Audio is processed by the configured provider; do not enable this unless you agree.
+                If enabled, you authorize Dwani to send recorded audio to cloud transcription when you explicitly choose it, and to send the resulting transcript text to Dwani Cloud AI for cleanup or translation when you use those features. Text tasks are sent only while signed in and consent is active.
               </div>
               <div className="setting-desc">
-                Dwani does not save raw audio or transcripts in its Appwrite database. Provider-side handling is subject to the provider's terms and retention settings.
+                Dwani does not save raw audio or transcript text in its Appwrite database. Processing providers may handle submitted content under their own terms and retention settings. Do not enable cloud processing unless you agree.
               </div>
             </div>
             <span className={consent.accepted ? "status-chip-success" : "status-chip-muted"}>
@@ -160,7 +168,7 @@ export function CloudAccountSettings() {
           </div>
           <div className="my-languages-footer">
             <button className="action-btn" type="button" disabled={busy || consent.accepted} onClick={() => handleConsent(true)}>
-              I agree — enable cloud audio
+              I agree — enable cloud AI processing
             </button>
             <button className="secondary-btn" type="button" disabled={busy || !consent.accepted} onClick={() => handleConsent(false)}>
               Revoke consent

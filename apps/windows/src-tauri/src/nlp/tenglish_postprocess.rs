@@ -10,8 +10,9 @@ const TELUGU_ROMAN_SUFFIXES: &[&str] = &["tho", "ki", "ku", "lo", "ni", "nu", "t
 /// English stems that may take an attached Telugu postposition in Romanized Tenglish.
 /// Values hold the canonical casing to emit when split or matched standalone.
 const ENGLISH_STEM_ALLOWLIST: &[(&str, &str)] = &[
-    ("api", "API"),
+    ("account", "account"),
     ("android", "Android"),
+    ("api", "API"),
     ("application", "application"),
     ("audio", "audio"),
     ("backend", "backend"),
@@ -19,20 +20,27 @@ const ENGLISH_STEM_ALLOWLIST: &[(&str, &str)] = &[
     ("cache", "cache"),
     ("cinema", "cinema"),
     ("client", "client"),
+    ("college", "college"),
+    ("company", "company"),
     ("computer", "computer"),
     ("container", "container"),
     ("database", "database"),
     ("demo", "demo"),
+    ("developer", "developer"),
     ("docker", "Docker"),
+    ("document", "document"),
     ("dwani", "Dwani"),
     ("email", "email"),
     ("endpoint", "endpoint"),
+    ("engineer", "engineer"),
     ("english", "English"),
+    ("exam", "exam"),
     ("feature", "feature"),
     ("file", "file"),
     ("folder", "folder"),
     ("frontend", "frontend"),
     ("indicconformer", "IndicConformer"),
+    ("interview", "interview"),
     ("keyboard", "keyboard"),
     ("laptop", "laptop"),
     ("manager", "manager"),
@@ -42,19 +50,23 @@ const ENGLISH_STEM_ALLOWLIST: &[(&str, &str)] = &[
     ("morning", "morning"),
     ("movie", "movie"),
     ("office", "office"),
+    ("payment", "payment"),
     ("phone", "phone"),
     ("pipeline", "pipeline"),
     ("platform", "platform"),
     ("project", "project"),
     ("react", "React"),
     ("recording", "recording"),
+    ("report", "report"),
     ("rust", "Rust"),
+    ("school", "school"),
     ("script", "script"),
     ("segment", "segment"),
     ("server", "server"),
     ("shortcut", "shortcut"),
     ("silero", "Silero"),
     ("slides", "slides"),
+    ("software", "software"),
     ("sprint", "sprint"),
     ("staging", "staging"),
     ("startup", "startup"),
@@ -63,7 +75,9 @@ const ENGLISH_STEM_ALLOWLIST: &[(&str, &str)] = &[
     ("telugu", "Telugu"),
     ("testing", "testing"),
     ("ticket", "ticket"),
+    ("today", "today"),
     ("token", "token"),
+    ("tomorrow", "tomorrow"),
     ("transcript", "transcript"),
     ("user", "user"),
     ("vad", "VAD"),
@@ -72,6 +86,7 @@ const ENGLISH_STEM_ALLOWLIST: &[(&str, &str)] = &[
     ("whisper", "Whisper"),
     ("windows", "Windows"),
     ("work", "work"),
+    ("yesterday", "yesterday"),
 ];
 
 /// Native English words ending in `-ki`, `-ku`, `-lo`, `-ni`, `-nu`, `-to`, `-tho`
@@ -129,6 +144,27 @@ fn transform_core(core: &str) -> Option<String> {
         || PROTECTED_TELUGU_WORDS.contains(&lower.as_str())
     {
         return None;
+    }
+
+    // Normalize unambiguous phonetic ASR loanwords without altering genuine Telugu words.
+    const PHONETIC_LOANWORD_MAP: &[(&str, &str)] = &[
+        ("aaphees", "office"),
+        ("aapheesu", "office"),
+        ("aapheesuki", "office ki"),
+        ("aaphis", "office"),
+        ("kaalej", "college"),
+        ("kaalejee", "college"),
+        ("kaalejeeki", "college ki"),
+        ("egjaam", "exam"),
+        ("egzam", "exam"),
+        ("meeteeng", "meeting"),
+        ("lyaaptaap", "laptop"),
+        ("praajekt", "project"),
+        ("riport", "report"),
+        ("skool", "school"),
+    ];
+    if let Some((_, fixed)) = PHONETIC_LOANWORD_MAP.iter().find(|(src, _)| *src == lower.as_str()) {
+        return Some((*fixed).to_string());
     }
 
     // Canonicalize exact allowlisted technical/product words when standalone.
@@ -270,5 +306,29 @@ mod tests {
             let twice = normalize_tenglish_roman(&once);
             assert_eq!(once, twice);
         }
+    }
+
+    #[test]
+    fn normalizes_unambiguous_phonetic_loanwords_without_dropping_words() {
+        assert_eq!(
+            normalize_tenglish_roman("nenu repu kaalejeeki veltaanu."),
+            "nenu repu college ki veltaanu."
+        );
+        assert_eq!(
+            normalize_tenglish_roman("nenu repu aaphees ki veltaanu."),
+            "nenu repu office ki veltaanu."
+        );
+        assert_eq!(
+            normalize_tenglish_roman("naaku repu egjaam undi."),
+            "naaku repu exam undi."
+        );
+        assert_eq!(
+            normalize_tenglish_roman("nenu tumaaro aaphees ki veltaanu."),
+            "nenu tumaaro office ki veltaanu."
+        );
+        assert_eq!(
+            normalize_tenglish_roman("collegeki schoollo examki"),
+            "college ki school lo exam ki"
+        );
     }
 }

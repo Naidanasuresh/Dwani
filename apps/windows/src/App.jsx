@@ -13,6 +13,7 @@ import {
 } from "./components/SecondaryViews";
 import {
   cancelRecording,
+  cleanupRecordingWav,
   emitHudState,
   formatAudioError,
   getHotkeyStatus,
@@ -26,6 +27,7 @@ import {
   onHudAction,
   onRecordingError,
   playFeedbackSound,
+  readRecordingWavBytes,
   reprocessTranscript,
   setHudVisible,
   setTranslationSession as updateTranslationSession,
@@ -33,12 +35,26 @@ import {
   stopRecording,
   transcribeRecording,
 } from "./services/audioService";
+import { FRONTEND_BUILD_ID, runCloudTextTask, transcribeCloudAudio, translateCloudText } from "./services/cloudApi";
+import { isCodeMixedMode, isSarvamOnlyEvalEnabled, transcribeWithCodeMixedCloud } from "./utils/cloudAsr";
+import { applyCloudTextTaskForResult, resolvePostTaskNotices } from "./utils/cloudTextTask";
+import {
+  loadCloudPreferences,
+  reconcileTargetAndScript,
+  resolveScriptChange,
+  saveCloudAiEnabled,
+  saveProcessingMode,
+  saveTranslationScript,
+  saveTranslationTarget,
+} from "./utils/cloudPreferences";
 import "./App.css";
 
 function App() {
   const isDesktopApp = isTauriRuntime();
   const [activeNav, setActiveNav] = useState("home");
   const [dictationState, setDictationState] = useState("idle");
+  const [processingPhase, setProcessingPhase] = useState("idle");
+  const recordingStartPerfRef = useRef(null);
   const [languagePrefs, setLanguagePrefs] = useState(() => {
     try {
       return loadLanguagePreferences(window.localStorage);
@@ -48,13 +64,53 @@ function App() {
   });
   const language = languagePrefs.effectiveLanguage;
   const { autoDetectEnabled, manualLanguage, myLanguages } = languagePrefs;
-  const [processingMode, setProcessingMode] = useState("auto");
-  const [translationTarget, setTranslationTarget] = useState("Telugu");
+  const [cloudAiEnabled, setCloudAiEnabled] = useState(() => {
+    try {
+      return loadCloudPreferences(window.localStorage).cloudAiEnabled;
+    } catch {
+      return false;
+    }
+  });
+  const [processingMode, setProcessingMode] = useState(() => {
+    try {
+      return loadCloudPreferences(window.localStorage).processingMode;
+    } catch {
+      return "auto";
+    }
+  });
+  const [translationTarget, setTranslationTarget] = useState(() => {
+    try {
+      return loadCloudPreferences(window.localStorage).translationTarget;
+    } catch {
+      return "Telugu";
+    }
+  });
+  const [translationScript, setTranslationScript] = useState(() => {
+    try {
+      return loadCloudPreferences(window.localStorage).translationScript;
+    } catch {
+      return "native";
+    }
+  });
+  useEffect(() => {
+    const reconciled = reconcileTargetAndScript(translationTarget, translationScript);
+    if (
+      reconciled.translationTarget !== translationTarget ||
+      reconciled.translationScript !== translationScript
+    ) {
+      const storage = typeof window !== "undefined" ? window.localStorage : null;
+      saveTranslationTarget(storage, reconciled.translationTarget);
+      saveTranslationScript(storage, reconciled.translationScript);
+      setTranslationTarget(reconciled.translationTarget);
+      setTranslationScript(reconciled.translationScript);
+    }
+  }, [translationTarget, translationScript]);
   const [translationSession, setTranslationSession] = useState({
     active: false,
     targetLanguage: null,
   });
   const [translationNotice, setTranslationNotice] = useState(null);
+  const [vttDiagnostics, setVttDiagnostics] = useState(null);
 
   const [showWidget, setShowWidget] = useState(true);
   const [widgetPosition, setWidgetPosition] = useState(null);
@@ -296,12 +352,15 @@ function App() {
     setCopiedBanner(false);
     setInsertionNotice(null);
     setLastFailedAudio(null);
+    setTranscriptionMeta(null);
     setAudioLevel(0);
 
     try {
       const started = await startRecording(selectedDevice || null);
+      recordingStartPerfRef.current = performance.now();
       setRecordingMeta(started);
       setDictationState("recording");
+      setProcessingPhase("recording");
       playFeedbackSound("start", { enabled: soundEnabled, volume: soundVolume }).catch(() => {});
       syncHud({ phase: "recording", language });
     } catch (err) {
@@ -322,57 +381,148 @@ function App() {
     inFlightRef.current = true;
     setIsBusy(true);
     setDictationState("processing");
+    const useCloudSarvam = isSarvamOnlyEvalEnabled() || isCodeMixedMode(language);
+    setProcessingPhase(useCloudSarvam ? "waiting_for_sarvam" : "processing_response");
 
     let stoppedAudio = null;
     try {
       const uiStarted = performance.now();
+      const recordingDurationMs =
+        recordingStartPerfRef.current != null
+          ? Math.round(uiStarted - recordingStartPerfRef.current)
+          : null;
+      recordingStartPerfRef.current = null;
       const audioResult = await stopRecording();
       stoppedAudio = audioResult;
       setRecordingMeta(null);
       setAudioLevel(0);
       playFeedbackSound("stop", { enabled: soundEnabled, volume: soundVolume }).catch(() => {});
-      syncHud({ phase: "processing", message: "Processing your speech…" });
+      syncHud({
+        phase: "processing",
+        message: useCloudSarvam ? "Waiting for Sarvam Saaras v4…" : "Processing your speech…",
+      });
 
-      const sttResult = await transcribeRecording(
-        audioResult.filePath,
+      const sttResult = await transcribeWithCodeMixedCloud({
+        filePath: audioResult.filePath,
         language,
         processingMode,
-        processingMode === "translate" ? translationTarget : null,
-        myLanguages,
-      );
+        translationTarget: processingMode === "translate" ? translationTarget : null,
+        targetScript: processingMode === "translate" ? translationScript : null,
+        preferredLanguages: myLanguages,
+        readWavBytes: readRecordingWavBytes,
+        cleanupWav: cleanupRecordingWav,
+        transcribeCloud: transcribeCloudAudio,
+        reprocess: reprocessTranscript,
+        transcribeLocal: transcribeRecording,
+      });
+      if (processingMode === "translate" || sttResult.intent?.type === "translate_once") {
+        setProcessingPhase("translating");
+      } else {
+        setProcessingPhase("processing_response");
+      }
+      const cloudTaskResult = await applyCloudTextTaskForResult({
+        sttResult,
+        processingMode,
+        translationTarget,
+        targetScript: translationScript,
+        language,
+        audioDurationMs: audioResult.durationMs,
+        idempotencyKey: audioResult.filePath,
+        runTask: runCloudTextTask,
+        translateTask: translateCloudText,
+      });
+      const { finalText } = cloudTaskResult;
+      const notices = resolvePostTaskNotices({ sttResult, cloudTaskResult });
       setLastFailedAudio(null);
-      const uiEndToEndMs = Math.round(performance.now() - uiStarted);
-      setRawTranscript(sttResult.rawText ?? sttResult.text ?? "");
-      setTranscriptText(sttResult.text || "");
+      const totalElapsedMs = Math.round(performance.now() - uiStarted);
+      const authoritativeAudioMs = audioResult.durationMs ?? sttResult.audioDurationMs ?? null;
+      const asrLatMs = sttResult.sarvamApiLatencyMs ?? sttResult.backendProcessingMs ?? sttResult.processingMs ?? null;
+      const realTimeFactor =
+        authoritativeAudioMs && authoritativeAudioMs > 0 && asrLatMs != null
+          ? Number((asrLatMs / authoritativeAudioMs).toFixed(2))
+          : null;
+      setRawTranscript(sttResult.rawText ?? finalText ?? "");
+      setTranscriptText(finalText || "");
+      setTranslationNotice(notices.translationNotice);
       setCleanupStatus(sttResult.cleanupStatus || null);
       setCleanupProvider(sttResult.cleanupProvider || null);
-      setCleanupNotice(sttResult.cleanupNotice || null);
+      setCleanupNotice(notices.cleanupNotice);
+      if (import.meta.env.DEV) {
+        setVttDiagnostics({
+          ...cloudTaskResult.diagnostics,
+          runtimeIdentity: {
+            frontendBuildId: FRONTEND_BUILD_ID,
+            backendBuildId: sttResult.backendBuildId || "unknown (stale backend?)",
+            conversionRouterVersion: sttResult.conversionRouterVersion || "unknown",
+            apiPid: sttResult.apiPid ?? null,
+            conversionRule: sttResult.conversionRule || null,
+            operationsExecuted: sttResult.operationsExecuted || null,
+            outputMode: sttResult.outputMode || null,
+            resolvedTargetScript: sttResult.targetScript || translationScript,
+          },
+          audioInput: {
+            durationMs: audioResult.durationMs ?? null,
+          },
+          outputValidation: {
+            status: cloudTaskResult.diagnostics.transliteration?.executed
+              ? cloudTaskResult.diagnostics.transliteration.validationStatus
+              : cloudTaskResult.diagnostics.translation?.executed
+                ? cloudTaskResult.diagnostics.translation.validationStatus
+                : sttResult.validationStatus || "Not executed",
+          },
+          finalResult: {
+            finalOutputSource: cloudTaskResult.finalOutputSource || sttResult.finalOutputSource || "fallback",
+            rustReprocessApplied: Boolean(sttResult.rustReprocessApplied),
+            cloudTaskApplied: cloudTaskResult.cloudTaskApplied,
+            originalPreserved: (finalText || "") === (sttResult.rawText ?? sttResult.text ?? ""),
+            displayedTranslationNotice: notices.translationNotice,
+            displayedCleanupNotice: notices.cleanupNotice,
+          },
+          devLocalOnly: {
+            rawAsrTranscript: sttResult.rawText ?? "",
+            normalizedRustText: sttResult.text ?? "",
+            extractedSourceText: sttResult.intent?.source_text ?? "",
+            finalUiText: finalText || "",
+          },
+        });
+      }
       if (sttResult.translationSession) {
         setTranslationSession(sttResult.translationSession);
       }
-      setTranslationNotice(
-        sttResult.translationStatus === "unavailable"
-          ? sttResult.translationError
-          : null,
-      );
+
       setTranscriptionMeta({
         selectedLanguage: sttResult.selectedLanguage,
         whisperLanguage: sttResult.whisperLanguage,
         detectedLanguage: sttResult.detectedLanguage,
         provider: sttResult.provider,
+        asrModel: sttResult.asrModel ?? null,
+        isCloudProvider: Boolean(
+          sttResult.isCloudProvider ||
+            ["sarvam", "sarvam_tenglish", "sarvam_saaras_v4"].includes(sttResult.provider)
+        ),
         processingMs: sttResult.processingMs,
+        sarvamApiLatencyMs: sttResult.sarvamApiLatencyMs ?? null,
+        backendProcessingMs: sttResult.backendProcessingMs ?? null,
+        audioUploadMs: sttResult.audioUploadMs ?? null,
+        translationLatencyMs: cloudTaskResult.diagnostics?.translation?.latencyMs ?? null,
+        cleanupLatencyMs: sttResult.postprocessMs ?? null,
         vadMs: sttResult.vadMs ?? 0,
         postprocessMs: sttResult.postprocessMs ?? 0,
-        endToEndMs: sttResult.endToEndMs ?? uiEndToEndMs,
-        uiEndToEndMs,
-        durationMs: audioResult.durationMs,
+        endToEndMs: totalElapsedMs,
+        totalElapsedMs,
+        uiEndToEndMs: totalElapsedMs,
+        durationMs: authoritativeAudioMs,
+        audioDurationMs: authoritativeAudioMs,
+        recordingDurationMs,
+        realTimeFactor,
       });
       setDictationState("completed");
+      setProcessingPhase("completed");
       let ins = null;
-      if (sttResult.text && sttResult.text.trim()) {
+      if (finalText && finalText.trim()) {
         try {
           ins = await insertTextAtFocus({
-            text: sttResult.text,
+            text: finalText,
             sessionKey: audioResult.filePath,
             autoInsert,
             clipboardFallback,
@@ -415,6 +565,7 @@ function App() {
     myLanguages,
     processingMode,
     translationTarget,
+    translationScript,
     autoInsert,
     clipboardFallback,
     soundEnabled,
@@ -432,36 +583,109 @@ function App() {
 
     try {
       const uiStarted = performance.now();
-      const sttResult = await transcribeRecording(
-        lastFailedAudio.filePath,
+      const sttResult = await transcribeWithCodeMixedCloud({
+        filePath: lastFailedAudio.filePath,
         language,
         processingMode,
-        processingMode === "translate" ? translationTarget : null,
-        myLanguages,
-      );
+        translationTarget: processingMode === "translate" ? translationTarget : null,
+        targetScript: processingMode === "translate" ? translationScript : null,
+        preferredLanguages: myLanguages,
+        readWavBytes: readRecordingWavBytes,
+        cleanupWav: cleanupRecordingWav,
+        transcribeCloud: transcribeCloudAudio,
+        reprocess: reprocessTranscript,
+        transcribeLocal: transcribeRecording,
+      });
+      const cloudTaskResult = await applyCloudTextTaskForResult({
+        sttResult,
+        processingMode,
+        translationTarget,
+        targetScript: translationScript,
+        language,
+        audioDurationMs: lastFailedAudio.durationMs,
+        idempotencyKey: lastFailedAudio.filePath,
+        runTask: runCloudTextTask,
+        translateTask: translateCloudText,
+      });
+      const { finalText } = cloudTaskResult;
+      const notices = resolvePostTaskNotices({ sttResult, cloudTaskResult });
       const uiEndToEndMs = Math.round(performance.now() - uiStarted);
-      setRawTranscript(sttResult.rawText ?? sttResult.text ?? "");
-      setTranscriptText(sttResult.text || "");
+      setRawTranscript(sttResult.rawText ?? finalText ?? "");
+      setTranscriptText(finalText || "");
+      setTranslationNotice(notices.translationNotice);
+      setCleanupNotice(notices.cleanupNotice);
+      if (import.meta.env.DEV) {
+        setVttDiagnostics({
+          ...cloudTaskResult.diagnostics,
+          runtimeIdentity: {
+            frontendBuildId: FRONTEND_BUILD_ID,
+            backendBuildId: sttResult.backendBuildId || "unknown (stale backend?)",
+            conversionRouterVersion: sttResult.conversionRouterVersion || "unknown",
+            apiPid: sttResult.apiPid ?? null,
+            conversionRule: sttResult.conversionRule || null,
+            operationsExecuted: sttResult.operationsExecuted || null,
+            outputMode: sttResult.outputMode || null,
+            resolvedTargetScript: sttResult.targetScript || translationScript,
+          },
+          audioInput: {
+            durationMs: lastFailedAudio.durationMs ?? null,
+          },
+          outputValidation: {
+            status: cloudTaskResult.diagnostics.transliteration?.executed
+              ? cloudTaskResult.diagnostics.transliteration.validationStatus
+              : cloudTaskResult.diagnostics.translation?.executed
+                ? cloudTaskResult.diagnostics.translation.validationStatus
+                : sttResult.validationStatus || "Not executed",
+          },
+          finalResult: {
+            finalOutputSource: cloudTaskResult.finalOutputSource || sttResult.finalOutputSource || "fallback",
+            rustReprocessApplied: Boolean(sttResult.rustReprocessApplied),
+            cloudTaskApplied: cloudTaskResult.cloudTaskApplied,
+            originalPreserved: (finalText || "") === (sttResult.rawText ?? sttResult.text ?? ""),
+            displayedTranslationNotice: notices.translationNotice,
+            displayedCleanupNotice: notices.cleanupNotice,
+          },
+          devLocalOnly: {
+            rawAsrTranscript: sttResult.rawText ?? "",
+            normalizedRustText: sttResult.text ?? "",
+            extractedSourceText: sttResult.intent?.source_text ?? "",
+            finalUiText: finalText || "",
+          },
+        });
+      }
       setTranscriptionMeta({
         selectedLanguage: sttResult.selectedLanguage,
         whisperLanguage: sttResult.whisperLanguage,
         detectedLanguage: sttResult.detectedLanguage,
         provider: sttResult.provider,
+        asrModel: sttResult.asrModel ?? null,
+        isCloudProvider: Boolean(
+          sttResult.isCloudProvider ||
+            ["sarvam", "sarvam_tenglish", "sarvam_saaras_v4"].includes(sttResult.provider)
+        ),
         processingMs: sttResult.processingMs,
+        sarvamApiLatencyMs: sttResult.sarvamApiLatencyMs ?? null,
+        backendProcessingMs: sttResult.backendProcessingMs ?? null,
+        audioUploadMs: sttResult.audioUploadMs ?? null,
+        translationLatencyMs: cloudTaskResult.diagnostics?.translation?.latencyMs ?? null,
+        cleanupLatencyMs: sttResult.postprocessMs ?? null,
         vadMs: sttResult.vadMs ?? 0,
         postprocessMs: sttResult.postprocessMs ?? 0,
-        endToEndMs: sttResult.endToEndMs ?? uiEndToEndMs,
+        endToEndMs: uiEndToEndMs,
+        totalElapsedMs: uiEndToEndMs,
         uiEndToEndMs,
         durationMs: lastFailedAudio.durationMs,
+        audioDurationMs: lastFailedAudio.durationMs,
       });
       setDictationState("completed");
+      setProcessingPhase("completed");
       const failedPath = lastFailedAudio.filePath;
       setLastFailedAudio(null);
       let ins = null;
-      if (sttResult.text && sttResult.text.trim()) {
+      if (finalText && finalText.trim()) {
         try {
           ins = await insertTextAtFocus({
-            text: sttResult.text,
+            text: finalText,
             sessionKey: failedPath,
             autoInsert,
             clipboardFallback,
@@ -500,6 +724,7 @@ function App() {
     myLanguages,
     processingMode,
     translationTarget,
+    translationScript,
     autoInsert,
     clipboardFallback,
     soundEnabled,
@@ -633,16 +858,128 @@ function App() {
     [dictationState, isBusy, handleSaveLanguagePreferences, manualLanguage, myLanguages],
   );
 
+  const handleCloudConsentChange = useCallback((accepted) => {
+    const normalized = Boolean(accepted);
+    setCloudAiEnabled(normalized);
+    try {
+      saveCloudAiEnabled(window.localStorage, normalized);
+    } catch {
+      // Ignore storage errors.
+    }
+  }, []);
+
+  const handleChangeTranslationTarget = useCallback(
+    async (nextTarget) => {
+      const storage = typeof window !== "undefined" ? window.localStorage : null;
+      const { translationTarget: nextResolvedTarget, translationScript: nextResolvedScript } =
+        reconcileTargetAndScript(nextTarget, "native");
+      const savedTarget = saveTranslationTarget(storage, nextResolvedTarget);
+      const savedScript = saveTranslationScript(storage, nextResolvedScript);
+      setTranslationTarget(savedTarget);
+      setTranslationScript(savedScript);
+      if (!isDesktopApp || !rawTranscript || processingMode !== "translate") return;
+      try {
+        const cloudRes = await translateCloudText({
+          text: rawTranscript,
+          sourceLanguage: transcriptionMeta?.detectedLanguage || language || "auto",
+          targetLanguage: savedTarget,
+          targetScript: savedScript,
+        });
+        if (cloudRes?.text) {
+          setTranscriptText(cloudRes.text);
+          setTranslationNotice(null);
+          setCleanupNotice(null);
+        } else {
+          setTranslationNotice(
+            cloudAiEnabled
+              ? "Cloud AI is enabled, but your cloud session or consent is inactive. Sign in and verify consent in Settings."
+              : "Sign in and enable Cloud AI processing consent in Settings to translate.",
+          );
+        }
+      } catch (err) {
+        setTranslationNotice(
+          "Cloud translation unavailable; kept the original transcript. " + (err.message || ""),
+        );
+      }
+    },
+    [isDesktopApp, rawTranscript, processingMode, transcriptionMeta, language, cloudAiEnabled],
+  );
+
+  const handleChangeTranslationScript = useCallback(
+    async (nextScript) => {
+      const storage = typeof window !== "undefined" ? window.localStorage : null;
+      const { translationTarget: nextResolvedTarget, translationScript: nextResolvedScript } =
+        resolveScriptChange(translationTarget, nextScript);
+      const savedTarget = saveTranslationTarget(storage, nextResolvedTarget);
+      const savedScript = saveTranslationScript(storage, nextResolvedScript);
+      setTranslationTarget(savedTarget);
+      setTranslationScript(savedScript);
+      if (!isDesktopApp || !rawTranscript || processingMode !== "translate") return;
+      try {
+        const cloudRes = await translateCloudText({
+          text: rawTranscript,
+          sourceLanguage: transcriptionMeta?.detectedLanguage || language || "auto",
+          targetLanguage: savedTarget,
+          targetScript: savedScript,
+        });
+        if (cloudRes?.text) {
+          setTranscriptText(cloudRes.text);
+          setTranslationNotice(null);
+          setCleanupNotice(null);
+        } else {
+          setTranslationNotice(
+            cloudAiEnabled
+              ? "Cloud AI is enabled, but your cloud session or consent is inactive. Sign in and verify consent in Settings."
+              : "Sign in and enable Cloud AI processing consent in Settings to translate.",
+          );
+        }
+      } catch (err) {
+        setTranslationNotice(
+          "Cloud translation unavailable; kept the original transcript. " + (err.message || ""),
+        );
+      }
+    },
+    [isDesktopApp, rawTranscript, processingMode, transcriptionMeta, language, translationTarget, cloudAiEnabled],
+  );
+
   const handleChangeProcessingMode = useCallback(
     async (nextMode) => {
-      setProcessingMode(nextMode);
+      const savedMode = saveProcessingMode(
+        typeof window !== "undefined" ? window.localStorage : null,
+        nextMode,
+      );
+      setProcessingMode(savedMode);
       if (!isDesktopApp || !rawTranscript) return;
+      if (savedMode === "translate") {
+        try {
+          const cloudRes = await translateCloudText({
+            text: rawTranscript,
+            sourceLanguage: transcriptionMeta?.detectedLanguage || language || "auto",
+            targetLanguage: translationTarget,
+            targetScript: translationScript,
+          });
+          if (cloudRes?.text) {
+            setTranscriptText(cloudRes.text);
+            setTranslationNotice(null);
+            setCleanupNotice(null);
+          } else {
+            setTranslationNotice(
+              cloudAiEnabled
+                ? "Cloud AI is enabled, but your cloud session or consent is inactive. Sign in and verify consent in Settings."
+                : "Sign in and enable Cloud AI processing consent in Settings to translate.",
+            );
+          }
+        } catch (err) {
+          setTranslationNotice("Cloud translation unavailable; kept the original transcript. " + (err.message || ""));
+        }
+        return;
+      }
       try {
         const res = await reprocessTranscript({
           rawText: rawTranscript,
           language,
           processingMode: nextMode,
-          translationTarget: nextMode === "translate" ? translationTarget : null,
+          translationTarget: null,
         });
         if (res) {
           setTranscriptText(res.processedText || "");
@@ -650,15 +987,13 @@ function App() {
           setCleanupProvider(res.cleanupProvider || null);
           setCleanupNotice(res.cleanupNotice || null);
           setTranslationSession(res.translationSession);
-          setTranslationNotice(
-            res.translationStatus === "unavailable" ? res.translationError : null,
-          );
+          setTranslationNotice(null);
         }
       } catch {
         // Ignore transient reprocess errors.
       }
     },
-    [isDesktopApp, rawTranscript, language, translationTarget],
+    [isDesktopApp, rawTranscript, language, translationTarget, transcriptionMeta],
   );
 
   const handleDisableTranslationSession = useCallback(async () => {
@@ -671,6 +1006,50 @@ function App() {
       // Ignore.
     }
   }, [isDesktopApp]);
+
+  const handleRetryTranslation = useCallback(async () => {
+    if (!rawTranscript.trim() || inFlightRef.current) return;
+    inFlightRef.current = true;
+    setIsBusy(true);
+    try {
+      const target = translationSession?.active && translationSession?.targetLanguage
+        ? translationSession.targetLanguage
+        : translationTarget;
+      const res = await translateCloudText({
+        text: rawTranscript,
+        sourceLanguage: transcriptionMeta?.detectedLanguage || language || "auto",
+        targetLanguage: target,
+        targetScript: translationScript,
+      });
+      if (res?.text) {
+        setTranscriptText(res.text);
+        setTranslationNotice(null);
+        setCleanupNotice(null);
+      } else {
+        setTranslationNotice("Sign in and enable Cloud AI processing consent in Settings to translate.");
+      }
+    } catch (err) {
+      setTranslationNotice("Cloud translation unavailable; kept the original transcript. " + (err.message || ""));
+    } finally {
+      inFlightRef.current = false;
+      setIsBusy(false);
+    }
+  }, [rawTranscript, translationSession, translationTarget, translationScript, transcriptionMeta, language]);
+
+  const handleInsertTranscript = useCallback(async () => {
+    if (!isDesktopApp || !transcriptText.trim() || inFlightRef.current) return;
+    try {
+      const ins = await insertTextAtFocus({
+        text: transcriptText,
+        sessionKey: `manual-${Date.now()}`,
+        autoInsert: true,
+        clipboardFallback,
+      });
+      setInsertionNotice(ins);
+    } catch {
+      // Keep transcript available for Copy Text.
+    }
+  }, [isDesktopApp, transcriptText, clipboardFallback]);
 
   const handleCopyTranscript = useCallback(async () => {
     if (!transcriptText.trim()) return;
@@ -748,6 +1127,7 @@ function App() {
             <HomeView
               isDesktopApp={isDesktopApp}
               dictationState={dictationState}
+              processingPhase={processingPhase}
               isBusy={isBusy}
               audioLevel={audioLevel}
               devices={devices}
@@ -789,10 +1169,15 @@ function App() {
               processingMode={processingMode}
               onChangeProcessingMode={handleChangeProcessingMode}
               translationTarget={translationTarget}
-              onChangeTranslationTarget={setTranslationTarget}
+              onChangeTranslationTarget={handleChangeTranslationTarget}
+              translationScript={translationScript}
+              onChangeTranslationScript={handleChangeTranslationScript}
               translationSession={translationSession}
               onDisableTranslationSession={handleDisableTranslationSession}
               translationNotice={translationNotice}
+              vttDiagnostics={import.meta.env.DEV ? vttDiagnostics : null}
+              onRetryTranslation={handleRetryTranslation}
+              onInsertTranscript={handleInsertTranscript}
               showWidget={showWidget}
               onToggleWidget={() => setShowWidget((v) => !v)}
             />
@@ -807,6 +1192,8 @@ function App() {
               manualLanguage={manualLanguage}
               myLanguages={myLanguages}
               onSaveLanguagePreferences={handleSaveLanguagePreferences}
+              cloudAiEnabled={cloudAiEnabled}
+              onCloudConsentChange={handleCloudConsentChange}
               autoInsert={autoInsert}
               onToggleAutoInsert={handleToggleAutoInsert}
               clipboardFallback={clipboardFallback}

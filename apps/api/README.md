@@ -106,3 +106,40 @@ In Appwrite Console, add the desktop WebView origins as Web platforms for the `d
 The FastAPI service allows only the configured desktop origins through `DWANI_CORS_ORIGINS`. Its default allow-list is `http://localhost:1420,http://tauri.localhost,http://localhost`; override it with a comma-separated list for deployment. Authentication uses a short-lived user JWT in the Authorization header, not cookies.
 
 The Settings screen supports Appwrite sign-in, usage lookup, explicit versioned consent grant and consent revocation. It does not upload audio. Cloud transcription remains a separate future feature and stays disabled until provider compliance and client-side audio controls are completed.
+
+## AI text task gateway (new)
+
+- `POST /v1/text-tasks` — authenticated text task endpoint for `cleanup`, `translate`, `summarize`, `rewrite`, and `format`.
+- Requests contain `task`, `text`, optional `sourceLanguage` and `style`; translation additionally requires `targetLanguage`.
+- The endpoint requires the user's explicit cloud-processing consent, applies the per-user rate limit, reserves a metadata-only usage event, and routes the request to one configured model.
+- Provider URL, API key and model IDs are server-side only. Configure `DWANI_LLM_BASE_URL`, optional `DWANI_LLM_API_KEY`, `DWANI_LLM_PROVIDER`, and `DWANI_LLM_MODEL` in the API deployment environment. Per-task model overrides use `DWANI_LLM_MODEL_CLEANUP`, `DWANI_LLM_MODEL_TRANSLATE`, `DWANI_LLM_MODEL_SUMMARIZE`, `DWANI_LLM_MODEL_REWRITE`, and `DWANI_LLM_MODEL_FORMAT`.
+- The adapter uses the OpenAI-compatible `/chat/completions` contract. A self-hosted compatible endpoint can be used; do not expose its credentials to clients.
+- Text and prompts are request-scoped only and are not logged or stored. Existing `usage_events` records provider, source language, processing duration and outcome; token/cost accounting needs a future schema extension.
+- The initial gateway uses one shared model unless per-task overrides are configured. Model selection must be benchmarked for Telugu/Tenglish quality, latency, commercial license and cost before production traffic.
+- Cloud processing consent currently reuses the existing cloud-audio consent record. Before shipping the client integration, update the disclosure UI/text so users clearly understand that transcript text is sent to Dwani's cloud AI service too.
+
+Example request:
+
+```json
+{
+  "task": "translate",
+  "text": "Nenu office ki vellanu",
+  "sourceLanguage": "tenglish",
+  "targetLanguage": "te-IN"
+}
+```
+
+Example response:
+
+```json
+{
+  "requestId": "server-generated-uuid",
+  "task": "translate",
+  "text": "నేను ఆఫీసుకు వెళ్లాను",
+  "provider": "openai_compatible",
+  "model": "configured-model-id",
+  "processingMs": 420
+}
+```
+
+Text inference is disabled until a model URL and model ID are configured. It is not enabled for end-user traffic by this code change alone.

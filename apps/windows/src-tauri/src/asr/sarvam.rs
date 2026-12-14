@@ -31,22 +31,58 @@ pub fn is_sarvam_tenglish_enabled() -> bool {
     std::env::var("DWANI_SARVAM_TENGLISH_ENABLED").as_deref() == Ok("1")
 }
 
+pub fn sarvam_timeout_secs() -> u64 {
+    std::env::var("DWANI_SARVAM_TIMEOUT_SECS")
+        .ok()
+        .and_then(|v| v.trim().parse::<u64>().ok())
+        .map(|s| s.clamp(5, 60))
+        .unwrap_or(25)
+}
+
+pub fn is_configured() -> bool {
+    read_sarvam_api_key().is_some()
+}
+
 pub fn sarvam_language_code_for_mode(mode_code: &str) -> Option<&'static str> {
     match mode_code.trim().to_ascii_lowercase().as_str() {
         "tenglish" => Some("te-IN"),
         "hinglish" => Some("hi-IN"),
-        "tamlish" => Some("ta-IN"),
+        "tamlish" | "tanglish" | "tamilish" => Some("ta-IN"),
         "kanglish" => Some("kn-IN"),
-        "manglish" => Some("ml-IN"),
+        "manglish" | "malayamish" => Some("ml-IN"),
         _ => None,
     }
 }
 
+pub fn sarvam_eval_language_code_for_mode(mode_code: &str) -> Option<&'static str> {
+    if let Some(code) = sarvam_language_code_for_mode(mode_code) {
+        return Some(code);
+    }
+    match mode_code.trim().to_ascii_lowercase().as_str() {
+        "en" | "en-us" | "en-gb" | "en-in" => Some("en-IN"),
+        "te" | "te-in" => Some("te-IN"),
+        "hi" | "hi-in" => Some("hi-IN"),
+        "kn" | "kn-in" => Some("kn-IN"),
+        "ta" | "ta-in" => Some("ta-IN"),
+        "ml" | "ml-in" => Some("ml-IN"),
+        "auto" | "unknown" => Some("unknown"),
+        _ => None,
+    }
+}
+
+#[cfg(debug_assertions)]
 fn read_sarvam_api_key() -> Option<String> {
     std::env::var("SARVAM_API_KEY")
         .ok()
         .map(|s| s.trim().to_string())
         .filter(|s| !s.is_empty())
+}
+
+#[cfg(not(debug_assertions))]
+fn read_sarvam_api_key() -> Option<String> {
+    // Production Windows builds route Sarvam Saaras v4 through the Dwani backend
+    // and must never read or embed a client-side SARVAM_API_KEY.
+    None
 }
 
 #[derive(Default)]
@@ -126,6 +162,13 @@ impl SarvamProvider {
                 )
             })?;
 
+        if transcript.is_empty() {
+            return Err(SttError::new(
+                SttErrorCode::TranscriptionFailed,
+                "Sarvam STT returned an empty transcript.",
+            ));
+        }
+
         let lang = val
             .get("language_code")
             .and_then(Value::as_str)
@@ -142,8 +185,19 @@ impl SarvamProvider {
         Self::validate_wav_for_sarvam(wav_path)?;
         let curl_config = Self::build_curl_config(wav_path, language_code, api_key);
 
+        let timeout_arg = sarvam_timeout_secs().to_string();
         let mut cmd = Command::new("curl.exe");
-        cmd.args(["-sS", "--max-time", "60", "-w", "\n%{http_code}", "-K", "-"])
+        cmd.args([
+            "-sS",
+            "--connect-timeout",
+            "10",
+            "--max-time",
+            &timeout_arg,
+            "-w",
+            "\n%{http_code}",
+            "-K",
+            "-",
+        ])
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
@@ -175,6 +229,15 @@ impl SarvamProvider {
         })?;
 
         if !output.status.success() {
+            if output.status.code() == Some(28) {
+                return Err(SttError::new(
+                    SttErrorCode::TranscriptionFailed,
+                    format!(
+                        "Sarvam STT request timed out after {}s.",
+                        sarvam_timeout_secs()
+                    ),
+                ));
+            }
             let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
             let detail = if stderr.is_empty() {
                 format!("curl.exe exited with status {}", output.status)
@@ -214,15 +277,15 @@ impl AsrProvider for SarvamProvider {
         let key_present = read_sarvam_api_key().is_some();
         let missing_items = if key_present {
             vec![]
+        } else if cfg!(debug_assertions) {
+            vec![
+                "Sign in with Cloud Consent to use Sarvam Saaras v4 via Dwani backend (or set SARVAM_API_KEY for local dev).".to_string(),
+            ]
         } else {
-            vec!["Set SARVAM_API_KEY environment variable to use Sarvam Saaras v4.".to_string()]
+            vec!["Sign in with Cloud Consent to use Sarvam Saaras v4 via the Dwani backend.".to_string()]
         };
 
-        let supported_modes = if is_sarvam_enabled() {
-            vec!["tenglish", "hinglish", "tamlish", "kanglish", "manglish"]
-        } else {
-            vec!["tenglish"]
-        };
+        let supported_modes = vec!["tenglish", "hinglish", "tamlish", "kanglish", "manglish"];
 
         ProviderStatus {
             provider: self.id().as_str(),
@@ -240,8 +303,13 @@ impl AsrProvider for SarvamProvider {
     }
 
     fn transcribe(&self, _app: &AppHandle, request: &AsrRequest<'_>) -> Result<AsrOutput, SttError> {
-        let language_code = sarvam_language_code_for_mode(request.language.mode_code)
-            .ok_or_else(|| {
+        let eval_mode = std::env::var("DWANI_SARVAM_ONLY_EVAL").as_deref() == Ok("1");
+        let language_code = if eval_mode {
+            sarvam_eval_language_code_for_mode(request.language.mode_code)
+        } else {
+            sarvam_language_code_for_mode(request.language.mode_code)
+        }
+        .ok_or_else(|| {
                 SttError::new(
                     SttErrorCode::UnsupportedLanguage,
                     format!(
@@ -346,6 +414,16 @@ mod tests {
     }
 
     #[test]
+    fn rejects_empty_transcript_and_invalid_json_from_sarvam() {
+        let empty_err = SarvamProvider::parse_response_body(r#"{"transcript":"   "}"#).unwrap_err();
+        assert_eq!(empty_err.code, SttErrorCode::TranscriptionFailed);
+        assert!(empty_err.message.contains("empty transcript"));
+
+        let bad_json = SarvamProvider::parse_response_body("not-json").unwrap_err();
+        assert_eq!(bad_json.code, SttErrorCode::TranscriptionFailed);
+    }
+
+    #[test]
     fn errors_cleanly_on_sarvam_error_json() {
         let body = r#"{"error":{"message":"Invalid subscription key"}}"#;
         let err = SarvamProvider::parse_response_body(body).unwrap_err();
@@ -376,5 +454,19 @@ mod tests {
         assert!(!err.message.contains("dummy_key"));
         assert!(tmp.exists());
         let _ = std::fs::remove_file(&tmp);
+    }
+
+    #[test]
+    fn sarvam_eval_mode_maps_all_canonical_and_codemixed_languages() {
+        assert_eq!(sarvam_language_code_for_mode("en-US"), None);
+        assert_eq!(sarvam_eval_language_code_for_mode("en-US"), Some("en-IN"));
+        assert_eq!(sarvam_eval_language_code_for_mode("te-IN"), Some("te-IN"));
+        assert_eq!(sarvam_eval_language_code_for_mode("hi-IN"), Some("hi-IN"));
+        assert_eq!(sarvam_eval_language_code_for_mode("kn-IN"), Some("kn-IN"));
+        assert_eq!(sarvam_eval_language_code_for_mode("ta-IN"), Some("ta-IN"));
+        assert_eq!(sarvam_eval_language_code_for_mode("ml-IN"), Some("ml-IN"));
+        assert_eq!(sarvam_eval_language_code_for_mode("tanglish"), Some("ta-IN"));
+        assert_eq!(sarvam_eval_language_code_for_mode("malayamish"), Some("ml-IN"));
+        assert_eq!(sarvam_eval_language_code_for_mode("auto"), Some("unknown"));
     }
 }

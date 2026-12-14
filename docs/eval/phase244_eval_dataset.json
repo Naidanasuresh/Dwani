@@ -1,0 +1,2702 @@
+[
+  {
+    "id": "TE-EN-01",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Everyday conversation",
+    "source": "నేను రేపు ఆఫీసుకు వెళ్తాను.",
+    "reference": "I will go to the office tomorrow."
+  },
+  {
+    "id": "TE-EN-02",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Everyday conversation",
+    "source": "ఈరోజు ఉదయం నువ్వు టిఫిన్ చేశావా?",
+    "reference": "Did you have breakfast this morning?"
+  },
+  {
+    "id": "TE-EN-03",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Everyday conversation",
+    "source": "నేను జూబ్లీ హిల్స్ దగ్గర భారీ ట్రాఫిక్‌లో చిక్కుకున్నాను.",
+    "reference": "I am stuck in heavy traffic near Jubilee Hills."
+  },
+  {
+    "id": "TE-EN-04",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Everyday conversation",
+    "source": "మనం సాయంత్రం 5 గంటలకు కాఫీ కోసం కలుద్దాం.",
+    "reference": "Let us meet for coffee at 5 PM."
+  },
+  {
+    "id": "TE-EN-05",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Everyday conversation",
+    "source": "మీరు ఇంటికి క్షేమంగా చేరుకున్న తర్వాత నాకు కాల్ చేయండి.",
+    "reference": "Please call me once you reach home safely."
+  },
+  {
+    "id": "TE-EN-06",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Everyday conversation",
+    "source": "వర్షం తర్వాత వాతావరణం చాలా ఆహ్లాదకరంగా ఉంది.",
+    "reference": "The weather is very pleasant after the rain."
+  },
+  {
+    "id": "TE-EN-07",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Everyday conversation",
+    "source": "ఈరోజు నేను నా గొడుగు తీసుకురావడం మర్చిపోయాను.",
+    "reference": "I forgot to bring my umbrella today."
+  },
+  {
+    "id": "TE-EN-08",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Everyday conversation",
+    "source": "వచ్చే వారాంతంలో మేము కుటుంబ యాత్రకు ప్లాన్ చేస్తున్నాము.",
+    "reference": "We are planning a family trip next weekend."
+  },
+  {
+    "id": "TE-EN-09",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Office & workplace",
+    "source": "దయచేసి సాయంత్రం లోపు ప్రాజెక్ట్ రిపోర్ట్ పంపండి.",
+    "reference": "Please send the project report before evening."
+  },
+  {
+    "id": "TE-EN-10",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Office & workplace",
+    "source": "టీమ్ మీటింగ్ ఉదయం 10 గంటలకు నిర్ణయించబడింది.",
+    "reference": "The team meeting is scheduled for 10 AM."
+  },
+  {
+    "id": "TE-EN-11",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Office & workplace",
+    "source": "నేను ప్రెజెంటేషన్ స్లైడ్‌లను స్లాక్‌లో షేర్ చేశాను.",
+    "reference": "I have shared the presentation slides on Slack."
+  },
+  {
+    "id": "TE-EN-12",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Office & workplace",
+    "source": "రేపటి స్టాండప్‌ను ఉదయం 11 గంటలకు మార్చవచ్చా?",
+    "reference": "Can we reschedule tomorrow's standup to 11 AM?"
+  },
+  {
+    "id": "TE-EN-13",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Office & workplace",
+    "source": "మీకు సమయం దొరికినప్పుడు దయచేసి నా పుల్ రిక్వెస్ట్‌ను రివ్యూ చేయండి.",
+    "reference": "Please review my pull request when you get a chance."
+  },
+  {
+    "id": "TE-EN-14",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Office & workplace",
+    "source": "క్లయింట్ నిన్న త్రైమాసిక బడ్జెట్‌ను ఆమోదించారు.",
+    "reference": "The client approved the quarterly budget yesterday."
+  },
+  {
+    "id": "TE-EN-15",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Office & workplace",
+    "source": "స్టేక్‌హోల్డర్లను ఆహ్వానించే ముందు అజెండాను ఖరారు చేద్దాం.",
+    "reference": "Let us finalize the agenda before inviting the stakeholders."
+  },
+  {
+    "id": "TE-EN-16",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Office & workplace",
+    "source": "వ్యక్తిగత పని కోసం వచ్చే శుక్రవారం నేను సెలవులో ఉంటాను.",
+    "reference": "I will be on leave next Friday for a personal errand."
+  },
+  {
+    "id": "TE-EN-17",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Technical vocabulary",
+    "source": "ఇండెక్స్ లేకపోవడం వల్ల డేటాబేస్ మైగ్రేషన్ విఫలమైంది.",
+    "reference": "The database migration failed due to a missing index."
+  },
+  {
+    "id": "TE-EN-18",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Technical vocabulary",
+    "source": "మనం API లేటెన్సీని 200 మిల్లీసెకన్ల కంటే తక్కువకు తగ్గించాలి.",
+    "reference": "We need to reduce API latency below 200 milliseconds."
+  },
+  {
+    "id": "TE-EN-19",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Technical vocabulary",
+    "source": "ఆథెంటికేషన్ టోకెన్ గడువు ముగిసినందుకు సర్వర్ లాగ్‌లను తనిఖీ చేయండి.",
+    "reference": "Check the server logs for authentication token expiry."
+  },
+  {
+    "id": "TE-EN-20",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Technical vocabulary",
+    "source": "ప్రొడక్షన్‌కు డిప్లాయ్ చేసే ముందు ఎల్లప్పుడూ యూనిట్ టెస్ట్‌లను రన్ చేయండి.",
+    "reference": "Always run unit tests before deploying to production."
+  },
+  {
+    "id": "TE-EN-21",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Technical vocabulary",
+    "source": "మెమరీ అయిపోవడం వల్ల కంటైనర్ క్రాష్ అయింది.",
+    "reference": "The container crashed because of an out-of-memory error."
+  },
+  {
+    "id": "TE-EN-22",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Technical vocabulary",
+    "source": "అన్ని వెబ్‌హుక్ ఎండ్‌పాయింట్‌లకు TLS ఎన్‌క్రిప్షన్‌ను ప్రారంభించండి.",
+    "reference": "Enable TLS encryption for all webhook endpoints."
+  },
+  {
+    "id": "TE-EN-23",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Technical vocabulary",
+    "source": "నెట్‌వర్క్ టైమ్‌అవుట్‌లను నివారించడానికి మేము మోడల్ వెయిట్‌లను లోకల్‌గా క్యాష్ చేశాము.",
+    "reference": "We cached the model weights locally to avoid network timeouts."
+  },
+  {
+    "id": "TE-EN-24",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Questions & instructions",
+    "source": "సంతకం చేసిన ఒప్పందాన్ని మీరు ఎక్కడ సేవ్ చేశారు?",
+    "reference": "Where did you save the signed contract?"
+  },
+  {
+    "id": "TE-EN-25",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Questions & instructions",
+    "source": "లాగ్‌లను బ్యాకప్ చేయకుండా సర్వర్‌ను రీస్టార్ట్ చేయవద్దు.",
+    "reference": "Do not restart the server without backing up the logs."
+  },
+  {
+    "id": "TE-EN-26",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Questions & instructions",
+    "source": "ఆడియో అప్‌లోడ్ పూర్తి కావడానికి ఎంత సమయం పడుతుంది?",
+    "reference": "How long will it take to finish the audio upload?"
+  },
+  {
+    "id": "TE-EN-27",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Questions & instructions",
+    "source": "సెట్టింగ్స్ తెరిచి క్లౌడ్ AI ప్రాసెసింగ్ సమ్మతిని ప్రారంభించండి.",
+    "reference": "Open Settings and enable Cloud AI processing consent."
+  },
+  {
+    "id": "TE-EN-28",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Questions & instructions",
+    "source": "విండోస్‌లో బిల్డ్ ఎందుకు విఫలమైంది?",
+    "reference": "Why did the build fail on Windows?"
+  },
+  {
+    "id": "TE-EN-29",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Questions & instructions",
+    "source": "ఆర్కైవ్‌ను ఎక్స్‌ట్రాక్ట్ చేసే ముందు SHA-256 చెక్‌సమ్‌ను ధృవీకరించండి.",
+    "reference": "Verify the SHA-256 checksum before extracting the archive."
+  },
+  {
+    "id": "TE-EN-30",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Questions & instructions",
+    "source": "బిల్లింగ్ సైకిల్ ఎలా పనిచేస్తుందో మీరు వివరించగలరా?",
+    "reference": "Could you explain how the billing cycle works?"
+  },
+  {
+    "id": "TE-EN-31",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Long sentences",
+    "source": "ఉదయం స్టాండప్ ముగిసిన తర్వాత, దయచేసి స్ప్రింట్ బోర్డ్‌ను అప్‌డేట్ చేసి QA టీమ్‌కు తెలియజేయండి, తద్వారా వారు రిగ్రెషన్ టెస్టింగ్ ప్రారంభించగలరు.",
+    "reference": "After the morning standup ends, please update the sprint board and notify the QA team so they can start regression testing."
+  },
+  {
+    "id": "TE-EN-32",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Long sentences",
+    "source": "వినియోగదారు వాక్యం మధ్యలో భాషను మార్చినందున, స్పీచ్ రికగ్నైజర్ ఆడియోను Whisperకు బదులుగా బహుభాషా పైప్‌లైన్ ద్వారా పంపింది.",
+    "reference": "Because the user switched languages mid-sentence, the speech recognizer routed the audio through the multilingual pipeline instead of Whisper."
+  },
+  {
+    "id": "TE-EN-33",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Long sentences",
+    "source": "స్టార్టప్ సమయంలో మూడు అనువాద మోడళ్లను లోడ్ చేయడం వల్ల RAM వినియోగం పెరిగిందని మేము గమనించాము, కాబట్టి మెమరీని పరిమితంగా ఉంచడానికి LRU క్యాష్‌ను జోడించాము.",
+    "reference": "We observed that loading all three translation models at startup increased RAM usage, so we added an LRU cache to keep memory bounded."
+  },
+  {
+    "id": "TE-EN-34",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Long sentences",
+    "source": "ఫైల్ అప్‌లోడ్ సమయంలో మీకు నెట్‌వర్క్ టైమ్‌అవుట్ ఎదురైతే, పది సెకన్లు వేచి ఉండి అదే ఐడెంపోటెన్సీ కీతో మళ్లీ ప్రయత్నించండి.",
+    "reference": "If you encounter a network timeout during file upload, wait ten seconds and retry using the same idempotency key."
+  },
+  {
+    "id": "TE-EN-35",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Long sentences",
+    "source": "ఆటోమేటెడ్ మెట్రిక్స్ త్వరిత బేస్‌లైన్ ఇచ్చినప్పటికీ, సహజత్వం మరియు స్వరం కోసం స్థానిక భాషా మాట్లాడేవారు ప్రతి భాషా జంటను సమీక్షించాలి.",
+    "reference": "Although automated metrics give a quick baseline, native speakers must still review every language pair for naturalness and tone."
+  },
+  {
+    "id": "TE-EN-36",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Names & custom terms",
+    "source": "సురేష్ మరియు ప్రియా విండోస్ 11లో Dwaniని పరీక్షించారు.",
+    "reference": "Suresh and Priya tested Dwani on Windows 11."
+  },
+  {
+    "id": "TE-EN-37",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Names & custom terms",
+    "source": "హైదరాబాద్‌లోని రమేష్‌కు ఇన్‌వాయిస్ పంపండి.",
+    "reference": "Send the invoice to Ramesh at Hyderabad."
+  },
+  {
+    "id": "TE-EN-38",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Names & custom terms",
+    "source": "Dwani Cloud కోసం Appwrite వినియోగదారు ప్రమాణీకరణను నిర్వహిస్తుంది.",
+    "reference": "Appwrite handles user authentication for Dwani Cloud."
+  },
+  {
+    "id": "TE-EN-39",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Names & custom terms",
+    "source": "అనన్య బెంగళూరులోని ఇన్ఫోసిస్‌లో పనిచేస్తుంది.",
+    "reference": "Ananya works at Infosys in Bengaluru."
+  },
+  {
+    "id": "TE-EN-40",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Names & custom terms",
+    "source": "తెలుగు వాక్యాలపై OPUS-MT కంటే IndicTrans2 మెరుగైన పనితీరు కనబరిచింది.",
+    "reference": "IndicTrans2 outperformed OPUS-MT on Telugu sentences."
+  },
+  {
+    "id": "TE-EN-41",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Numbers, dates & currency",
+    "source": "సబ్‌స్క్రిప్షన్ ధర నెలకు 499 రూపాయలు.",
+    "reference": "The subscription costs 499 rupees per month."
+  },
+  {
+    "id": "TE-EN-42",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Numbers, dates & currency",
+    "source": "విడుదల డిసెంబర్ 15, 2026న నిర్ణయించబడింది.",
+    "reference": "The release is scheduled for December 15, 2026."
+  },
+  {
+    "id": "TE-EN-43",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Numbers, dates & currency",
+    "source": "మేము 30 రోజుల్లో 1,250 ఆడియో నిమిషాలను ప్రాసెస్ చేశాము.",
+    "reference": "We processed 1,250 audio minutes in 30 days."
+  },
+  {
+    "id": "TE-EN-44",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Numbers, dates & currency",
+    "source": "2,000 రూపాయల కంటే ఎక్కువ ఆర్డర్లపై 20% తగ్గింపు వర్తింపజేయండి.",
+    "reference": "Apply a 20% discount on orders above 2,000 rupees."
+  },
+  {
+    "id": "TE-EN-45",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Numbers, dates & currency",
+    "source": "రూమ్ 402 మధ్యాహ్నం 2:30 నుండి 4:00 వరకు బుక్ చేయబడింది.",
+    "reference": "Room 402 is booked from 2:30 PM to 4:00 PM."
+  },
+  {
+    "id": "TE-EN-46",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Code-mixed speech",
+    "source": "నేను టికెట్ పూర్తి చేసి కోడ్‌ను GitHubకు పుష్ చేశాను.",
+    "reference": "I completed the ticket and pushed the code to GitHub."
+  },
+  {
+    "id": "TE-EN-47",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Code-mixed speech",
+    "source": "దయచేసి PDFను డౌన్‌లోడ్ చేసి పేజీ 3ను తనిఖీ చేయండి.",
+    "reference": "Please download the PDF and check page 3."
+  },
+  {
+    "id": "TE-EN-48",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Code-mixed speech",
+    "source": "ప్రస్తుతం నా ల్యాప్‌టాప్ బ్యాటరీ 15 శాతంలో ఉంది.",
+    "reference": "My laptop battery is at 15 percent right now."
+  },
+  {
+    "id": "TE-EN-49",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Code-mixed speech",
+    "source": "డెమోకు ఐదు నిమిషాల ముందు జూమ్ లింక్‌లో చేరండి.",
+    "reference": "Join the Zoom link five minutes before the demo."
+  },
+  {
+    "id": "TE-EN-50",
+    "route": "Telugu->English",
+    "src_lang": "Telugu",
+    "tgt_lang": "English",
+    "category": "Code-mixed speech",
+    "source": "ఈరోజు మీ సహాయానికి ధన్యవాదాలు.",
+    "reference": "Thank you for your help today."
+  },
+  {
+    "id": "EN-TE-01",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Everyday conversation",
+    "source": "I will go to the office tomorrow.",
+    "reference": "నేను రేపు ఆఫీసుకు వెళ్తాను."
+  },
+  {
+    "id": "EN-TE-02",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Everyday conversation",
+    "source": "Did you have breakfast this morning?",
+    "reference": "ఈరోజు ఉదయం నువ్వు టిఫిన్ చేశావా?"
+  },
+  {
+    "id": "EN-TE-03",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Everyday conversation",
+    "source": "I am stuck in heavy traffic near Jubilee Hills.",
+    "reference": "నేను జూబ్లీ హిల్స్ దగ్గర భారీ ట్రాఫిక్‌లో చిక్కుకున్నాను."
+  },
+  {
+    "id": "EN-TE-04",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Everyday conversation",
+    "source": "Let us meet for coffee at 5 PM.",
+    "reference": "మనం సాయంత్రం 5 గంటలకు కాఫీ కోసం కలుద్దాం."
+  },
+  {
+    "id": "EN-TE-05",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Everyday conversation",
+    "source": "Please call me once you reach home safely.",
+    "reference": "మీరు ఇంటికి క్షేమంగా చేరుకున్న తర్వాత నాకు కాల్ చేయండి."
+  },
+  {
+    "id": "EN-TE-06",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Everyday conversation",
+    "source": "The weather is very pleasant after the rain.",
+    "reference": "వర్షం తర్వాత వాతావరణం చాలా ఆహ్లాదకరంగా ఉంది."
+  },
+  {
+    "id": "EN-TE-07",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Everyday conversation",
+    "source": "I forgot to bring my umbrella today.",
+    "reference": "ఈరోజు నేను నా గొడుగు తీసుకురావడం మర్చిపోయాను."
+  },
+  {
+    "id": "EN-TE-08",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Everyday conversation",
+    "source": "We are planning a family trip next weekend.",
+    "reference": "వచ్చే వారాంతంలో మేము కుటుంబ యాత్రకు ప్లాన్ చేస్తున్నాము."
+  },
+  {
+    "id": "EN-TE-09",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Office & workplace",
+    "source": "Please send the project report before evening.",
+    "reference": "దయచేసి సాయంత్రం లోపు ప్రాజెక్ట్ రిపోర్ట్ పంపండి."
+  },
+  {
+    "id": "EN-TE-10",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Office & workplace",
+    "source": "The team meeting is scheduled for 10 AM.",
+    "reference": "టీమ్ మీటింగ్ ఉదయం 10 గంటలకు నిర్ణయించబడింది."
+  },
+  {
+    "id": "EN-TE-11",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Office & workplace",
+    "source": "I have shared the presentation slides on Slack.",
+    "reference": "నేను ప్రెజెంటేషన్ స్లైడ్‌లను స్లాక్‌లో షేర్ చేశాను."
+  },
+  {
+    "id": "EN-TE-12",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Office & workplace",
+    "source": "Can we reschedule tomorrow's standup to 11 AM?",
+    "reference": "రేపటి స్టాండప్‌ను ఉదయం 11 గంటలకు మార్చవచ్చా?"
+  },
+  {
+    "id": "EN-TE-13",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Office & workplace",
+    "source": "Please review my pull request when you get a chance.",
+    "reference": "మీకు సమయం దొరికినప్పుడు దయచేసి నా పుల్ రిక్వెస్ట్‌ను రివ్యూ చేయండి."
+  },
+  {
+    "id": "EN-TE-14",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Office & workplace",
+    "source": "The client approved the quarterly budget yesterday.",
+    "reference": "క్లయింట్ నిన్న త్రైమాసిక బడ్జెట్‌ను ఆమోదించారు."
+  },
+  {
+    "id": "EN-TE-15",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Office & workplace",
+    "source": "Let us finalize the agenda before inviting the stakeholders.",
+    "reference": "స్టేక్‌హోల్డర్లను ఆహ్వానించే ముందు అజెండాను ఖరారు చేద్దాం."
+  },
+  {
+    "id": "EN-TE-16",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Office & workplace",
+    "source": "I will be on leave next Friday for a personal errand.",
+    "reference": "వ్యక్తిగత పని కోసం వచ్చే శుక్రవారం నేను సెలవులో ఉంటాను."
+  },
+  {
+    "id": "EN-TE-17",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Technical vocabulary",
+    "source": "The database migration failed due to a missing index.",
+    "reference": "ఇండెక్స్ లేకపోవడం వల్ల డేటాబేస్ మైగ్రేషన్ విఫలమైంది."
+  },
+  {
+    "id": "EN-TE-18",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Technical vocabulary",
+    "source": "We need to reduce API latency below 200 milliseconds.",
+    "reference": "మనం API లేటెన్సీని 200 మిల్లీసెకన్ల కంటే తక్కువకు తగ్గించాలి."
+  },
+  {
+    "id": "EN-TE-19",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Technical vocabulary",
+    "source": "Check the server logs for authentication token expiry.",
+    "reference": "ఆథెంటికేషన్ టోకెన్ గడువు ముగిసినందుకు సర్వర్ లాగ్‌లను తనిఖీ చేయండి."
+  },
+  {
+    "id": "EN-TE-20",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Technical vocabulary",
+    "source": "Always run unit tests before deploying to production.",
+    "reference": "ప్రొడక్షన్‌కు డిప్లాయ్ చేసే ముందు ఎల్లప్పుడూ యూనిట్ టెస్ట్‌లను రన్ చేయండి."
+  },
+  {
+    "id": "EN-TE-21",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Technical vocabulary",
+    "source": "The container crashed because of an out-of-memory error.",
+    "reference": "మెమరీ అయిపోవడం వల్ల కంటైనర్ క్రాష్ అయింది."
+  },
+  {
+    "id": "EN-TE-22",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Technical vocabulary",
+    "source": "Enable TLS encryption for all webhook endpoints.",
+    "reference": "అన్ని వెబ్‌హుక్ ఎండ్‌పాయింట్‌లకు TLS ఎన్‌క్రిప్షన్‌ను ప్రారంభించండి."
+  },
+  {
+    "id": "EN-TE-23",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Technical vocabulary",
+    "source": "We cached the model weights locally to avoid network timeouts.",
+    "reference": "నెట్‌వర్క్ టైమ్‌అవుట్‌లను నివారించడానికి మేము మోడల్ వెయిట్‌లను లోకల్‌గా క్యాష్ చేశాము."
+  },
+  {
+    "id": "EN-TE-24",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Questions & instructions",
+    "source": "Where did you save the signed contract?",
+    "reference": "సంతకం చేసిన ఒప్పందాన్ని మీరు ఎక్కడ సేవ్ చేశారు?"
+  },
+  {
+    "id": "EN-TE-25",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Questions & instructions",
+    "source": "Do not restart the server without backing up the logs.",
+    "reference": "లాగ్‌లను బ్యాకప్ చేయకుండా సర్వర్‌ను రీస్టార్ట్ చేయవద్దు."
+  },
+  {
+    "id": "EN-TE-26",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Questions & instructions",
+    "source": "How long will it take to finish the audio upload?",
+    "reference": "ఆడియో అప్‌లోడ్ పూర్తి కావడానికి ఎంత సమయం పడుతుంది?"
+  },
+  {
+    "id": "EN-TE-27",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Questions & instructions",
+    "source": "Open Settings and enable Cloud AI processing consent.",
+    "reference": "సెట్టింగ్స్ తెరిచి క్లౌడ్ AI ప్రాసెసింగ్ సమ్మతిని ప్రారంభించండి."
+  },
+  {
+    "id": "EN-TE-28",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Questions & instructions",
+    "source": "Why did the build fail on Windows?",
+    "reference": "విండోస్‌లో బిల్డ్ ఎందుకు విఫలమైంది?"
+  },
+  {
+    "id": "EN-TE-29",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Questions & instructions",
+    "source": "Verify the SHA-256 checksum before extracting the archive.",
+    "reference": "ఆర్కైవ్‌ను ఎక్స్‌ట్రాక్ట్ చేసే ముందు SHA-256 చెక్‌సమ్‌ను ధృవీకరించండి."
+  },
+  {
+    "id": "EN-TE-30",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Questions & instructions",
+    "source": "Could you explain how the billing cycle works?",
+    "reference": "బిల్లింగ్ సైకిల్ ఎలా పనిచేస్తుందో మీరు వివరించగలరా?"
+  },
+  {
+    "id": "EN-TE-31",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Long sentences",
+    "source": "After the morning standup ends, please update the sprint board and notify the QA team so they can start regression testing.",
+    "reference": "ఉదయం స్టాండప్ ముగిసిన తర్వాత, దయచేసి స్ప్రింట్ బోర్డ్‌ను అప్‌డేట్ చేసి QA టీమ్‌కు తెలియజేయండి, తద్వారా వారు రిగ్రెషన్ టెస్టింగ్ ప్రారంభించగలరు."
+  },
+  {
+    "id": "EN-TE-32",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Long sentences",
+    "source": "Because the user switched languages mid-sentence, the speech recognizer routed the audio through the multilingual pipeline instead of Whisper.",
+    "reference": "వినియోగదారు వాక్యం మధ్యలో భాషను మార్చినందున, స్పీచ్ రికగ్నైజర్ ఆడియోను Whisperకు బదులుగా బహుభాషా పైప్‌లైన్ ద్వారా పంపింది."
+  },
+  {
+    "id": "EN-TE-33",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Long sentences",
+    "source": "We observed that loading all three translation models at startup increased RAM usage, so we added an LRU cache to keep memory bounded.",
+    "reference": "స్టార్టప్ సమయంలో మూడు అనువాద మోడళ్లను లోడ్ చేయడం వల్ల RAM వినియోగం పెరిగిందని మేము గమనించాము, కాబట్టి మెమరీని పరిమితంగా ఉంచడానికి LRU క్యాష్‌ను జోడించాము."
+  },
+  {
+    "id": "EN-TE-34",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Long sentences",
+    "source": "If you encounter a network timeout during file upload, wait ten seconds and retry using the same idempotency key.",
+    "reference": "ఫైల్ అప్‌లోడ్ సమయంలో మీకు నెట్‌వర్క్ టైమ్‌అవుట్ ఎదురైతే, పది సెకన్లు వేచి ఉండి అదే ఐడెంపోటెన్సీ కీతో మళ్లీ ప్రయత్నించండి."
+  },
+  {
+    "id": "EN-TE-35",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Long sentences",
+    "source": "Although automated metrics give a quick baseline, native speakers must still review every language pair for naturalness and tone.",
+    "reference": "ఆటోమేటెడ్ మెట్రిక్స్ త్వరిత బేస్‌లైన్ ఇచ్చినప్పటికీ, సహజత్వం మరియు స్వరం కోసం స్థానిక భాషా మాట్లాడేవారు ప్రతి భాషా జంటను సమీక్షించాలి."
+  },
+  {
+    "id": "EN-TE-36",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Names & custom terms",
+    "source": "Suresh and Priya tested Dwani on Windows 11.",
+    "reference": "సురేష్ మరియు ప్రియా విండోస్ 11లో Dwaniని పరీక్షించారు."
+  },
+  {
+    "id": "EN-TE-37",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Names & custom terms",
+    "source": "Send the invoice to Ramesh at Hyderabad.",
+    "reference": "హైదరాబాద్‌లోని రమేష్‌కు ఇన్‌వాయిస్ పంపండి."
+  },
+  {
+    "id": "EN-TE-38",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Names & custom terms",
+    "source": "Appwrite handles user authentication for Dwani Cloud.",
+    "reference": "Dwani Cloud కోసం Appwrite వినియోగదారు ప్రమాణీకరణను నిర్వహిస్తుంది."
+  },
+  {
+    "id": "EN-TE-39",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Names & custom terms",
+    "source": "Ananya works at Infosys in Bengaluru.",
+    "reference": "అనన్య బెంగళూరులోని ఇన్ఫోసిస్‌లో పనిచేస్తుంది."
+  },
+  {
+    "id": "EN-TE-40",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Names & custom terms",
+    "source": "IndicTrans2 outperformed OPUS-MT on Telugu sentences.",
+    "reference": "తెలుగు వాక్యాలపై OPUS-MT కంటే IndicTrans2 మెరుగైన పనితీరు కనబరిచింది."
+  },
+  {
+    "id": "EN-TE-41",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Numbers, dates & currency",
+    "source": "The subscription costs 499 rupees per month.",
+    "reference": "సబ్‌స్క్రిప్షన్ ధర నెలకు 499 రూపాయలు."
+  },
+  {
+    "id": "EN-TE-42",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Numbers, dates & currency",
+    "source": "The release is scheduled for December 15, 2026.",
+    "reference": "విడుదల డిసెంబర్ 15, 2026న నిర్ణయించబడింది."
+  },
+  {
+    "id": "EN-TE-43",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Numbers, dates & currency",
+    "source": "We processed 1,250 audio minutes in 30 days.",
+    "reference": "మేము 30 రోజుల్లో 1,250 ఆడియో నిమిషాలను ప్రాసెస్ చేశాము."
+  },
+  {
+    "id": "EN-TE-44",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Numbers, dates & currency",
+    "source": "Apply a 20% discount on orders above 2,000 rupees.",
+    "reference": "2,000 రూపాయల కంటే ఎక్కువ ఆర్డర్లపై 20% తగ్గింపు వర్తింపజేయండి."
+  },
+  {
+    "id": "EN-TE-45",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Numbers, dates & currency",
+    "source": "Room 402 is booked from 2:30 PM to 4:00 PM.",
+    "reference": "రూమ్ 402 మధ్యాహ్నం 2:30 నుండి 4:00 వరకు బుక్ చేయబడింది."
+  },
+  {
+    "id": "EN-TE-46",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Code-mixed speech",
+    "source": "I completed the ticket and pushed the code to GitHub.",
+    "reference": "నేను టికెట్ పూర్తి చేసి కోడ్‌ను GitHubకు పుష్ చేశాను."
+  },
+  {
+    "id": "EN-TE-47",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Code-mixed speech",
+    "source": "Please download the PDF and check page 3.",
+    "reference": "దయచేసి PDFను డౌన్‌లోడ్ చేసి పేజీ 3ను తనిఖీ చేయండి."
+  },
+  {
+    "id": "EN-TE-48",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Code-mixed speech",
+    "source": "My laptop battery is at 15 percent right now.",
+    "reference": "ప్రస్తుతం నా ల్యాప్‌టాప్ బ్యాటరీ 15 శాతంలో ఉంది."
+  },
+  {
+    "id": "EN-TE-49",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Code-mixed speech",
+    "source": "Join the Zoom link five minutes before the demo.",
+    "reference": "డెమోకు ఐదు నిమిషాల ముందు జూమ్ లింక్‌లో చేరండి."
+  },
+  {
+    "id": "EN-TE-50",
+    "route": "English->Telugu",
+    "src_lang": "English",
+    "tgt_lang": "Telugu",
+    "category": "Code-mixed speech",
+    "source": "Thank you for your help today.",
+    "reference": "ఈరోజు మీ సహాయానికి ధన్యవాదాలు."
+  },
+  {
+    "id": "TE-HI-01",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Everyday conversation",
+    "source": "నేను రేపు ఆఫీసుకు వెళ్తాను.",
+    "reference": "मैं कल कार्यालय जाऊँगा।"
+  },
+  {
+    "id": "TE-HI-02",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Everyday conversation",
+    "source": "ఈరోజు ఉదయం నువ్వు టిఫిన్ చేశావా?",
+    "reference": "क्या आपने आज सुबह नाश्ता किया?"
+  },
+  {
+    "id": "TE-HI-03",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Everyday conversation",
+    "source": "నేను జూబ్లీ హిల్స్ దగ్గర భారీ ట్రాఫిక్‌లో చిక్కుకున్నాను.",
+    "reference": "मैं जुबली हिल्स के पास भारी ट्रैफिक में फँस गया हूँ।"
+  },
+  {
+    "id": "TE-HI-04",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Everyday conversation",
+    "source": "మనం సాయంత్రం 5 గంటలకు కాఫీ కోసం కలుద్దాం.",
+    "reference": "चलो शाम 5 बजे कॉफी के लिए मिलते हैं।"
+  },
+  {
+    "id": "TE-HI-05",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Everyday conversation",
+    "source": "మీరు ఇంటికి క్షేమంగా చేరుకున్న తర్వాత నాకు కాల్ చేయండి.",
+    "reference": "घर सुरक्षित पहुँचने के बाद कृपया मुझे कॉल करें।"
+  },
+  {
+    "id": "TE-HI-06",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Everyday conversation",
+    "source": "వర్షం తర్వాత వాతావరణం చాలా ఆహ్లాదకరంగా ఉంది.",
+    "reference": "बारिश के बाद मौसम बहुत सुहावना हो गया है।"
+  },
+  {
+    "id": "TE-HI-07",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Everyday conversation",
+    "source": "ఈరోజు నేను నా గొడుగు తీసుకురావడం మర్చిపోయాను.",
+    "reference": "आज मैं अपना छाता लाना भूल गया।"
+  },
+  {
+    "id": "TE-HI-08",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Everyday conversation",
+    "source": "వచ్చే వారాంతంలో మేము కుటుంబ యాత్రకు ప్లాన్ చేస్తున్నాము.",
+    "reference": "हम अगले सप्ताहांत परिवार के साथ घूमने जाने की योजना बना रहे हैं।"
+  },
+  {
+    "id": "TE-HI-09",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Office & workplace",
+    "source": "దయచేసి సాయంత్రం లోపు ప్రాజెక్ట్ రిపోర్ట్ పంపండి.",
+    "reference": "कृपया शाम से पहले प्रोजेक्ट रिपोर्ट भेजें।"
+  },
+  {
+    "id": "TE-HI-10",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Office & workplace",
+    "source": "టీమ్ మీటింగ్ ఉదయం 10 గంటలకు నిర్ణయించబడింది.",
+    "reference": "टीम मीटिंग सुबह 10 बजे निर्धारित है।"
+  },
+  {
+    "id": "TE-HI-11",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Office & workplace",
+    "source": "నేను ప్రెజెంటేషన్ స్లైడ్‌లను స్లాక్‌లో షేర్ చేశాను.",
+    "reference": "मैंने प्रेजेंटेशन स्लाइड्स स्लैक पर शेयर कर दी हैं।"
+  },
+  {
+    "id": "TE-HI-12",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Office & workplace",
+    "source": "రేపటి స్టాండప్‌ను ఉదయం 11 గంటలకు మార్చవచ్చా?",
+    "reference": "क्या हम कल का स्टैंडअप सुबह 11 बजे पुनर्निर्धारित कर सकते हैं?"
+  },
+  {
+    "id": "TE-HI-13",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Office & workplace",
+    "source": "మీకు సమయం దొరికినప్పుడు దయచేసి నా పుల్ రిక్వెస్ట్‌ను రివ్యూ చేయండి.",
+    "reference": "समय मिलने पर कृपया मेरे पुल रिक्वेस्ट की समीक्षा करें।"
+  },
+  {
+    "id": "TE-HI-14",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Office & workplace",
+    "source": "క్లయింట్ నిన్న త్రైమాసిక బడ్జెట్‌ను ఆమోదించారు.",
+    "reference": "क्लाइंट ने कल तिमाही बजट को मंजूरी दे दी।"
+  },
+  {
+    "id": "TE-HI-15",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Office & workplace",
+    "source": "స్టేక్‌హోల్డర్లను ఆహ్వానించే ముందు అజెండాను ఖరారు చేద్దాం.",
+    "reference": "हितधारकों को आमंत्रित करने से पहले आइए एजेंडा तय कर लें।"
+  },
+  {
+    "id": "TE-HI-16",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Office & workplace",
+    "source": "వ్యక్తిగత పని కోసం వచ్చే శుక్రవారం నేను సెలవులో ఉంటాను.",
+    "reference": "व्यक्तिगत काम के कारण मैं अगले शुक्रवार छुट्टी पर रहूँगा।"
+  },
+  {
+    "id": "TE-HI-17",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Technical vocabulary",
+    "source": "ఇండెక్స్ లేకపోవడం వల్ల డేటాబేస్ మైగ్రేషన్ విఫలమైంది.",
+    "reference": "इंडेक्स न होने के कारण डेटाबेस माइग्रेशन विफल हो गया।"
+  },
+  {
+    "id": "TE-HI-18",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Technical vocabulary",
+    "source": "మనం API లేటెన్సీని 200 మిల్లీసెకన్ల కంటే తక్కువకు తగ్గించాలి.",
+    "reference": "हमें API लेटेंसी को 200 मिलीसेकंड से कम करना होगा।"
+  },
+  {
+    "id": "TE-HI-19",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Technical vocabulary",
+    "source": "ఆథెంటికేషన్ టోకెన్ గడువు ముగిసినందుకు సర్వర్ లాగ్‌లను తనిఖీ చేయండి.",
+    "reference": "प्रमाणीकरण टोकन समाप्ति के लिए सर्वर लॉग की जाँच करें।"
+  },
+  {
+    "id": "TE-HI-20",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Technical vocabulary",
+    "source": "ప్రొడక్షన్‌కు డిప్లాయ్ చేసే ముందు ఎల్లప్పుడూ యూనిట్ టెస్ట్‌లను రన్ చేయండి.",
+    "reference": "प्रोडक्शन में डिप्लॉय करने से पहले हमेशा यूनिट टेस्ट चलाएँ।"
+  },
+  {
+    "id": "TE-HI-21",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Technical vocabulary",
+    "source": "మెమరీ అయిపోవడం వల్ల కంటైనర్ క్రాష్ అయింది.",
+    "reference": "मेमोरी समाप्त होने के कारण कंटेनर क्रैश हो गया।"
+  },
+  {
+    "id": "TE-HI-22",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Technical vocabulary",
+    "source": "అన్ని వెబ్‌హుక్ ఎండ్‌పాయింట్‌లకు TLS ఎన్‌క్రిప్షన్‌ను ప్రారంభించండి.",
+    "reference": "सभी वेबहुक एंडपॉइंट्स के लिए TLS एन्क्रिप्शन सक्षम करें।"
+  },
+  {
+    "id": "TE-HI-23",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Technical vocabulary",
+    "source": "నెట్‌వర్క్ టైమ్‌అవుట్‌లను నివారించడానికి మేము మోడల్ వెయిట్‌లను లోకల్‌గా క్యాష్ చేశాము.",
+    "reference": "नेटवर्क टाइमआउट से बचने के लिए हमने मॉडल वेट्स को स्थानीय रूप से कैश किया।"
+  },
+  {
+    "id": "TE-HI-24",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Questions & instructions",
+    "source": "సంతకం చేసిన ఒప్పందాన్ని మీరు ఎక్కడ సేవ్ చేశారు?",
+    "reference": "आपने हस्ताक्षरित अनुबंध कहाँ सेव किया?"
+  },
+  {
+    "id": "TE-HI-25",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Questions & instructions",
+    "source": "లాగ్‌లను బ్యాకప్ చేయకుండా సర్వర్‌ను రీస్టార్ట్ చేయవద్దు.",
+    "reference": "लॉग का बैकअप लिए बिना सर्वर को रीस्टार्ट न करें।"
+  },
+  {
+    "id": "TE-HI-26",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Questions & instructions",
+    "source": "ఆడియో అప్‌లోడ్ పూర్తి కావడానికి ఎంత సమయం పడుతుంది?",
+    "reference": "ऑडियो अपलोड पूरा होने में कितना समय लगेगा?"
+  },
+  {
+    "id": "TE-HI-27",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Questions & instructions",
+    "source": "సెట్టింగ్స్ తెరిచి క్లౌడ్ AI ప్రాసెసింగ్ సమ్మతిని ప్రారంభించండి.",
+    "reference": "सेटिंग्स खोलें और क्लाउड AI प्रोसेसिंग सहमति सक्षम करें।"
+  },
+  {
+    "id": "TE-HI-28",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Questions & instructions",
+    "source": "విండోస్‌లో బిల్డ్ ఎందుకు విఫలమైంది?",
+    "reference": "विंडोज़ पर बिल्ड क्यों विफल हुआ?"
+  },
+  {
+    "id": "TE-HI-29",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Questions & instructions",
+    "source": "ఆర్కైవ్‌ను ఎక్స్‌ట్రాక్ట్ చేసే ముందు SHA-256 చెక్‌సమ్‌ను ధృవీకరించండి.",
+    "reference": "आर्काइव निकालने से पहले SHA-256 चेकसम की पुष्टि करें।"
+  },
+  {
+    "id": "TE-HI-30",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Questions & instructions",
+    "source": "బిల్లింగ్ సైకిల్ ఎలా పనిచేస్తుందో మీరు వివరించగలరా?",
+    "reference": "क्या आप समझा सकते हैं कि बिलिंग चक्र कैसे काम करता है?"
+  },
+  {
+    "id": "TE-HI-31",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Long sentences",
+    "source": "ఉదయం స్టాండప్ ముగిసిన తర్వాత, దయచేసి స్ప్రింట్ బోర్డ్‌ను అప్‌డేట్ చేసి QA టీమ్‌కు తెలియజేయండి, తద్వారా వారు రిగ్రెషన్ టెస్టింగ్ ప్రారంభించగలరు.",
+    "reference": "सुबह का स्टैंडअप समाप्त होने के बाद, कृपया स्प्रिंट बोर्ड अपडेट करें और QA टीम को सूचित करें ताकि वे रिग्रेशन टेस्टिंग शुरू कर सकें।"
+  },
+  {
+    "id": "TE-HI-32",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Long sentences",
+    "source": "వినియోగదారు వాక్యం మధ్యలో భాషను మార్చినందున, స్పీచ్ రికగ్నైజర్ ఆడియోను Whisperకు బదులుగా బహుభాషా పైప్‌లైన్ ద్వారా పంపింది.",
+    "reference": "चूँकि उपयोगकर्ता ने वाक्य के बीच में भाषा बदल दी, इसलिए स्पीच रिकॉग्नाइज़र ने ऑडियो को Whisper के बजाय बहुभाषी पाइपलाइन के माध्यम से भेजा।"
+  },
+  {
+    "id": "TE-HI-33",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Long sentences",
+    "source": "స్టార్టప్ సమయంలో మూడు అనువాద మోడళ్లను లోడ్ చేయడం వల్ల RAM వినియోగం పెరిగిందని మేము గమనించాము, కాబట్టి మెమరీని పరిమితంగా ఉంచడానికి LRU క్యాష్‌ను జోడించాము.",
+    "reference": "हमने देखा कि स्टार्टअप पर तीनों अनुवाद मॉडल लोड करने से RAM का उपयोग बढ़ गया, इसलिए हमने मेमोरी को सीमित रखने के लिए LRU कैश जोड़ा।"
+  },
+  {
+    "id": "TE-HI-34",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Long sentences",
+    "source": "ఫైల్ అప్‌లోడ్ సమయంలో మీకు నెట్‌వర్క్ టైమ్‌అవుట్ ఎదురైతే, పది సెకన్లు వేచి ఉండి అదే ఐడెంపోటెన్సీ కీతో మళ్లీ ప్రయత్నించండి.",
+    "reference": "यदि फ़ाइल अपलोड के दौरान आपको नेटवर्क टाइमआउट का सामना करना पड़े, तो दस सेकंड प्रतीक्षा करें और उसी इडेम्पोटेंसी कुंजी का उपयोग करके पुनः प्रयास करें।"
+  },
+  {
+    "id": "TE-HI-35",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Long sentences",
+    "source": "ఆటోమేటెడ్ మెట్రిక్స్ త్వరిత బేస్‌లైన్ ఇచ్చినప్పటికీ, సహజత్వం మరియు స్వరం కోసం స్థానిక భాషా మాట్లాడేవారు ప్రతి భాషా జంటను సమీక్షించాలి.",
+    "reference": "यद्यपि स्वचालित मेट्रिक्स एक त्वरित आधार रेखा देते हैं, फिर भी स्वाभाविकता और लहजे के लिए मूल वक्ताओं को प्रत्येक भाषा जोड़ी की समीक्षा करनी चाहिए।"
+  },
+  {
+    "id": "TE-HI-36",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Names & custom terms",
+    "source": "సురేష్ మరియు ప్రియా విండోస్ 11లో Dwaniని పరీక్షించారు.",
+    "reference": "सुरेश और प्रिया ने विंडोज़ 11 पर Dwani का परीक्षण किया।"
+  },
+  {
+    "id": "TE-HI-37",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Names & custom terms",
+    "source": "హైదరాబాద్‌లోని రమేష్‌కు ఇన్‌వాయిస్ పంపండి.",
+    "reference": "हैदराबाद में रमेश को चालान भेजें।"
+  },
+  {
+    "id": "TE-HI-38",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Names & custom terms",
+    "source": "Dwani Cloud కోసం Appwrite వినియోగదారు ప్రమాణీకరణను నిర్వహిస్తుంది.",
+    "reference": "Dwani Cloud के लिए Appwrite उपयोगकर्ता प्रमाणीकरण संभालता है।"
+  },
+  {
+    "id": "TE-HI-39",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Names & custom terms",
+    "source": "అనన్య బెంగళూరులోని ఇన్ఫోసిస్‌లో పనిచేస్తుంది.",
+    "reference": "अनन्या बेंगलुरु में इंफोसिस में काम करती है।"
+  },
+  {
+    "id": "TE-HI-40",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Names & custom terms",
+    "source": "తెలుగు వాక్యాలపై OPUS-MT కంటే IndicTrans2 మెరుగైన పనితీరు కనబరిచింది.",
+    "reference": "तेलुगु वाक्यों पर OPUS-MT की तुलना में IndicTrans2 ने बेहतर प्रदर्शन किया।"
+  },
+  {
+    "id": "TE-HI-41",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Numbers, dates & currency",
+    "source": "సబ్‌స్క్రిప్షన్ ధర నెలకు 499 రూపాయలు.",
+    "reference": "सब्सक्रिप्शन की कीमत 499 रुपये प्रति माह है।"
+  },
+  {
+    "id": "TE-HI-42",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Numbers, dates & currency",
+    "source": "విడుదల డిసెంబర్ 15, 2026న నిర్ణయించబడింది.",
+    "reference": "रिलीज़ 15 दिसंबर, 2026 के लिए निर्धारित है।"
+  },
+  {
+    "id": "TE-HI-43",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Numbers, dates & currency",
+    "source": "మేము 30 రోజుల్లో 1,250 ఆడియో నిమిషాలను ప్రాసెస్ చేశాము.",
+    "reference": "हमने 30 दिनों में 1,250 ऑडियो मिनट प्रोसेस किए।"
+  },
+  {
+    "id": "TE-HI-44",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Numbers, dates & currency",
+    "source": "2,000 రూపాయల కంటే ఎక్కువ ఆర్డర్లపై 20% తగ్గింపు వర్తింపజేయండి.",
+    "reference": "2,000 रुपये से अधिक के ऑर्डर पर 20% की छूट लागू करें।"
+  },
+  {
+    "id": "TE-HI-45",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Numbers, dates & currency",
+    "source": "రూమ్ 402 మధ్యాహ్నం 2:30 నుండి 4:00 వరకు బుక్ చేయబడింది.",
+    "reference": "कमरा 402 दोपहर 2:30 से शाम 4:00 बजे तक बुक है।"
+  },
+  {
+    "id": "TE-HI-46",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Code-mixed speech",
+    "source": "నేను టికెట్ పూర్తి చేసి కోడ్‌ను GitHubకు పుష్ చేశాను.",
+    "reference": "मैंने टिकट पूरा कर लिया और कोड GitHub पर पुश कर दिया।"
+  },
+  {
+    "id": "TE-HI-47",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Code-mixed speech",
+    "source": "దయచేసి PDFను డౌన్‌లోడ్ చేసి పేజీ 3ను తనిఖీ చేయండి.",
+    "reference": "कृपया PDF डाउनलोड करें और पेज 3 की जाँच करें।"
+  },
+  {
+    "id": "TE-HI-48",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Code-mixed speech",
+    "source": "ప్రస్తుతం నా ల్యాప్‌టాప్ బ్యాటరీ 15 శాతంలో ఉంది.",
+    "reference": "मेरे लैपटॉप की बैटरी अभी 15 प्रतिशत पर है।"
+  },
+  {
+    "id": "TE-HI-49",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Code-mixed speech",
+    "source": "డెమోకు ఐదు నిమిషాల ముందు జూమ్ లింక్‌లో చేరండి.",
+    "reference": "डेमो से पांच मिनट पहले ज़ूम लिंक से जुड़ें।"
+  },
+  {
+    "id": "TE-HI-50",
+    "route": "Telugu->Hindi",
+    "src_lang": "Telugu",
+    "tgt_lang": "Hindi",
+    "category": "Code-mixed speech",
+    "source": "ఈరోజు మీ సహాయానికి ధన్యవాదాలు.",
+    "reference": "आज आपकी मदद के लिए धन्यवाद।"
+  },
+  {
+    "id": "HI-TE-01",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Everyday conversation",
+    "source": "मैं कल कार्यालय जाऊँगा।",
+    "reference": "నేను రేపు ఆఫీసుకు వెళ్తాను."
+  },
+  {
+    "id": "HI-TE-02",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Everyday conversation",
+    "source": "क्या आपने आज सुबह नाश्ता किया?",
+    "reference": "ఈరోజు ఉదయం నువ్వు టిఫిన్ చేశావా?"
+  },
+  {
+    "id": "HI-TE-03",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Everyday conversation",
+    "source": "मैं जुबली हिल्स के पास भारी ट्रैफिक में फँस गया हूँ।",
+    "reference": "నేను జూబ్లీ హిల్స్ దగ్గర భారీ ట్రాఫిక్‌లో చిక్కుకున్నాను."
+  },
+  {
+    "id": "HI-TE-04",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Everyday conversation",
+    "source": "चलो शाम 5 बजे कॉफी के लिए मिलते हैं।",
+    "reference": "మనం సాయంత్రం 5 గంటలకు కాఫీ కోసం కలుద్దాం."
+  },
+  {
+    "id": "HI-TE-05",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Everyday conversation",
+    "source": "घर सुरक्षित पहुँचने के बाद कृपया मुझे कॉल करें।",
+    "reference": "మీరు ఇంటికి క్షేమంగా చేరుకున్న తర్వాత నాకు కాల్ చేయండి."
+  },
+  {
+    "id": "HI-TE-06",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Everyday conversation",
+    "source": "बारिश के बाद मौसम बहुत सुहावना हो गया है।",
+    "reference": "వర్షం తర్వాత వాతావరణం చాలా ఆహ్లాదకరంగా ఉంది."
+  },
+  {
+    "id": "HI-TE-07",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Everyday conversation",
+    "source": "आज मैं अपना छाता लाना भूल गया।",
+    "reference": "ఈరోజు నేను నా గొడుగు తీసుకురావడం మర్చిపోయాను."
+  },
+  {
+    "id": "HI-TE-08",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Everyday conversation",
+    "source": "हम अगले सप्ताहांत परिवार के साथ घूमने जाने की योजना बना रहे हैं।",
+    "reference": "వచ్చే వారాంతంలో మేము కుటుంబ యాత్రకు ప్లాన్ చేస్తున్నాము."
+  },
+  {
+    "id": "HI-TE-09",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Office & workplace",
+    "source": "कृपया शाम से पहले प्रोजेक्ट रिपोर्ट भेजें।",
+    "reference": "దయచేసి సాయంత్రం లోపు ప్రాజెక్ట్ రిపోర్ట్ పంపండి."
+  },
+  {
+    "id": "HI-TE-10",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Office & workplace",
+    "source": "टीम मीटिंग सुबह 10 बजे निर्धारित है।",
+    "reference": "టీమ్ మీటింగ్ ఉదయం 10 గంటలకు నిర్ణయించబడింది."
+  },
+  {
+    "id": "HI-TE-11",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Office & workplace",
+    "source": "मैंने प्रेजेंटेशन स्लाइड्स स्लैक पर शेयर कर दी हैं।",
+    "reference": "నేను ప్రెజెంటేషన్ స్లైడ్‌లను స్లాక్‌లో షేర్ చేశాను."
+  },
+  {
+    "id": "HI-TE-12",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Office & workplace",
+    "source": "क्या हम कल का स्टैंडअप सुबह 11 बजे पुनर्निर्धारित कर सकते हैं?",
+    "reference": "రేపటి స్టాండప్‌ను ఉదయం 11 గంటలకు మార్చవచ్చా?"
+  },
+  {
+    "id": "HI-TE-13",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Office & workplace",
+    "source": "समय मिलने पर कृपया मेरे पुल रिक्वेस्ट की समीक्षा करें।",
+    "reference": "మీకు సమయం దొరికినప్పుడు దయచేసి నా పుల్ రిక్వెస్ట్‌ను రివ్యూ చేయండి."
+  },
+  {
+    "id": "HI-TE-14",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Office & workplace",
+    "source": "क्लाइंट ने कल तिमाही बजट को मंजूरी दे दी।",
+    "reference": "క్లయింట్ నిన్న త్రైమాసిక బడ్జెట్‌ను ఆమోదించారు."
+  },
+  {
+    "id": "HI-TE-15",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Office & workplace",
+    "source": "हितधारकों को आमंत्रित करने से पहले आइए एजेंडा तय कर लें।",
+    "reference": "స్టేక్‌హోల్డర్లను ఆహ్వానించే ముందు అజెండాను ఖరారు చేద్దాం."
+  },
+  {
+    "id": "HI-TE-16",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Office & workplace",
+    "source": "व्यक्तिगत काम के कारण मैं अगले शुक्रवार छुट्टी पर रहूँगा।",
+    "reference": "వ్యక్తిగత పని కోసం వచ్చే శుక్రవారం నేను సెలవులో ఉంటాను."
+  },
+  {
+    "id": "HI-TE-17",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Technical vocabulary",
+    "source": "इंडेक्स न होने के कारण डेटाबेस माइग्रेशन विफल हो गया।",
+    "reference": "ఇండెక్స్ లేకపోవడం వల్ల డేటాబేస్ మైగ్రేషన్ విఫలమైంది."
+  },
+  {
+    "id": "HI-TE-18",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Technical vocabulary",
+    "source": "हमें API लेटेंसी को 200 मिलीसेकंड से कम करना होगा।",
+    "reference": "మనం API లేటెన్సీని 200 మిల్లీసెకన్ల కంటే తక్కువకు తగ్గించాలి."
+  },
+  {
+    "id": "HI-TE-19",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Technical vocabulary",
+    "source": "प्रमाणीकरण टोकन समाप्ति के लिए सर्वर लॉग की जाँच करें।",
+    "reference": "ఆథెంటికేషన్ టోకెన్ గడువు ముగిసినందుకు సర్వర్ లాగ్‌లను తనిఖీ చేయండి."
+  },
+  {
+    "id": "HI-TE-20",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Technical vocabulary",
+    "source": "प्रोडक्शन में डिप्लॉय करने से पहले हमेशा यूनिट टेस्ट चलाएँ।",
+    "reference": "ప్రొడక్షన్‌కు డిప్లాయ్ చేసే ముందు ఎల్లప్పుడూ యూనిట్ టెస్ట్‌లను రన్ చేయండి."
+  },
+  {
+    "id": "HI-TE-21",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Technical vocabulary",
+    "source": "मेमोरी समाप्त होने के कारण कंटेनर क्रैश हो गया।",
+    "reference": "మెమరీ అయిపోవడం వల్ల కంటైనర్ క్రాష్ అయింది."
+  },
+  {
+    "id": "HI-TE-22",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Technical vocabulary",
+    "source": "सभी वेबहुक एंडपॉइंट्स के लिए TLS एन्क्रिप्शन सक्षम करें।",
+    "reference": "అన్ని వెబ్‌హుక్ ఎండ్‌పాయింట్‌లకు TLS ఎన్‌క్రిప్షన్‌ను ప్రారంభించండి."
+  },
+  {
+    "id": "HI-TE-23",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Technical vocabulary",
+    "source": "नेटवर्क टाइमआउट से बचने के लिए हमने मॉडल वेट्स को स्थानीय रूप से कैश किया।",
+    "reference": "నెట్‌వర్క్ టైమ్‌అవుట్‌లను నివారించడానికి మేము మోడల్ వెయిట్‌లను లోకల్‌గా క్యాష్ చేశాము."
+  },
+  {
+    "id": "HI-TE-24",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Questions & instructions",
+    "source": "आपने हस्ताक्षरित अनुबंध कहाँ सेव किया?",
+    "reference": "సంతకం చేసిన ఒప్పందాన్ని మీరు ఎక్కడ సేవ్ చేశారు?"
+  },
+  {
+    "id": "HI-TE-25",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Questions & instructions",
+    "source": "लॉग का बैकअप लिए बिना सर्वर को रीस्टार्ट न करें।",
+    "reference": "లాగ్‌లను బ్యాకప్ చేయకుండా సర్వర్‌ను రీస్టార్ట్ చేయవద్దు."
+  },
+  {
+    "id": "HI-TE-26",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Questions & instructions",
+    "source": "ऑडियो अपलोड पूरा होने में कितना समय लगेगा?",
+    "reference": "ఆడియో అప్‌లోడ్ పూర్తి కావడానికి ఎంత సమయం పడుతుంది?"
+  },
+  {
+    "id": "HI-TE-27",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Questions & instructions",
+    "source": "सेटिंग्स खोलें और क्लाउड AI प्रोसेसिंग सहमति सक्षम करें।",
+    "reference": "సెట్టింగ్స్ తెరిచి క్లౌడ్ AI ప్రాసెసింగ్ సమ్మతిని ప్రారంభించండి."
+  },
+  {
+    "id": "HI-TE-28",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Questions & instructions",
+    "source": "विंडोज़ पर बिल्ड क्यों विफल हुआ?",
+    "reference": "విండోస్‌లో బిల్డ్ ఎందుకు విఫలమైంది?"
+  },
+  {
+    "id": "HI-TE-29",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Questions & instructions",
+    "source": "आर्काइव निकालने से पहले SHA-256 चेकसम की पुष्टि करें।",
+    "reference": "ఆర్కైవ్‌ను ఎక్స్‌ట్రాక్ట్ చేసే ముందు SHA-256 చెక్‌సమ్‌ను ధృవీకరించండి."
+  },
+  {
+    "id": "HI-TE-30",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Questions & instructions",
+    "source": "क्या आप समझा सकते हैं कि बिलिंग चक्र कैसे काम करता है?",
+    "reference": "బిల్లింగ్ సైకిల్ ఎలా పనిచేస్తుందో మీరు వివరించగలరా?"
+  },
+  {
+    "id": "HI-TE-31",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Long sentences",
+    "source": "सुबह का स्टैंडअप समाप्त होने के बाद, कृपया स्प्रिंट बोर्ड अपडेट करें और QA टीम को सूचित करें ताकि वे रिग्रेशन टेस्टिंग शुरू कर सकें।",
+    "reference": "ఉదయం స్టాండప్ ముగిసిన తర్వాత, దయచేసి స్ప్రింట్ బోర్డ్‌ను అప్‌డేట్ చేసి QA టీమ్‌కు తెలియజేయండి, తద్వారా వారు రిగ్రెషన్ టెస్టింగ్ ప్రారంభించగలరు."
+  },
+  {
+    "id": "HI-TE-32",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Long sentences",
+    "source": "चूँकि उपयोगकर्ता ने वाक्य के बीच में भाषा बदल दी, इसलिए स्पीच रिकॉग्नाइज़र ने ऑडियो को Whisper के बजाय बहुभाषी पाइपलाइन के माध्यम से भेजा।",
+    "reference": "వినియోగదారు వాక్యం మధ్యలో భాషను మార్చినందున, స్పీచ్ రికగ్నైజర్ ఆడియోను Whisperకు బదులుగా బహుభాషా పైప్‌లైన్ ద్వారా పంపింది."
+  },
+  {
+    "id": "HI-TE-33",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Long sentences",
+    "source": "हमने देखा कि स्टार्टअप पर तीनों अनुवाद मॉडल लोड करने से RAM का उपयोग बढ़ गया, इसलिए हमने मेमोरी को सीमित रखने के लिए LRU कैश जोड़ा।",
+    "reference": "స్టార్టప్ సమయంలో మూడు అనువాద మోడళ్లను లోడ్ చేయడం వల్ల RAM వినియోగం పెరిగిందని మేము గమనించాము, కాబట్టి మెమరీని పరిమితంగా ఉంచడానికి LRU క్యాష్‌ను జోడించాము."
+  },
+  {
+    "id": "HI-TE-34",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Long sentences",
+    "source": "यदि फ़ाइल अपलोड के दौरान आपको नेटवर्क टाइमआउट का सामना करना पड़े, तो दस सेकंड प्रतीक्षा करें और उसी इडेम्पोटेंसी कुंजी का उपयोग करके पुनः प्रयास करें।",
+    "reference": "ఫైల్ అప్‌లోడ్ సమయంలో మీకు నెట్‌వర్క్ టైమ్‌అవుట్ ఎదురైతే, పది సెకన్లు వేచి ఉండి అదే ఐడెంపోటెన్సీ కీతో మళ్లీ ప్రయత్నించండి."
+  },
+  {
+    "id": "HI-TE-35",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Long sentences",
+    "source": "यद्यपि स्वचालित मेट्रिक्स एक त्वरित आधार रेखा देते हैं, फिर भी स्वाभाविकता और लहजे के लिए मूल वक्ताओं को प्रत्येक भाषा जोड़ी की समीक्षा करनी चाहिए।",
+    "reference": "ఆటోమేటెడ్ మెట్రిక్స్ త్వరిత బేస్‌లైన్ ఇచ్చినప్పటికీ, సహజత్వం మరియు స్వరం కోసం స్థానిక భాషా మాట్లాడేవారు ప్రతి భాషా జంటను సమీక్షించాలి."
+  },
+  {
+    "id": "HI-TE-36",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Names & custom terms",
+    "source": "सुरेश और प्रिया ने विंडोज़ 11 पर Dwani का परीक्षण किया।",
+    "reference": "సురేష్ మరియు ప్రియా విండోస్ 11లో Dwaniని పరీక్షించారు."
+  },
+  {
+    "id": "HI-TE-37",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Names & custom terms",
+    "source": "हैदराबाद में रमेश को चालान भेजें।",
+    "reference": "హైదరాబాద్‌లోని రమేష్‌కు ఇన్‌వాయిస్ పంపండి."
+  },
+  {
+    "id": "HI-TE-38",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Names & custom terms",
+    "source": "Dwani Cloud के लिए Appwrite उपयोगकर्ता प्रमाणीकरण संभालता है।",
+    "reference": "Dwani Cloud కోసం Appwrite వినియోగదారు ప్రమాణీకరణను నిర్వహిస్తుంది."
+  },
+  {
+    "id": "HI-TE-39",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Names & custom terms",
+    "source": "अनन्या बेंगलुरु में इंफोसिस में काम करती है।",
+    "reference": "అనన్య బెంగళూరులోని ఇన్ఫోసిస్‌లో పనిచేస్తుంది."
+  },
+  {
+    "id": "HI-TE-40",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Names & custom terms",
+    "source": "तेलुगु वाक्यों पर OPUS-MT की तुलना में IndicTrans2 ने बेहतर प्रदर्शन किया।",
+    "reference": "తెలుగు వాక్యాలపై OPUS-MT కంటే IndicTrans2 మెరుగైన పనితీరు కనబరిచింది."
+  },
+  {
+    "id": "HI-TE-41",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Numbers, dates & currency",
+    "source": "सब्सक्रिप्शन की कीमत 499 रुपये प्रति माह है।",
+    "reference": "సబ్‌స్క్రిప్షన్ ధర నెలకు 499 రూపాయలు."
+  },
+  {
+    "id": "HI-TE-42",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Numbers, dates & currency",
+    "source": "रिलीज़ 15 दिसंबर, 2026 के लिए निर्धारित है।",
+    "reference": "విడుదల డిసెంబర్ 15, 2026న నిర్ణయించబడింది."
+  },
+  {
+    "id": "HI-TE-43",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Numbers, dates & currency",
+    "source": "हमने 30 दिनों में 1,250 ऑडियो मिनट प्रोसेस किए।",
+    "reference": "మేము 30 రోజుల్లో 1,250 ఆడియో నిమిషాలను ప్రాసెస్ చేశాము."
+  },
+  {
+    "id": "HI-TE-44",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Numbers, dates & currency",
+    "source": "2,000 रुपये से अधिक के ऑर्डर पर 20% की छूट लागू करें।",
+    "reference": "2,000 రూపాయల కంటే ఎక్కువ ఆర్డర్లపై 20% తగ్గింపు వర్తింపజేయండి."
+  },
+  {
+    "id": "HI-TE-45",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Numbers, dates & currency",
+    "source": "कमरा 402 दोपहर 2:30 से शाम 4:00 बजे तक बुक है।",
+    "reference": "రూమ్ 402 మధ్యాహ్నం 2:30 నుండి 4:00 వరకు బుక్ చేయబడింది."
+  },
+  {
+    "id": "HI-TE-46",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Code-mixed speech",
+    "source": "मैंने टिकट पूरा कर लिया और कोड GitHub पर पुश कर दिया।",
+    "reference": "నేను టికెట్ పూర్తి చేసి కోడ్‌ను GitHubకు పుష్ చేశాను."
+  },
+  {
+    "id": "HI-TE-47",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Code-mixed speech",
+    "source": "कृपया PDF डाउनलोड करें और पेज 3 की जाँच करें।",
+    "reference": "దయచేసి PDFను డౌన్‌లోడ్ చేసి పేజీ 3ను తనిఖీ చేయండి."
+  },
+  {
+    "id": "HI-TE-48",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Code-mixed speech",
+    "source": "मेरे लैपटॉप की बैटरी अभी 15 प्रतिशत पर है।",
+    "reference": "ప్రస్తుతం నా ల్యాప్‌టాప్ బ్యాటరీ 15 శాతంలో ఉంది."
+  },
+  {
+    "id": "HI-TE-49",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Code-mixed speech",
+    "source": "डेमो से पांच मिनट पहले ज़ूम लिंक से जुड़ें।",
+    "reference": "డెమోకు ఐదు నిమిషాల ముందు జూమ్ లింక్‌లో చేరండి."
+  },
+  {
+    "id": "HI-TE-50",
+    "route": "Hindi->Telugu",
+    "src_lang": "Hindi",
+    "tgt_lang": "Telugu",
+    "category": "Code-mixed speech",
+    "source": "आज आपकी मदद के लिए धन्यवाद।",
+    "reference": "ఈరోజు మీ సహాయానికి ధన్యవాదాలు."
+  },
+  {
+    "id": "TENG-EN-01",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Everyday conversation",
+    "source": "Nenu repu office ki velthanu.",
+    "reference": "I will go to the office tomorrow."
+  },
+  {
+    "id": "TENG-EN-02",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Everyday conversation",
+    "source": "Nuvvu ee roju tiffin tinnava?",
+    "reference": "Did you eat breakfast today?"
+  },
+  {
+    "id": "TENG-EN-03",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Everyday conversation",
+    "source": "Nenu traffic lo irukkunnanu, 10 minutes lo vasthanu.",
+    "reference": "I am stuck in traffic, I will come in 10 minutes."
+  },
+  {
+    "id": "TENG-EN-04",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Everyday conversation",
+    "source": "Manam evening 5 ki coffee ki kaluddam.",
+    "reference": "Let us meet for coffee at 5 in the evening."
+  },
+  {
+    "id": "TENG-EN-05",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Everyday conversation",
+    "source": "Intiki vellaka naaku call cheyyi.",
+    "reference": "Call me after reaching home."
+  },
+  {
+    "id": "TENG-EN-06",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Everyday conversation",
+    "source": "Varsham padindi, weather chaala bagundi.",
+    "reference": "It rained, the weather is very good."
+  },
+  {
+    "id": "TENG-EN-07",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Everyday conversation",
+    "source": "Nenu umbrella marchipoyanu.",
+    "reference": "I forgot my umbrella."
+  },
+  {
+    "id": "TENG-EN-08",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Everyday conversation",
+    "source": "Next weekend family tho trip ki veldam.",
+    "reference": "Let us go on a trip with family next weekend."
+  },
+  {
+    "id": "TENG-EN-09",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Everyday conversation",
+    "source": "Ninna night nidra sarigga pattaledu.",
+    "reference": "I could not sleep properly last night."
+  },
+  {
+    "id": "TENG-EN-10",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Everyday conversation",
+    "source": "Meeru baagunnara, intlo andaru ela unnaru?",
+    "reference": "Are you well, how is everyone at home?"
+  },
+  {
+    "id": "TENG-EN-11",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Office & workplace",
+    "source": "Meeting ayyaka naaku update ivvu.",
+    "reference": "Give me an update after the meeting."
+  },
+  {
+    "id": "TENG-EN-12",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Office & workplace",
+    "source": "Nenu project complete chesanu, report pampanu.",
+    "reference": "I completed the project and sent the report."
+  },
+  {
+    "id": "TENG-EN-13",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Office & workplace",
+    "source": "Tomorrow 10 AM ki team standup undi.",
+    "reference": "There is a team standup at 10 AM tomorrow."
+  },
+  {
+    "id": "TENG-EN-14",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Office & workplace",
+    "source": "Slides Slack lo share chesanu, okasari choodu.",
+    "reference": "I shared the slides on Slack, please check once."
+  },
+  {
+    "id": "TENG-EN-15",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Office & workplace",
+    "source": "Client quarterly budget approve chesaru.",
+    "reference": "The client approved the quarterly budget."
+  },
+  {
+    "id": "TENG-EN-16",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Office & workplace",
+    "source": "Next Friday nenu leave pettukuntunnanu.",
+    "reference": "I am taking leave next Friday."
+  },
+  {
+    "id": "TENG-EN-17",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Office & workplace",
+    "source": "Agenda finalize chesi invite pampiddam.",
+    "reference": "Let us finalize the agenda and send the invite."
+  },
+  {
+    "id": "TENG-EN-18",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Office & workplace",
+    "source": "Manager feedback icharu, changes cheyyali.",
+    "reference": "The manager gave feedback, we need to make changes."
+  },
+  {
+    "id": "TENG-EN-19",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Office & workplace",
+    "source": "Interview afternoon 3 PM ki schedule ayindi.",
+    "reference": "The interview is scheduled for 3 PM in the afternoon."
+  },
+  {
+    "id": "TENG-EN-20",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Office & workplace",
+    "source": "Deadline extend cheyyamani request pettanu.",
+    "reference": "I requested to extend the deadline."
+  },
+  {
+    "id": "TENG-EN-21",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Technical vocabulary",
+    "source": "Database migration fail ayindi, index missing undi.",
+    "reference": "The database migration failed, an index is missing."
+  },
+  {
+    "id": "TENG-EN-22",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Technical vocabulary",
+    "source": "API latency 200 ms lopu tagginchali.",
+    "reference": "We need to reduce API latency under 200 ms."
+  },
+  {
+    "id": "TENG-EN-23",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Technical vocabulary",
+    "source": "Server logs lo token expire ayindo ledo choodu.",
+    "reference": "Check in server logs whether the token expired."
+  },
+  {
+    "id": "TENG-EN-24",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Technical vocabulary",
+    "source": "Production deploy mundu unit tests run cheyyi.",
+    "reference": "Run unit tests before production deploy."
+  },
+  {
+    "id": "TENG-EN-25",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Technical vocabulary",
+    "source": "Memory leak valla container crash ayindi.",
+    "reference": "The container crashed because of a memory leak."
+  },
+  {
+    "id": "TENG-EN-26",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Technical vocabulary",
+    "source": "GitHub lo PR review chesi merge cheyyi.",
+    "reference": "Review and merge the PR on GitHub."
+  },
+  {
+    "id": "TENG-EN-27",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Technical vocabulary",
+    "source": "Model weights local cache lo save chesamu.",
+    "reference": "We saved the model weights in the local cache."
+  },
+  {
+    "id": "TENG-EN-28",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Technical vocabulary",
+    "source": "Network timeout vaste malli retry cheyyandi.",
+    "reference": "If a network timeout happens, please retry again."
+  },
+  {
+    "id": "TENG-EN-29",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Questions & instructions",
+    "source": "Signed document ekkada save chesavu?",
+    "reference": "Where did you save the signed document?"
+  },
+  {
+    "id": "TENG-EN-30",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Questions & instructions",
+    "source": "Backup teesukokunda server restart cheyyaku.",
+    "reference": "Do not restart the server without taking a backup."
+  },
+  {
+    "id": "TENG-EN-31",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Questions & instructions",
+    "source": "Audio upload complete avvadaniki entha time paduthundi?",
+    "reference": "How much time will it take to complete the audio upload?"
+  },
+  {
+    "id": "TENG-EN-32",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Questions & instructions",
+    "source": "Settings open chesi Cloud AI consent on cheyyi.",
+    "reference": "Open Settings and turn on Cloud AI consent."
+  },
+  {
+    "id": "TENG-EN-33",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Questions & instructions",
+    "source": "Windows build enduku fail ayindi?",
+    "reference": "Why did the Windows build fail?"
+  },
+  {
+    "id": "TENG-EN-34",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Questions & instructions",
+    "source": "Zip extract chese mundu checksum verify cheyyi.",
+    "reference": "Verify the checksum before extracting the zip."
+  },
+  {
+    "id": "TENG-EN-35",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Long sentences",
+    "source": "Morning standup ayyaka sprint board update chesi QA team ki message pettu, appudu vallu testing start chestaru.",
+    "reference": "After morning standup, update the sprint board and message the QA team so they can start testing."
+  },
+  {
+    "id": "TENG-EN-36",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Long sentences",
+    "source": "Nenu ninna office ki velli client tho matladi project report complete chesi manager ki email pampanu.",
+    "reference": "Yesterday I went to the office, spoke with the client, completed the project report, and sent an email to the manager."
+  },
+  {
+    "id": "TENG-EN-37",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Long sentences",
+    "source": "Oka vela upload time lo error vaste ten seconds wait chesi same key tho malli try cheyyandi.",
+    "reference": "If an error occurs during upload, wait ten seconds and try again with the same key."
+  },
+  {
+    "id": "TENG-EN-38",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Long sentences",
+    "source": "Three models okesari load cheste RAM ekkuva avuthundi kabatti LRU cache pettamu.",
+    "reference": "Loading three models at once increases RAM usage, so we added an LRU cache."
+  },
+  {
+    "id": "TENG-EN-39",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Names & custom terms",
+    "source": "Suresh mariyu Priya Windows 11 lo Dwani test chesaru.",
+    "reference": "Suresh and Priya tested Dwani on Windows 11."
+  },
+  {
+    "id": "TENG-EN-40",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Names & custom terms",
+    "source": "Hyderabad lo unna Ramesh ki invoice pampu.",
+    "reference": "Send the invoice to Ramesh in Hyderabad."
+  },
+  {
+    "id": "TENG-EN-41",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Names & custom terms",
+    "source": "Dwani Cloud kosam Appwrite auth use chestunnamu.",
+    "reference": "We are using Appwrite auth for Dwani Cloud."
+  },
+  {
+    "id": "TENG-EN-42",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Names & custom terms",
+    "source": "Ananya Bengaluru lo Infosys lo work chestundi.",
+    "reference": "Ananya works at Infosys in Bengaluru."
+  },
+  {
+    "id": "TENG-EN-43",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Names & custom terms",
+    "source": "Telugu lo IndicTrans2 baaga work chestundi.",
+    "reference": "IndicTrans2 works well in Telugu."
+  },
+  {
+    "id": "TENG-EN-44",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Numbers, dates & currency",
+    "source": "Monthly plan cost 499 rupees matrame.",
+    "reference": "The monthly plan costs only 499 rupees."
+  },
+  {
+    "id": "TENG-EN-45",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Numbers, dates & currency",
+    "source": "Release date December 15, 2026 ki fix ayindi.",
+    "reference": "The release date is fixed for December 15, 2026."
+  },
+  {
+    "id": "TENG-EN-46",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Numbers, dates & currency",
+    "source": "30 days lo 1,250 minutes process chesamu.",
+    "reference": "We processed 1,250 minutes in 30 days."
+  },
+  {
+    "id": "TENG-EN-47",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Numbers, dates & currency",
+    "source": "2,000 rupees paina order chesthe 20% discount vastundi.",
+    "reference": "If you order above 2,000 rupees, you get a 20% discount."
+  },
+  {
+    "id": "TENG-EN-48",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Numbers, dates & currency",
+    "source": "Room 402 2:30 PM nundi 4:00 PM varaku book ayindi.",
+    "reference": "Room 402 is booked from 2:30 PM to 4:00 PM."
+  },
+  {
+    "id": "TENG-EN-49",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Code-mixed speech",
+    "source": "Laptop battery 15 percent lo undi, charger pettu.",
+    "reference": "The laptop battery is at 15 percent, plug in the charger."
+  },
+  {
+    "id": "TENG-EN-50",
+    "route": "Tenglish->English",
+    "src_lang": "tenglish",
+    "tgt_lang": "English",
+    "category": "Code-mixed speech",
+    "source": "Demo ki 5 minutes mundu Zoom link join avvu.",
+    "reference": "Join the Zoom link 5 minutes before the demo."
+  },
+  {
+    "id": "EN-HI-01",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Everyday conversation",
+    "source": "I will go to the office tomorrow.",
+    "reference": "मैं कल कार्यालय जाऊँगा।"
+  },
+  {
+    "id": "EN-HI-02",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Everyday conversation",
+    "source": "Did you have breakfast this morning?",
+    "reference": "क्या आपने आज सुबह नाश्ता किया?"
+  },
+  {
+    "id": "EN-HI-03",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Everyday conversation",
+    "source": "I am stuck in heavy traffic near Jubilee Hills.",
+    "reference": "मैं जुबली हिल्स के पास भारी ट्रैफिक में फँस गया हूँ।"
+  },
+  {
+    "id": "EN-HI-04",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Everyday conversation",
+    "source": "Let us meet for coffee at 5 PM.",
+    "reference": "चलो शाम 5 बजे कॉफी के लिए मिलते हैं।"
+  },
+  {
+    "id": "EN-HI-05",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Everyday conversation",
+    "source": "Please call me once you reach home safely.",
+    "reference": "घर सुरक्षित पहुँचने के बाद कृपया मुझे कॉल करें।"
+  },
+  {
+    "id": "EN-HI-06",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Everyday conversation",
+    "source": "The weather is very pleasant after the rain.",
+    "reference": "बारिश के बाद मौसम बहुत सुहावना हो गया है।"
+  },
+  {
+    "id": "EN-HI-07",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Everyday conversation",
+    "source": "I forgot to bring my umbrella today.",
+    "reference": "आज मैं अपना छाता लाना भूल गया।"
+  },
+  {
+    "id": "EN-HI-08",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Everyday conversation",
+    "source": "We are planning a family trip next weekend.",
+    "reference": "हम अगले सप्ताहांत परिवार के साथ घूमने जाने की योजना बना रहे हैं।"
+  },
+  {
+    "id": "EN-HI-09",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Office & workplace",
+    "source": "Please send the project report before evening.",
+    "reference": "कृपया शाम से पहले प्रोजेक्ट रिपोर्ट भेजें।"
+  },
+  {
+    "id": "EN-HI-10",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Office & workplace",
+    "source": "The team meeting is scheduled for 10 AM.",
+    "reference": "टीम मीटिंग सुबह 10 बजे निर्धारित है।"
+  },
+  {
+    "id": "EN-HI-11",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Office & workplace",
+    "source": "I have shared the presentation slides on Slack.",
+    "reference": "मैंने प्रेजेंटेशन स्लाइड्स स्लैक पर शेयर कर दी हैं।"
+  },
+  {
+    "id": "EN-HI-12",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Office & workplace",
+    "source": "Can we reschedule tomorrow's standup to 11 AM?",
+    "reference": "क्या हम कल का स्टैंडअप सुबह 11 बजे पुनर्निर्धारित कर सकते हैं?"
+  },
+  {
+    "id": "EN-HI-13",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Office & workplace",
+    "source": "Please review my pull request when you get a chance.",
+    "reference": "समय मिलने पर कृपया मेरे पुल रिक्वेस्ट की समीक्षा करें।"
+  },
+  {
+    "id": "EN-HI-14",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Office & workplace",
+    "source": "The client approved the quarterly budget yesterday.",
+    "reference": "क्लाइंट ने कल तिमाही बजट को मंजूरी दे दी।"
+  },
+  {
+    "id": "EN-HI-15",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Office & workplace",
+    "source": "Let us finalize the agenda before inviting the stakeholders.",
+    "reference": "हितधारकों को आमंत्रित करने से पहले आइए एजेंडा तय कर लें।"
+  },
+  {
+    "id": "EN-HI-16",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Office & workplace",
+    "source": "I will be on leave next Friday for a personal errand.",
+    "reference": "व्यक्तिगत काम के कारण मैं अगले शुक्रवार छुट्टी पर रहूँगा।"
+  },
+  {
+    "id": "EN-HI-17",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Technical vocabulary",
+    "source": "The database migration failed due to a missing index.",
+    "reference": "इंडेक्स न होने के कारण डेटाबेस माइग्रेशन विफल हो गया।"
+  },
+  {
+    "id": "EN-HI-18",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Technical vocabulary",
+    "source": "We need to reduce API latency below 200 milliseconds.",
+    "reference": "हमें API लेटेंसी को 200 मिलीसेकंड से कम करना होगा।"
+  },
+  {
+    "id": "EN-HI-19",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Technical vocabulary",
+    "source": "Check the server logs for authentication token expiry.",
+    "reference": "प्रमाणीकरण टोकन समाप्ति के लिए सर्वर लॉग की जाँच करें।"
+  },
+  {
+    "id": "EN-HI-20",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Technical vocabulary",
+    "source": "Always run unit tests before deploying to production.",
+    "reference": "प्रोडक्शन में डिप्लॉय करने से पहले हमेशा यूनिट टेस्ट चलाएँ।"
+  },
+  {
+    "id": "EN-HI-21",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Technical vocabulary",
+    "source": "The container crashed because of an out-of-memory error.",
+    "reference": "मेमोरी समाप्त होने के कारण कंटेनर क्रैश हो गया।"
+  },
+  {
+    "id": "EN-HI-22",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Technical vocabulary",
+    "source": "Enable TLS encryption for all webhook endpoints.",
+    "reference": "सभी वेबहुक एंडपॉइंट्स के लिए TLS एन्क्रिप्शन सक्षम करें।"
+  },
+  {
+    "id": "EN-HI-23",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Technical vocabulary",
+    "source": "We cached the model weights locally to avoid network timeouts.",
+    "reference": "नेटवर्क टाइमआउट से बचने के लिए हमने मॉडल वेट्स को स्थानीय रूप से कैश किया।"
+  },
+  {
+    "id": "EN-HI-24",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Questions & instructions",
+    "source": "Where did you save the signed contract?",
+    "reference": "आपने हस्ताक्षरित अनुबंध कहाँ सेव किया?"
+  },
+  {
+    "id": "EN-HI-25",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Questions & instructions",
+    "source": "Do not restart the server without backing up the logs.",
+    "reference": "लॉग का बैकअप लिए बिना सर्वर को रीस्टार्ट न करें।"
+  },
+  {
+    "id": "EN-HI-26",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Questions & instructions",
+    "source": "How long will it take to finish the audio upload?",
+    "reference": "ऑडियो अपलोड पूरा होने में कितना समय लगेगा?"
+  },
+  {
+    "id": "EN-HI-27",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Questions & instructions",
+    "source": "Open Settings and enable Cloud AI processing consent.",
+    "reference": "सेटिंग्स खोलें और क्लाउड AI प्रोसेसिंग सहमति सक्षम करें।"
+  },
+  {
+    "id": "EN-HI-28",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Questions & instructions",
+    "source": "Why did the build fail on Windows?",
+    "reference": "विंडोज़ पर बिल्ड क्यों विफल हुआ?"
+  },
+  {
+    "id": "EN-HI-29",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Questions & instructions",
+    "source": "Verify the SHA-256 checksum before extracting the archive.",
+    "reference": "आर्काइव निकालने से पहले SHA-256 चेकसम की पुष्टि करें।"
+  },
+  {
+    "id": "EN-HI-30",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Questions & instructions",
+    "source": "Could you explain how the billing cycle works?",
+    "reference": "क्या आप समझा सकते हैं कि बिलिंग चक्र कैसे काम करता है?"
+  },
+  {
+    "id": "EN-HI-31",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Long sentences",
+    "source": "After the morning standup ends, please update the sprint board and notify the QA team so they can start regression testing.",
+    "reference": "सुबह का स्टैंडअप समाप्त होने के बाद, कृपया स्प्रिंट बोर्ड अपडेट करें और QA टीम को सूचित करें ताकि वे रिग्रेशन टेस्टिंग शुरू कर सकें।"
+  },
+  {
+    "id": "EN-HI-32",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Long sentences",
+    "source": "Because the user switched languages mid-sentence, the speech recognizer routed the audio through the multilingual pipeline instead of Whisper.",
+    "reference": "चूँकि उपयोगकर्ता ने वाक्य के बीच में भाषा बदल दी, इसलिए स्पीच रिकॉग्नाइज़र ने ऑडियो को Whisper के बजाय बहुभाषी पाइपलाइन के माध्यम से भेजा।"
+  },
+  {
+    "id": "EN-HI-33",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Long sentences",
+    "source": "We observed that loading all three translation models at startup increased RAM usage, so we added an LRU cache to keep memory bounded.",
+    "reference": "हमने देखा कि स्टार्टअप पर तीनों अनुवाद मॉडल लोड करने से RAM का उपयोग बढ़ गया, इसलिए हमने मेमोरी को सीमित रखने के लिए LRU कैश जोड़ा।"
+  },
+  {
+    "id": "EN-HI-34",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Long sentences",
+    "source": "If you encounter a network timeout during file upload, wait ten seconds and retry using the same idempotency key.",
+    "reference": "यदि फ़ाइल अपलोड के दौरान आपको नेटवर्क टाइमआउट का सामना करना पड़े, तो दस सेकंड प्रतीक्षा करें और उसी इडेम्पोटेंसी कुंजी का उपयोग करके पुनः प्रयास करें।"
+  },
+  {
+    "id": "EN-HI-35",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Long sentences",
+    "source": "Although automated metrics give a quick baseline, native speakers must still review every language pair for naturalness and tone.",
+    "reference": "यद्यपि स्वचालित मेट्रिक्स एक त्वरित आधार रेखा देते हैं, फिर भी स्वाभाविकता और लहजे के लिए मूल वक्ताओं को प्रत्येक भाषा जोड़ी की समीक्षा करनी चाहिए।"
+  },
+  {
+    "id": "EN-HI-36",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Names & custom terms",
+    "source": "Suresh and Priya tested Dwani on Windows 11.",
+    "reference": "सुरेश और प्रिया ने विंडोज़ 11 पर Dwani का परीक्षण किया।"
+  },
+  {
+    "id": "EN-HI-37",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Names & custom terms",
+    "source": "Send the invoice to Ramesh at Hyderabad.",
+    "reference": "हैदराबाद में रमेश को चालान भेजें।"
+  },
+  {
+    "id": "EN-HI-38",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Names & custom terms",
+    "source": "Appwrite handles user authentication for Dwani Cloud.",
+    "reference": "Dwani Cloud के लिए Appwrite उपयोगकर्ता प्रमाणीकरण संभालता है।"
+  },
+  {
+    "id": "EN-HI-39",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Names & custom terms",
+    "source": "Ananya works at Infosys in Bengaluru.",
+    "reference": "अनन्या बेंगलुरु में इंफोसिस में काम करती है।"
+  },
+  {
+    "id": "EN-HI-40",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Names & custom terms",
+    "source": "IndicTrans2 outperformed OPUS-MT on Telugu sentences.",
+    "reference": "तेलुगु वाक्यों पर OPUS-MT की तुलना में IndicTrans2 ने बेहतर प्रदर्शन किया।"
+  },
+  {
+    "id": "EN-HI-41",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Numbers, dates & currency",
+    "source": "The subscription costs 499 rupees per month.",
+    "reference": "सब्सक्रिप्शन की कीमत 499 रुपये प्रति माह है।"
+  },
+  {
+    "id": "EN-HI-42",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Numbers, dates & currency",
+    "source": "The release is scheduled for December 15, 2026.",
+    "reference": "रिलीज़ 15 दिसंबर, 2026 के लिए निर्धारित है।"
+  },
+  {
+    "id": "EN-HI-43",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Numbers, dates & currency",
+    "source": "We processed 1,250 audio minutes in 30 days.",
+    "reference": "हमने 30 दिनों में 1,250 ऑडियो मिनट प्रोसेस किए।"
+  },
+  {
+    "id": "EN-HI-44",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Numbers, dates & currency",
+    "source": "Apply a 20% discount on orders above 2,000 rupees.",
+    "reference": "2,000 रुपये से अधिक के ऑर्डर पर 20% की छूट लागू करें।"
+  },
+  {
+    "id": "EN-HI-45",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Numbers, dates & currency",
+    "source": "Room 402 is booked from 2:30 PM to 4:00 PM.",
+    "reference": "कमरा 402 दोपहर 2:30 से शाम 4:00 बजे तक बुक है।"
+  },
+  {
+    "id": "EN-HI-46",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Code-mixed speech",
+    "source": "I completed the ticket and pushed the code to GitHub.",
+    "reference": "मैंने टिकट पूरा कर लिया और कोड GitHub पर पुश कर दिया।"
+  },
+  {
+    "id": "EN-HI-47",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Code-mixed speech",
+    "source": "Please download the PDF and check page 3.",
+    "reference": "कृपया PDF डाउनलोड करें और पेज 3 की जाँच करें।"
+  },
+  {
+    "id": "EN-HI-48",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Code-mixed speech",
+    "source": "My laptop battery is at 15 percent right now.",
+    "reference": "मेरे लैपटॉप की बैटरी अभी 15 प्रतिशत पर है।"
+  },
+  {
+    "id": "EN-HI-49",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Code-mixed speech",
+    "source": "Join the Zoom link five minutes before the demo.",
+    "reference": "डेमो से पांच मिनट पहले ज़ूम लिंक से जुड़ें।"
+  },
+  {
+    "id": "EN-HI-50",
+    "route": "English->Hindi",
+    "src_lang": "English",
+    "tgt_lang": "Hindi",
+    "category": "Code-mixed speech",
+    "source": "Thank you for your help today.",
+    "reference": "आज आपकी मदद के लिए धन्यवाद।"
+  }
+]

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { formatAsrProvider, formatProcessingDetail } from "./providerLabels.js";
+import { formatAsrProvider, formatProcessingDetail, formatTimingSummary } from "./providerLabels.js";
 
 test("formatProcessingDetail returns provider-aware messages", () => {
   assert.equal(formatProcessingDetail("whisper"), "Running Whisper on CPU...");
@@ -35,4 +35,24 @@ test("formatAsrProvider maps known and unknown providers safely", () => {
     "Sarvam Saaras v4 (Cloud)",
   );
   assert.equal(formatAsrProvider(null), "Unknown");
+});
+
+test("formatTimingSummary separates audio duration, Sarvam API latency, and total without CPU label", () => {
+  const cloudSummary = formatTimingSummary({
+    provider: "sarvam_saaras_v4",
+    isCloudProvider: true,
+    audioDurationMs: 8000,
+    sarvamApiLatencyMs: 2700,
+    totalElapsedMs: 3100,
+  });
+  assert.equal(cloudSummary, "Audio: 8.0s | Sarvam API: 2.70s | Total: 3.10s");
+  assert.doesNotMatch(cloudSummary, /CPU/);
+
+  const missingSummary = formatTimingSummary({
+    provider: "sarvam_saaras_v4",
+    audioDurationMs: null,
+    sarvamApiLatencyMs: null,
+    totalElapsedMs: null,
+  });
+  assert.equal(missingSummary, "Audio: N/A | Sarvam API: N/A | Total: N/A");
 });

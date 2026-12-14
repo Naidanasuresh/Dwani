@@ -94,6 +94,8 @@ export function SettingsView({
   onToggleSoundEnabled,
   soundVolume = 0.8,
   onChangeSoundVolume,
+  cloudAiEnabled = false,
+  onCloudConsentChange,
 }) {
   const [draftAutoDetect, setDraftAutoDetect] = useState(autoDetectEnabled);
   const [draftManualLanguage, setDraftManualLanguage] = useState(manualLanguage);
@@ -158,7 +160,10 @@ export function SettingsView({
         </div>
       </header>
 
-      <CloudAccountSettings />
+      <CloudAccountSettings
+        cloudAiEnabled={cloudAiEnabled}
+        onConsentChange={onCloudConsentChange}
+      />
 
       <div className="panel-card my-languages-card">
         <div className="my-languages-header">
