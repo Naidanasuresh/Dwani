@@ -1088,7 +1088,10 @@ class OpenSourceOpusTranslationProvider:
     async def translate_with_metadata(
         self, client: httpx.AsyncClient, request: TranslateRequest
     ) -> tuple[str, str, dict[str, Any]]:
-        if not self.is_configured():
+        # Identity and deterministic romanized normalization/transliteration routes
+        # do not need torch/transformers; only actual NMT hops require the model stack.
+        requires_model = _prepare_translation_plan(request)[-1] is None
+        if requires_model and not self.is_configured():
             raise TranslationProviderError(
                 "TRANSLATION_NOT_CONFIGURED",
                 "OPUS-MT dependencies (torch, transformers, sentencepiece) are not installed.",
@@ -1108,7 +1111,9 @@ class OpenSourceOpusTranslationProvider:
     async def translate(
         self, client: httpx.AsyncClient, request: TranslateRequest
     ) -> tuple[str, str]:
-        if not self.is_configured():
+        # Keep no-model identity/normalization routes usable in minimal deployments.
+        requires_model = _prepare_translation_plan(request)[-1] is None
+        if requires_model and not self.is_configured():
             raise TranslationProviderError(
                 "TRANSLATION_NOT_CONFIGURED",
                 "OPUS-MT dependencies (torch, transformers, sentencepiece) are not installed.",
@@ -1382,7 +1387,10 @@ class IndicTrans2TranslationProvider:
     async def translate_with_metadata(
         self, client: httpx.AsyncClient, request: TranslateRequest
     ) -> tuple[str, str, dict[str, Any]]:
-        if not self.is_configured():
+        # Short-circuit identity/transliteration routes are deterministic and do not
+        # require the optional IndicTrans2 model dependencies.
+        requires_model = _prepare_translation_plan(request)[-1] is None
+        if requires_model and not self.is_configured():
             raise TranslationProviderError(
                 "TRANSLATION_NOT_CONFIGURED",
                 "IndicTrans2 dependencies (torch, transformers, IndicTransToolkit) are not installed.",
@@ -1402,7 +1410,8 @@ class IndicTrans2TranslationProvider:
     async def translate(
         self, client: httpx.AsyncClient, request: TranslateRequest
     ) -> tuple[str, str]:
-        if not self.is_configured():
+        requires_model = _prepare_translation_plan(request)[-1] is None
+        if requires_model and not self.is_configured():
             raise TranslationProviderError(
                 "TRANSLATION_NOT_CONFIGURED",
                 "IndicTrans2 dependencies (torch, transformers, IndicTransToolkit) are not installed.",
