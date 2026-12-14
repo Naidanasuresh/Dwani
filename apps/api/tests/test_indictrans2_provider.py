@@ -90,6 +90,7 @@ class IndicTrans2ProviderUnitTests(unittest.TestCase):
         fake_tok = MagicMock()
         fake_mod = MagicMock()
         with (
+            patch.object(provider, "_resolve_device", return_value="cpu"),
             patch("transformers.AutoTokenizer.from_pretrained", return_value=fake_tok) as tok_loader,
             patch("transformers.AutoModelForSeq2SeqLM.from_pretrained", return_value=fake_mod),
         ):
@@ -155,7 +156,7 @@ class IndicTrans2ProviderUnitTests(unittest.TestCase):
                     ),
                 )
 
-        with patch.object(provider, "is_configured", return_value=True):
+        with patch.object(provider, "is_configured", return_value=True), patch.object(provider, "_get_processor", return_value=MagicMock()), patch.object(provider, "_resolve_device", return_value="cpu"):
             for exc in (
                 FileNotFoundError("missing snapshot"),
                 ValueError("corrupt safetensors header"),
@@ -182,6 +183,7 @@ class IndicTrans2ProviderUnitTests(unittest.TestCase):
             return MagicMock()
 
         with (
+            patch.object(provider, "_resolve_device", return_value="cpu"),
             patch("transformers.AutoTokenizer.from_pretrained", side_effect=fake_tok),
             patch("transformers.AutoModelForSeq2SeqLM.from_pretrained", return_value=MagicMock()),
         ):
