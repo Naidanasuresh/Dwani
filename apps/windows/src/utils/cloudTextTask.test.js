@@ -386,3 +386,41 @@ test("Tenglish detected under auto mode preserves Tenglish sourceIdentity and fo
   assert.equal(res.diagnostics.languageDetection.sourceIdentity, "Tenglish");
   assert.equal(res.diagnostics.languageDetection.requestedTargetIdentity, "Telugu");
 });
+
+test("backend-completed identity route is not translated twice and diagnostics show identity", async () => {
+  let called = false;
+  const res = await applyCloudTextTaskForResult({
+    sttResult: {
+      text: "నేను బాగున్నాను",
+      rawText: "నేను బాగున్నాను",
+      detectedLanguage: "te-IN",
+      provider: "sarvam_saaras_v4",
+      conversionCompleted: true,
+      conversionApplied: false,
+      conversionRule: "RULE_A_IDENTITY",
+      operationsExecuted: ["asr"],
+      validationStatus: "passed_identity",
+      translationStatus: "translated",
+      translationSession: { active: false, targetLanguage: null },
+      intent: { type: "none" },
+    },
+    processingMode: "translate",
+    translationTarget: "Telugu",
+    targetScript: "native",
+    language: "te-IN",
+    translateTask: async () => {
+      called = true;
+      return { text: "duplicate translation" };
+    },
+    runTask: async () => {
+      called = true;
+      return { text: "duplicate task" };
+    },
+  });
+
+  assert.equal(called, false);
+  assert.equal(res.finalText, "నేను బాగున్నాను");
+  assert.equal(res.diagnostics.frontend.skipReason, "conversion_already_applied");
+  assert.equal(res.diagnostics.translation.executed, false);
+  assert.equal(res.diagnostics.translation.validationStatus, "passed_identity");
+});
