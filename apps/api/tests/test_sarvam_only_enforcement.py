@@ -79,7 +79,16 @@ class SarvamOnlyEnforcementTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_text_tasks_blocks_cleanup_and_routes_translate_to_sarvam_only(self) -> None:
         with (
-            patch.dict(os.environ, {"DWANI_SARVAM_ONLY_EVAL": "1", "SARVAM_API_KEY": "sk_test_never_log", "DWANI_TELUGU_ROMANIZER": "sarvam"}),
+            patch.dict(
+                os.environ,
+                {
+                    "DWANI_SARVAM_ONLY_EVAL": "1",
+                    "SARVAM_API_KEY": "sk_test_never_log",
+                    "DWANI_TELUGU_ROMANIZER": "sarvam",
+                    "DWANI_TAMIL_ROMANIZER": "sarvam",
+                    "DWANI_KANNADA_ROMANIZER": "sarvam",
+                },
+            ),
             patch.object(database, "get_cloud_audio_consent", new=AsyncMock(return_value={"accepted": True})),
             patch.object(database, "consume_user_rate_limit", new=AsyncMock(return_value=1)),
             patch.object(database, "record_usage_event", new=AsyncMock()),
