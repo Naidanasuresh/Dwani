@@ -63,6 +63,37 @@ class TranslateContractTests(unittest.TestCase):
 
 
 class SarvamMayuraAdapterTests(unittest.IsolatedAsyncioTestCase):
+    async def test_defaults_to_formal_mode_and_honors_explicit_style(self) -> None:
+        captured_payloads: list[dict] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            import json
+            captured_payloads.append(json.loads(request.content.decode("utf-8")))
+            return httpx.Response(200, json={"translated_text": "ನಾನು ನಾಳೆ ಕಚೇರಿಗೆ ಹೋಗುತ್ತೇನೆ."})
+
+        with patch.dict(os.environ, {"SARVAM_API_KEY": "sarvam-test-secret"}):
+            async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+                await SarvamMayuraTranslationProvider().translate(
+                    client,
+                    TranslateRequest(
+                        text="నేను రేపు ఆఫీస్ కి వెళ్తాను.",
+                        source_language="Telugu",
+                        target_language="Kannada",
+                    ),
+                )
+                await SarvamMayuraTranslationProvider().translate(
+                    client,
+                    TranslateRequest(
+                        text="నేను రేపు ఆఫీస్ కి వెళ్తాను.",
+                        source_language="Telugu",
+                        target_language="Tamil",
+                        translation_mode="modern-colloquial",
+                    ),
+                )
+
+        self.assertEqual(captured_payloads[0]["mode"], "formal")
+        self.assertEqual(captured_payloads[1]["mode"], "modern-colloquial")
+
     async def test_translates_tenglish_and_indic_benchmark_pairs(self) -> None:
         pairs = [
             ("Telugu", "English", "నేను రేపు ఆఫీసుకు వెళ్తాను.", "I will go to the office tomorrow."),
