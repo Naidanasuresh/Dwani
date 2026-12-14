@@ -165,7 +165,6 @@ class UniversalTranslationValidationTests(unittest.TestCase):
             normalize_romanized_to_native("Njan pokum", "malayamish").native_script_text,
         )
 
-    @patch.object(OpenSourceOpusTranslationProvider, "is_configured", return_value=True)
     def test_model_failures_timeouts_and_empty_outputs(self) -> None:
         provider = OpenSourceOpusTranslationProvider()
 
