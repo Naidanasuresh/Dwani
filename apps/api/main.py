@@ -582,11 +582,7 @@ async def transcribe(
             resolved_mode,
         )
     except SarvamProviderError as exc:
-            # Reaching this point means every operation required by the resolved route
-        # completed successfully, including the no-op identity route.
-        conversion_completed = True
-
-    processing_ms = int((time.perf_counter() - started) * 1000)
+        processing_ms = int((time.perf_counter() - started) * 1000)
         try:
             await database.update_usage_event(
                 request_id, usage_language, processing_ms, "failed",
@@ -877,6 +873,9 @@ async def transcribe(
                                 "message": "Romanized Hindi output contained untranslated Telugu fragments.",
                             },
                         )
+
+        # The requested route completed successfully, including identity/no-op routes.
+        conversion_completed = True
 
     processing_ms = int((time.perf_counter() - started) * 1000)
     usage_language = detected_language or "unknown"
