@@ -156,6 +156,9 @@ export async function transcribeWithCodeMixedCloud({
     translationTarget &&
     cloudResult.conversionCompleted !== true
   ) {
+    // Audio is no longer needed once the cloud request has returned. Delete it
+    // before failing closed so incomplete conversions never leave recordings behind.
+    await cleanupWav(filePath).catch(() => {});
     const conversionErr = new Error(
       "Translation did not complete. The speech transcript was not converted to the selected target language. Please retry."
     );
@@ -167,8 +170,17 @@ export async function transcribeWithCodeMixedCloud({
   await cleanupWav(filePath).catch(() => {});
 
   const transcript = cloudResult.transcript || "";
+  const cloudOperations = Array.isArray(cloudResult.operationsExecuted)
+    ? cloudResult.operationsExecuted
+    : [];
+  const cloudPerformedTransliteration = cloudOperations.includes("transliterate");
+  const cloudCodeMixedOutput =
+    String(cloudResult.outputMode || "").trim().toLowerCase() === "codemix" &&
+    cloudPerformedTransliteration;
   const cloudConversionFinalized = Boolean(
-    cloudResult.conversionApplied || (cloudResult.romanizedApplied && isRomanizedTarget)
+    cloudResult.conversionApplied ||
+      (cloudResult.romanizedApplied && isRomanizedTarget) ||
+      cloudCodeMixedOutput
   );
   // In Sarvam-only / finalized cloud conversion mode, Rust reprocess must NEVER
   // overwrite the validated cloud output with local phonetic post-processing.
@@ -220,7 +232,8 @@ export async function transcribeWithCodeMixedCloud({
     cleanupProvider: reprocessed?.cleanupProvider ?? "none",
     cleanupNotice: reprocessed?.cleanupNotice ?? null,
     romanizedByAsr: Boolean(
-      (cloudResult.romanizedApplied || cloudResult.conversionApplied) && isRomanizedTarget
+      ((cloudResult.romanizedApplied || cloudResult.conversionApplied) && isRomanizedTarget) ||
+        cloudCodeMixedOutput
     ),
     conversionApplied: Boolean(cloudResult.conversionApplied),
     conversionCompleted: Boolean(cloudResult.conversionCompleted),
