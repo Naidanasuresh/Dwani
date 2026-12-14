@@ -996,6 +996,7 @@ class TranscriptionsUniversalPipelineTests(unittest.IsolatedAsyncioTestCase):
 
             # 7. Cross-language 6-language sample routes via /v1/transcriptions
             cross_routes = [
+                ("te-IN", "Telugu", "native", "నేను బాగున్నాను.", "te-IN", "నేను బాగున్నాను.", None, "RULE_A_IDENTITY"),
                 ("te-IN", "Hindi", "native", "నేను రేపు ఆఫీసుకు వెళ్తాను.", "hi-IN", "मैं कल ऑफिस जाऊँगा।", None, "RULE_C_TRANSLATE"),
                 ("en-IN", "Hindi", "native", "I will go to the office tomorrow.", "hi-IN", "मैं कल ऑफिस जाऊँगा।", None, "RULE_C_TRANSLATE"),
                 ("kn-IN", "Hindi", "native", "ನಾನು ನಾಳೆ ಕಚೇರಿಗೆ ಹೋಗುತ್ತೇನೆ.", "hi-IN", "मैं कल ऑफिस जाऊँगा।", None, "RULE_C_TRANSLATE"),
@@ -1043,6 +1044,8 @@ class TranscriptionsUniversalPipelineTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(resp_cross.status_code, 200, resp_cross.text)
                 c_json = resp_cross.json()
                 self.assertEqual(c_json["conversionRule"], expected_rule)
+                self.assertTrue(c_json["conversionCompleted"])
+                self.assertEqual(c_json["conversionApplied"], expected_rule != "RULE_A_IDENTITY")
                 self.assertEqual(c_json["transcript"], roman_out or native_out)
 
 

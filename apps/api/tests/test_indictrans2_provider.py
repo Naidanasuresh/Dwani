@@ -84,11 +84,13 @@ class IndicTrans2ProviderUnitTests(unittest.TestCase):
                 "/opt/models/it2-en-indic",
             )
 
+    @patch.dict(sys.modules, {"transformers": MagicMock()})
     def test_lru_cache_eviction_limits_resident_models(self) -> None:
         provider = IndicTrans2TranslationProvider(max_resident_models=1)
         fake_tok = MagicMock()
         fake_mod = MagicMock()
         with (
+            patch.object(provider, "_resolve_device", return_value="cpu"),
             patch("transformers.AutoTokenizer.from_pretrained", return_value=fake_tok) as tok_loader,
             patch("transformers.AutoModelForSeq2SeqLM.from_pretrained", return_value=fake_mod),
         ):
@@ -114,13 +116,13 @@ class IndicTrans2ProviderUnitTests(unittest.TestCase):
             self.assertEqual(ctx.exception.code, "TRANSLATION_NOT_CONFIGURED")
             self.assertEqual(ctx.exception.status_code, 503)
 
-        with patch.object(provider, "_run_inference", side_effect=OSError("missing weights")):
+        with patch.object(provider, "is_configured", return_value=True), patch.object(provider, "_run_inference", side_effect=OSError("missing weights")):
             with self.assertRaises(TranslationProviderError) as ctx:
                 asyncio.run(_call(TranslateRequest(text="Hello", source_language="English", target_language="Telugu")))
             self.assertEqual(ctx.exception.code, "TRANSLATION_PROVIDER_UNAVAILABLE")
             self.assertEqual(ctx.exception.status_code, 503)
 
-        with patch.object(provider, "_run_inference", return_value=""):
+        with patch.object(provider, "is_configured", return_value=True), patch.object(provider, "_run_inference", return_value=""):
             with self.assertRaises(TranslationProviderError) as ctx:
                 asyncio.run(_call(TranslateRequest(text="Hello", source_language="English", target_language="Telugu")))
             self.assertEqual(ctx.exception.code, "TRANSLATION_PROVIDER_INVALID_RESPONSE")
@@ -139,6 +141,7 @@ class IndicTrans2ProviderUnitTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "TRANSLATION_INPUT_TOO_LONG")
         self.assertEqual(ctx.exception.status_code, 400)
 
+    @patch.dict(sys.modules, {"transformers": MagicMock()})
     def test_resilience_missing_corrupt_and_oom_errors(self) -> None:
         provider = IndicTrans2TranslationProvider(max_resident_models=1)
 
@@ -153,18 +156,20 @@ class IndicTrans2ProviderUnitTests(unittest.TestCase):
                     ),
                 )
 
-        for exc in (
-            FileNotFoundError("missing snapshot"),
-            ValueError("corrupt safetensors header"),
-            MemoryError("unable to allocate"),
-        ):
-            with self.subTest(exc=type(exc).__name__):
-                with patch("transformers.AutoTokenizer.from_pretrained", side_effect=exc):
-                    with self.assertRaises(TranslationProviderError) as ctx:
-                        asyncio.run(_call())
-                    self.assertEqual(ctx.exception.code, "TRANSLATION_PROVIDER_UNAVAILABLE")
-                    self.assertEqual(ctx.exception.status_code, 503)
+        with patch.object(provider, "is_configured", return_value=True), patch.object(provider, "_get_processor", return_value=MagicMock()), patch.object(provider, "_resolve_device", return_value="cpu"):
+            for exc in (
+                FileNotFoundError("missing snapshot"),
+                ValueError("corrupt safetensors header"),
+                MemoryError("unable to allocate"),
+            ):
+                with self.subTest(exc=type(exc).__name__):
+                    with patch("transformers.AutoTokenizer.from_pretrained", side_effect=exc):
+                        with self.assertRaises(TranslationProviderError) as ctx:
+                            asyncio.run(_call())
+                        self.assertEqual(ctx.exception.code, "TRANSLATION_PROVIDER_UNAVAILABLE")
+                        self.assertEqual(ctx.exception.status_code, 503)
 
+    @patch.dict(sys.modules, {"transformers": MagicMock()})
     def test_concurrent_eviction_waits_for_in_use_model(self) -> None:
         import threading
 
@@ -178,6 +183,7 @@ class IndicTrans2ProviderUnitTests(unittest.TestCase):
             return MagicMock()
 
         with (
+            patch.object(provider, "_resolve_device", return_value="cpu"),
             patch("transformers.AutoTokenizer.from_pretrained", side_effect=fake_tok),
             patch("transformers.AutoModelForSeq2SeqLM.from_pretrained", return_value=MagicMock()),
         ):

@@ -246,6 +246,7 @@ class TranscriptionResponse(BaseModel):
     rawTranscript: str | None = None
     romanizedApplied: bool = False
     conversionApplied: bool = False
+    conversionCompleted: bool = False
     conversionRule: str | None = None
     operationsExecuted: list[str] | None = None
     targetScript: str | None = None
@@ -599,6 +600,7 @@ async def transcribe(
     translation_ms = 0
     romanized_applied = False
     conversion_applied = False
+    conversion_completed = False
     conversion_rule: str | None = "RULE_A_IDENTITY"
     operations_executed: list[str] = ["asr"]
     resolved_target_script: str | None = None
@@ -698,7 +700,9 @@ async def transcribe(
         }
 
         if route.rule == "RULE_A_IDENTITY":
-            conversion_applied = has_explicit_conversion
+            # Identity means the requested language/script already matches.
+            # The conversion request is complete, but the transcript was not changed.
+            conversion_applied = False
             validation_status = "passed_identity"
         elif route.rule == "RULE_B_TRANSLITERATE":
             src_code = route.transliteration_language or detected_language or "te-IN"
@@ -870,6 +874,9 @@ async def transcribe(
                             },
                         )
 
+        # The requested route completed successfully, including identity/no-op routes.
+        conversion_completed = True
+
     processing_ms = int((time.perf_counter() - started) * 1000)
     usage_language = detected_language or "unknown"
 
@@ -904,6 +911,7 @@ async def transcribe(
         rawTranscript=raw_sarvam_transcript,
         romanizedApplied=romanized_applied,
         conversionApplied=conversion_applied,
+        conversionCompleted=conversion_completed,
         conversionRule=conversion_rule,
         operationsExecuted=operations_executed,
         targetScript=resolved_target_script,

@@ -47,8 +47,20 @@ export async function applyCloudTextTaskForResult({
 
   const correlationId = createOpaqueCorrelationId();
   const hasVttSource = Boolean((sttResult.intent?.source_text || "").trim());
+  const backendOperations = Array.isArray(sttResult.operationsExecuted)
+    ? sttResult.operationsExecuted
+    : [];
+  const backendConversionCompleted = Boolean(
+    sttResult.conversionCompleted ||
+    sttResult.conversionApplied ||
+    sttResult.translationStatus === "translated"
+  );
+  const backendTranslationExecuted = backendOperations.includes("translate") ||
+    Boolean(sttResult.intermediateTranslatedText);
+  const backendTransliterationExecuted = backendOperations.includes("transliterate") ||
+    Boolean(sttResult.romanizedByAsr);
   const conversionAlreadyApplied =
-    processingMode === "translate" && sttResult.translationStatus === "translated";
+    processingMode === "translate" && backendConversionCompleted;
   const shouldRun =
     processingMode !== "raw" &&
     !vttClarification &&
@@ -129,7 +141,7 @@ export async function applyCloudTextTaskForResult({
           sttResult.conversionRule === "RULE_D_TRANSLATE_AND_TRANSLITERATE" ||
           sttResult.romanizedByAsr
       ),
-      executed: Boolean(sttResult.romanizedByAsr),
+      executed: backendTransliterationExecuted,
       provider:
         sttResult.transliterationProvider ||
         (sttResult.romanizedByAsr ? "sarvam_transliterate" : "Not executed"),
@@ -143,21 +155,31 @@ export async function applyCloudTextTaskForResult({
       latencyMs: sttResult.stageTimingsMs?.transliteration_ms ?? null,
     },
     translation: {
-      executed: false,
-      provider: "Not executed",
-      model: "Not executed",
-      routeType: "Not executed",
-      intermediateLanguage: null,
-      stageModels: null,
-      stageLatenciesMs: null,
+      executed: backendTranslationExecuted,
+      provider: backendTranslationExecuted
+        ? sttResult.translationProvider || "Sarvam (backend)"
+        : "Not executed",
+      model: backendTranslationExecuted
+        ? sttResult.translationModel || "Not available"
+        : "Not executed",
+      routeType: backendTranslationExecuted
+        ? sttResult.conversion?.conversionRule || sttResult.conversionRule || "backend"
+        : "Not executed",
+      intermediateLanguage: sttResult.conversion?.targetLanguage || null,
+      stageModels: backendTranslationExecuted && sttResult.translationModel
+        ? [sttResult.translationModel]
+        : null,
+      stageLatenciesMs: sttResult.stageTimingsMs || null,
       sourceLanguage: resolvedSourceLanguage,
       targetLanguage: resolvedTargetLanguage || null,
-      targetScript: targetScript || "native",
-      latencyMs: null,
+      targetScript: sttResult.targetScript || targetScript || "native",
+      latencyMs: sttResult.stageTimingsMs?.translation_ms ?? null,
       httpStatus: null,
-      requestId: null,
+      requestId: sttResult.correlationId || null,
       errorCode: null,
-      validationStatus: "Not executed",
+      validationStatus: backendTranslationExecuted
+        ? sttResult.validationStatus || "completed_by_backend"
+        : sttResult.validationStatus || "Not executed",
     },
     cloudApi: {
       called: false,

@@ -5,6 +5,7 @@ import asyncio
 import os
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 API_DIR = Path(__file__).resolve().parents[1]
@@ -165,8 +166,6 @@ class UniversalTranslationValidationTests(unittest.TestCase):
         )
 
     def test_model_failures_timeouts_and_empty_outputs(self) -> None:
-        from unittest.mock import patch
-
         provider = OpenSourceOpusTranslationProvider()
 
         async def _call(req: TranslateRequest):
@@ -174,13 +173,13 @@ class UniversalTranslationValidationTests(unittest.TestCase):
                 return await provider.translate(client, req)
 
         req = TranslateRequest(text="Hello", source_language="English", target_language="Hindi")
-        with patch.object(provider, "_run_hop", side_effect=TimeoutError("timed out")):
+        with patch.object(provider, "is_configured", return_value=True), patch.object(provider, "_run_hop", side_effect=TimeoutError("timed out")):
             with self.assertRaises(TranslationProviderError) as ctx:
                 asyncio.run(_call(req))
             self.assertEqual(ctx.exception.code, "TRANSLATION_PROVIDER_UNAVAILABLE")
             self.assertEqual(ctx.exception.status_code, 503)
 
-        with patch.object(provider, "_run_hop", return_value=""):
+        with patch.object(provider, "is_configured", return_value=True), patch.object(provider, "_run_hop", return_value=""):
             with self.assertRaises(TranslationProviderError) as ctx:
                 asyncio.run(_call(req))
             self.assertEqual(ctx.exception.code, "TRANSLATION_PROVIDER_INVALID_RESPONSE")
