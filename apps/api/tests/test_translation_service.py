@@ -68,8 +68,14 @@ class SarvamMayuraAdapterTests(unittest.IsolatedAsyncioTestCase):
 
         def handler(request: httpx.Request) -> httpx.Response:
             import json
-            captured_payloads.append(json.loads(request.content.decode("utf-8")))
-            return httpx.Response(200, json={"translated_text": "ನಾನು ನಾಳೆ ಕಚೇರಿಗೆ ಹೋಗುತ್ತೇನೆ."})
+            payload = json.loads(request.content.decode("utf-8"))
+            captured_payloads.append(payload)
+            translated = (
+                "ನಾನು ನಾಳೆ ಕಚೇರಿಗೆ ಹೋಗುತ್ತೇನೆ."
+                if payload["target_language_code"] == "kn-IN"
+                else "நான் நாளை அலுவலகத்திற்குச் செல்வேன்."
+            )
+            return httpx.Response(200, json={"translated_text": translated})
 
         with patch.dict(os.environ, {"SARVAM_API_KEY": "sarvam-test-secret"}):
             async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
