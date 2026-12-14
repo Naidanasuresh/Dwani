@@ -47,7 +47,9 @@ pub struct TranscriptionResult {
     pub selected_language: String,
     pub whisper_language: String,
     pub detected_language: String,
+    pub code_mix_profile: Option<String>,
     pub provider: String,
+    pub asr_model: Option<String>,
     pub processing_ms: u64,
     pub vad_ms: u64,
     pub postprocess_ms: u64,
@@ -394,21 +396,31 @@ pub async fn transcribe_recording(
     let (lang_cfg, output, vad_ms, segmentation_warning) =
         tauri::async_runtime::spawn_blocking(move || {
             let resolved_cfg = if is_auto {
-                let det = crate::asr::lid::detect_language_auto(
-                    &app_for_worker,
-                    &wav_for_worker,
-                )?;
-                let min_prob = crate::asr::language_registry::resolve_auto_detect_min_prob();
-                crate::safe_log(&format!(
-                    "[AUTO-DETECT] code={} prob={:.3} min_prob={:.2} preferred={:?}",
-                    det.code, det.probability, min_prob, validated_preferred
-                ));
-                crate::asr::language_registry::resolve_language_config_from_detected_with_preferences(
-                    &det.code,
-                    det.probability,
-                    min_prob,
-                    validated_preferred.as_deref(),
-                )?
+                if AsrRouter::is_sarvam_only_eval_enabled() {
+                    crate::asr::language_registry::LanguageConfig {
+                        mode_code: "auto",
+                        selected_label: "Auto Detect",
+                        provider: ProviderId::Sarvam,
+                        asr_lang: "unknown",
+                        prompt: None,
+                    }
+                } else {
+                    let det = crate::asr::lid::detect_language_auto(
+                        &app_for_worker,
+                        &wav_for_worker,
+                    )?;
+                    let min_prob = crate::asr::language_registry::resolve_auto_detect_min_prob();
+                    crate::safe_log(&format!(
+                        "[AUTO-DETECT] code={} prob={:.3} min_prob={:.2} preferred={:?}",
+                        det.code, det.probability, min_prob, validated_preferred
+                    ));
+                    crate::asr::language_registry::resolve_language_config_from_detected_with_preferences(
+                        &det.code,
+                        det.probability,
+                        min_prob,
+                        validated_preferred.as_deref(),
+                    )?
+                }
             } else {
                 router_arc.resolve_language(explicit_lang.as_deref())
             };
@@ -493,7 +505,15 @@ pub async fn transcribe_recording(
         },
         whisper_language: lang_cfg.asr_lang.to_string(),
         detected_language: processed.language_detection.detected_language,
+        code_mix_profile: processed.code_mix_profile,
         provider: output.provider.as_str().to_string(),
+        asr_model: if matches!(output.provider, ProviderId::Sarvam | ProviderId::SarvamTenglish) {
+            Some("saaras:v4".to_string())
+        } else {
+            crate::asr::indic_conformer::spec_for_asr_lang(lang_cfg.asr_lang)
+                .filter(|_| output.provider == ProviderId::IndicConformer)
+                .map(|s| s.model_filename.to_string())
+        },
         processing_ms: output.processing_ms,
         vad_ms,
         postprocess_ms,

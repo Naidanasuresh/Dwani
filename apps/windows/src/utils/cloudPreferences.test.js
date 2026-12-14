@@ -2,7 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  CLOUD_PREFS_STORAGE_KEYS,
   loadCloudPreferences,
+  reconcileTargetAndScript,
+  resolveScriptChange,
   saveCloudAiEnabled,
   saveProcessingMode,
   saveTranslationTarget,
@@ -22,6 +25,29 @@ function makeMemoryStorage(initial = {}) {
   };
 }
 
+test("stale Native script preference is reconciled to Roman for Hinglish and Tenglish", () => {
+  const storage = makeMemoryStorage();
+  storage.setItem(CLOUD_PREFS_STORAGE_KEYS.translationTarget, "Hinglish");
+  storage.setItem(CLOUD_PREFS_STORAGE_KEYS.translationScript, "native");
+
+  const loaded = loadCloudPreferences(storage);
+  assert.equal(loaded.translationTarget, "Hinglish");
+  assert.equal(loaded.translationScript, "roman");
+
+  assert.deepEqual(reconcileTargetAndScript("Hinglish", "native"), {
+    translationTarget: "Hinglish",
+    translationScript: "roman",
+  });
+  assert.deepEqual(resolveScriptChange("Hinglish", "native"), {
+    translationTarget: "Hindi",
+    translationScript: "native",
+  });
+  assert.deepEqual(resolveScriptChange("English", "roman"), {
+    translationTarget: "English",
+    translationScript: "native",
+  });
+});
+
 test("new installation defaults cloudAiEnabled to false, mode to auto, and target to Telugu", () => {
   const storage = makeMemoryStorage();
   const prefs = loadCloudPreferences(storage);
@@ -29,6 +55,7 @@ test("new installation defaults cloudAiEnabled to false, mode to auto, and targe
     cloudAiEnabled: false,
     processingMode: "auto",
     translationTarget: "Telugu",
+    translationScript: "native",
   });
 });
 
@@ -44,6 +71,7 @@ test("Cloud AI preference and processing mode persist across application restart
     cloudAiEnabled: true,
     processingMode: "translate",
     translationTarget: "English",
+    translationScript: "native",
   });
 });
 

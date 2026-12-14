@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import asyncio
 from collections import OrderedDict
+import contextvars
 import gc
 import os
 import re
 import threading
+import time
 from typing import Any, Protocol
 
 import httpx
@@ -49,6 +51,7 @@ SUPPORTED_TRANSLATION_TARGETS: dict[str, str] = {
     "hinglish": "Hinglish",
     "tamlish": "Tanglish",
     "tanglish": "Tanglish",
+    "tamilish": "Tanglish",
     "kanglish": "Kanglish",
     "manglish": "Malayamish",
     "malayamish": "Malayamish",
@@ -59,6 +62,7 @@ SUPPORTED_CODE_MIXED_SOURCES: dict[str, str] = {
     "hinglish": "Hinglish (Hindi-English code-mixed speech)",
     "tamlish": "Tanglish (Tamil-English code-mixed speech)",
     "tanglish": "Tanglish (Tamil-English code-mixed speech)",
+    "tamilish": "Tanglish (Tamil-English code-mixed speech)",
     "kanglish": "Kanglish (Kannada-English code-mixed speech)",
     "manglish": "Malayamish (Malayalam-English code-mixed speech)",
     "malayamish": "Malayamish (Malayalam-English code-mixed speech)",
@@ -75,10 +79,16 @@ _SARVAM_LANG_CODES: dict[str, str] = {
     "hinglish": "hi-IN",
     "tamlish": "ta-IN",
     "tanglish": "ta-IN",
+    "tamilish": "ta-IN",
     "kanglish": "kn-IN",
     "manglish": "ml-IN",
+    "malayamish": "ml-IN",
     "auto": "auto",
 }
+
+
+def is_sarvam_only_mode() -> bool:
+    return os.getenv("DWANI_SARVAM_ONLY_EVAL", "0").strip() == "1"
 
 ALLOWED_TRANSLATION_MODES = {
     "formal",
@@ -137,6 +147,7 @@ class TranslateRequest(BaseModel):
     text: str = Field(min_length=1, max_length=5000)
     source_language: str | None = Field(default="auto", max_length=32)
     target_language: str = Field(min_length=1, max_length=32)
+    target_script: str | None = Field(default=None, max_length=24)
     translation_mode: str | None = Field(default="modern-colloquial", max_length=32)
     custom_terms: list[str] | None = Field(default=None, max_length=100)
 
@@ -157,7 +168,7 @@ class TranslateRequest(BaseModel):
                 f"Unsupported target_language '{self.target_language.strip()}'. "
                 "Supported target languages: English, Telugu, Hindi, Kannada, Tamil, Malayalam."
             )
-        if norm_source != "auto" and norm_source == norm_target:
+        if norm_source != "auto" and norm_source == norm_target and not (self.target_script or "").strip():
             raise ValueError(
                 f"source_language and target_language cannot both be {norm_target}."
             )
@@ -179,6 +190,11 @@ class TranslateResponse(BaseModel):
     provider: str
     model: str
     route: str | None = None
+    route_type: str | None = None
+    intermediate_language: str | None = None
+    stage_models: list[str] | None = None
+    stage_latencies_ms: dict[str, int] | None = None
+    validation_status: str | None = None
     processing_duration_ms: int
     request_id: str
 
@@ -191,6 +207,154 @@ class TranslationProvider(Protocol):
     async def translate(
         self, client: httpx.AsyncClient, request: TranslateRequest
     ) -> tuple[str, str]: ...
+
+
+_INDIC_RUN_RE = re.compile(r"[\u0900-\u0963\u0966-\u0D7F]+(?:\s+[\u0900-\u0963\u0966-\u0D7F]+)*")
+
+# Clear Telugu-script renderings of English loanwords that should stay in English
+# rather than being phonetically transliterated (e.g. ఆఫీస్ -> aaphees).
+_TELUGU_LOANWORD_REPLACEMENTS: tuple[tuple[str, str], ...] = (
+    ("కాలేజీకి", "college ki"),
+    ("కాలేజీలో", "college lo"),
+    ("కాలేజీ", "college"),
+    ("కాలేజ్", "college"),
+    ("ఆఫీసుకు", "office ku"),
+    ("ఆఫీసుకి", "office ki"),
+    ("ఆఫీసులో", "office lo"),
+    ("ఆఫీసు", "office"),
+    ("ఆఫీస్", "office"),
+    ("ఎగ్జామ్స్", "exams"),
+    ("ఎగ్జామ్", "exam"),
+    ("మీటింగ్", "meeting"),
+    ("ల్యాప్‌టాప్", "laptop"),
+    ("ల్యాప్టాప్", "laptop"),
+    ("కంప్యూటర్", "computer"),
+    ("ప్రాజెక్ట్", "project"),
+    ("రిపోర్ట్", "report"),
+    ("స్కూల్", "school"),
+    ("ఇంటర్వ్యూ", "interview"),
+    ("అప్లికేషన్", "application"),
+    ("ఈమెయిల్", "email"),
+    ("మెసేజ్", "message"),
+    ("మొబైల్", "mobile"),
+    ("ఫోన్", "phone"),
+    ("మేనేజర్", "manager"),
+    ("కంపెనీ", "company"),
+    ("డాక్యుమెంట్", "document"),
+    ("సాఫ్ట్‌వేర్", "software"),
+    ("డెవలపర్", "developer"),
+    ("ఇంజనీర్", "engineer"),
+)
+
+
+def _protect_indic_english_loanwords(text: str, src_code: str) -> str:
+    if src_code != "te-IN":
+        return text
+    out = text
+    for indic_word, english_word in _TELUGU_LOANWORD_REPLACEMENTS:
+        if indic_word in out:
+            out = out.replace(indic_word, english_word)
+    return out
+
+
+_ROMAN_LOANWORD_NORMALIZATIONS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\b(?:aapheesuku|aaphisuku)\b", re.IGNORECASE), "office ku"),
+    (re.compile(r"\b(?:aapheesuki|aaphisuki)\b", re.IGNORECASE), "office ki"),
+    (re.compile(r"\b(?:aapheesulo|aaphisulo)\b", re.IGNORECASE), "office lo"),
+    (re.compile(r"\b(?:aaphis|aaphees|aaphisu)\b", re.IGNORECASE), "office"),
+    (re.compile(r"\b(?:kaalejeeki|kaalejiki)\b", re.IGNORECASE), "college ki"),
+    (re.compile(r"\b(?:kaalejeelo|kaalejilo)\b", re.IGNORECASE), "college lo"),
+    (re.compile(r"\b(?:kaaleji|kaalejee|kalej)\b", re.IGNORECASE), "college"),
+    (re.compile(r"\b(?:meetiing|miting)\b", re.IGNORECASE), "meeting"),
+    (re.compile(r"\b(?:riport|reportu)\b", re.IGNORECASE), "report"),
+    (re.compile(r"\b(?:egjaam|egzaam)\b", re.IGNORECASE), "exam"),
+    (re.compile(r"\b(?:egjaams|egzaams)\b", re.IGNORECASE), "exams"),
+    (re.compile(r"\b(?:lyaptap|laaptap)\b", re.IGNORECASE), "laptop"),
+    (re.compile(r"\b(?:praajekt|prajekt)\b", re.IGNORECASE), "project"),
+)
+
+
+def use_deterministic_telugu_romanizer() -> bool:
+    return os.getenv("DWANI_TELUGU_ROMANIZER", "indic_romanizer").strip().lower() != "sarvam"
+
+
+def active_transliteration_provider(src_code: str) -> str:
+    if src_code == "te-IN" and use_deterministic_telugu_romanizer():
+        return "indic_romanizer"
+    return "sarvam_transliterate"
+
+
+def _normalize_telugu_loanword_romanizations(text: str, src_code: str) -> str:
+    if src_code != "te-IN":
+        return text
+    out = text
+    for pattern, replacement in _ROMAN_LOANWORD_NORMALIZATIONS:
+        out = pattern.sub(replacement, out)
+    return out
+
+
+async def _transliterate_preserving_english(
+    client: httpx.AsyncClient,
+    text: str,
+    src_code: str,
+) -> str:
+    """Transliterate Indic text into Roman script while preserving ASCII English
+    words, numbers, punctuation, and English loanwords.
+
+    For Telugu (te-IN), uses the deterministic indic_romanizer by default (with
+    Sarvam /transliterate retained behind DWANI_TELUGU_ROMANIZER=sarvam).
+    """
+    from sarvam_provider import SarvamProvider, SarvamProviderError
+
+    cleaned_in = text.replace("\u0964", ".").replace("\u0965", ".").strip()
+    if not _INDIC_RUN_RE.search(cleaned_in):
+        return cleaned_in
+
+    if src_code == "te-IN" and use_deterministic_telugu_romanizer():
+        joined = transliterate_indic_to_roman(cleaned_in, "Telugu")
+    elif len(cleaned_in) <= 1000:
+        sarvam = SarvamProvider()
+        try:
+            tx = await sarvam.transliterate(client, cleaned_in, src_code, "en-IN")
+        except SarvamProviderError as exc:
+            raise TranslationProviderError(exc.code, exc.message, exc.status_code) from None
+        joined = (tx.get("transliterated_text") or "").strip()
+        if not joined:
+            raise TranslationProviderError(
+                "TRANSLATION_PROVIDER_INVALID_RESPONSE",
+                "Sarvam transliteration returned empty output.",
+                503,
+            )
+    else:
+        sarvam = SarvamProvider()
+        parts: list[str] = []
+        last_end = 0
+        for match in _INDIC_RUN_RE.finditer(cleaned_in):
+            if match.start() > last_end:
+                parts.append(cleaned_in[last_end : match.start()])
+            indic_chunk = match.group(0)
+            try:
+                tx = await sarvam.transliterate(client, indic_chunk, src_code, "en-IN")
+            except SarvamProviderError as exc:
+                raise TranslationProviderError(exc.code, exc.message, exc.status_code) from None
+            out_chunk = (tx.get("transliterated_text") or "").strip()
+            if not out_chunk:
+                raise TranslationProviderError(
+                    "TRANSLATION_PROVIDER_INVALID_RESPONSE",
+                    "Sarvam transliteration returned empty output.",
+                    503,
+                )
+            parts.append(out_chunk)
+            last_end = match.end()
+        if last_end < len(cleaned_in):
+            parts.append(cleaned_in[last_end:])
+        joined = "".join(parts)
+
+    joined = _normalize_telugu_loanword_romanizations(joined, src_code)
+    joined = re.sub(r" {2,}", " ", joined).strip()
+    if joined and joined[0].isascii() and joined[0].islower():
+        joined = joined[0].upper() + joined[1:]
+    return joined
 
 
 class SarvamMayuraTranslationProvider:
@@ -227,27 +391,104 @@ class SarvamMayuraTranslationProvider:
                 "Cloud translation provider is not configured.",
                 503,
             )
-        if len(request.text) > self.max_input_chars:
+
+        from language_conversion import ConversionRouteError, resolve_conversion_route
+
+        src_key = request.source_language or "auto"
+        tgt_raw = request.target_language
+        effective_src = VARIANT_BASE_LANGUAGE.get(src_key, src_key)
+        if effective_src == "auto":
+            if detect_tenglish(request.text):
+                effective_src = "Telugu"
+            elif (rom := detect_romanized_variant(request.text)) is not None:
+                effective_src = VARIANT_BASE_LANGUAGE.get(rom.capitalize(), rom.capitalize())
+            else:
+                effective_src = _detect_script_source(request.text)
+        elif (
+            src_key.lower() not in SUPPORTED_CODE_MIXED_SOURCES
+            and effective_src != "English"
+            and not _INDIC_RUN_RE.search(request.text)
+            and not detect_tenglish(request.text)
+            and detect_romanized_variant(request.text) is None
+            and _detect_script_source(request.text) == "English"
+        ):
+            # Spoken English transcribed under a non-English UI language selection
+            # must be routed as English so Mayura translates instead of passing through.
+            effective_src = "English"
+
+        try:
+            route = resolve_conversion_route(
+                effective_src,
+                tgt_raw,
+                request.target_script,
+                processing_mode="translate",
+                include_asr=False,
+                text_length=len(request.text),
+            )
+        except ConversionRouteError as exc:
+            raise TranslationProviderError(exc.code, exc.message, exc.status_code) from None
+
+        chosen_model = route.translation_model or self.model_name
+        max_chars = 2000 if chosen_model == "sarvam-translate:v1" else self.max_input_chars
+        if len(request.text) > max_chars:
             raise TranslationProviderError(
                 "TRANSLATION_INPUT_TOO_LONG",
-                f"Sarvam Mayura supports up to {self.max_input_chars} characters per translation request.",
+                f"{chosen_model} supports up to {max_chars} characters per translation request.",
                 400,
             )
 
-        src_key = request.source_language or "auto"
-        source_code = _SARVAM_LANG_CODES.get(src_key, "auto")
-        target_code = _SARVAM_LANG_CODES[request.target_language]
-        mode = (
-            "code-mixed"
-            if src_key in SUPPORTED_CODE_MIXED_SOURCES
-            else (request.translation_mode or "modern-colloquial")
+        roman_target_variant = (
+            tgt_raw
+            if tgt_raw in VARIANT_BASE_LANGUAGE
+            else (route.target_name if route.target_is_roman else None)
         )
+        effective_tgt = route.target_name
+
+        if route.rule == "RULE_A_IDENTITY" or (
+            src_key != "auto" and src_key.lower() == tgt_raw.lower() and not route.target_is_roman
+        ):
+            return request.text.strip(), "identity"
+
+        # Rule B: Same language, Roman target script -> Transliterate ONLY (no translation).
+        if route.rule == "RULE_B_TRANSLITERATE":
+            tx_lang = route.transliteration_language or route.target_language
+            out_tx = await _transliterate_preserving_english(client, request.text, tx_lang)
+            tx_model = (
+                "indic_romanizer"
+                if active_transliteration_provider(tx_lang) == "indic_romanizer"
+                else "sarvam-transliterate"
+            )
+            return out_tx, tx_model
+
+        source_code = route.source_language if route.source_language != "auto" else "auto"
+        target_code = route.target_language
+        if chosen_model == "sarvam-translate:v1":
+            mode = "formal"
+        else:
+            mode = (
+                "code-mixed"
+                if src_key in SUPPORTED_CODE_MIXED_SOURCES
+                else (request.translation_mode or "modern-colloquial")
+            )
+
+        # If source is already the base language of the requested Romanized variant
+        # (e.g., Telugu -> Tenglish, Tamil -> Tamilish), skip Mayura and transliterate
+        # only Indic spans via Sarvam /transliterate while preserving English words.
+        if effective_src == effective_tgt and roman_target_variant:
+            tx_lang = route.transliteration_language or route.target_language
+            out_tx = await _transliterate_preserving_english(client, request.text, tx_lang)
+            tx_model = (
+                "indic_romanizer"
+                if active_transliteration_provider(tx_lang) == "indic_romanizer"
+                else "sarvam-transliterate"
+            )
+            return out_tx, tx_model
 
         payload: dict[str, Any] = {
             "input": request.text,
             "source_language_code": source_code,
             "target_language_code": target_code,
-            "model": self.model_name,
+            "model": chosen_model,
             "mode": mode,
         }
         try:
@@ -303,7 +544,30 @@ class SarvamMayuraTranslationProvider:
                 "The translation provider returned an empty or invalid response.",
                 503,
             )
-        return translated.strip(), self.model_name
+        out_text = translated.strip()
+        ok_native, native_status = validate_translation_output(
+            request.text,
+            out_text,
+            effective_src,
+            effective_tgt,
+            is_roman_target=False,
+            is_identity=False,
+        )
+        if not ok_native:
+            raise TranslationProviderError(
+                "TRANSLATION_OUTPUT_INVALID",
+                f"Sarvam Mayura output failed {effective_tgt} validation ({native_status}).",
+                502,
+            )
+        if roman_target_variant:
+            out_tx = await _transliterate_preserving_english(client, out_text, target_code)
+            tx_model = (
+                "indic_romanizer"
+                if active_transliteration_provider(target_code) == "indic_romanizer"
+                else "sarvam-transliterate"
+            )
+            return out_tx, f"{chosen_model}+{tx_model}"
+        return out_text, chosen_model
 
 
 class OpenAICompatibleTranslationProvider:
@@ -426,6 +690,168 @@ def _detect_script_source(text: str) -> str:
     return "English"
 
 
+_INDIC_SCRIPT_RANGES: dict[str, tuple[int, int]] = {
+    "Telugu": (0x0C00, 0x0C7F),
+    "Hindi": (0x0900, 0x097F),
+    "Marathi": (0x0900, 0x097F),
+    "Sanskrit": (0x0900, 0x097F),
+    "Nepali": (0x0900, 0x097F),
+    "Bodo": (0x0900, 0x097F),
+    "Dogri": (0x0900, 0x097F),
+    "Konkani": (0x0900, 0x097F),
+    "Maithili": (0x0900, 0x097F),
+    "Kannada": (0x0C80, 0x0CFF),
+    "Tamil": (0x0B80, 0x0BFF),
+    "Malayalam": (0x0D00, 0x0D7F),
+    "Bengali": (0x0980, 0x09FF),
+    "Assamese": (0x0980, 0x09FF),
+    "Gujarati": (0x0A80, 0x0AFF),
+    "Punjabi": (0x0A00, 0x0A7F),
+    "Odia": (0x0B00, 0x0B7F),
+    "Urdu": (0x0600, 0x06FF),
+    "Kashmiri": (0x0600, 0x06FF),
+    "Sindhi": (0x0600, 0x06FF),
+    "Manipuri": (0xABC0, 0xABFF),
+    "Santali": (0x1C50, 0x1C7F),
+}
+
+_DISTINCT_SCRIPT_BLOCKS: tuple[tuple[int, int], ...] = (
+    (0x0C00, 0x0C7F),  # Telu
+    (0x0900, 0x097F),  # Deva
+    (0x0C80, 0x0CFF),  # Knda
+    (0x0B80, 0x0BFF),  # Taml
+    (0x0D00, 0x0D7F),  # Mlym
+    (0x0980, 0x09FF),  # Beng
+    (0x0A80, 0x0AFF),  # Gujr
+    (0x0A00, 0x0A7F),  # Guru
+    (0x0B00, 0x0B7F),  # Orya
+    (0x0600, 0x06FF),  # Arab
+    (0xABC0, 0xABFF),  # Mtei
+    (0x1C50, 0x1C7F),  # Olck
+)
+
+
+_ENGLISH_STOPWORDS = frozenset({
+    "i", "am", "is", "are", "was", "were", "will", "would", "can", "could", "should",
+    "the", "a", "an", "to", "in", "on", "at", "for", "of", "with", "from", "by",
+    "this", "that", "these", "those", "you", "we", "they", "he", "she", "it",
+    "my", "your", "our", "their", "and", "or", "but", "have", "has", "had",
+    "do", "does", "did", "not", "go", "going", "come", "coming", "tomorrow", "today",
+})
+_ROMAN_INDIC_MARKERS = frozenset({
+    "nenu", "nuvvu", "memu", "repu", "ivala", "ninna", "ki", "lo", "ni", "tho",
+    "velthanu", "veltaanu", "vellali", "chesthanu", "cheyyali", "ayyaka", "undi",
+    "main", "maim", "kal", "aaj", "mein", "mem", "hain", "nahi", "jaunga", "jaaoongaa",
+    "naan", "naalai", "irukku", "poven", "naanu", "naale", "hoguttene", "njan", "pokum",
+})
+
+
+def _looks_like_plain_english_instead_of_roman_indic(text: str, target_variant: str) -> bool:
+    if target_variant == "Tenglish" and detect_tenglish(text):
+        return False
+    if detect_romanized_variant(text) is not None:
+        return False
+    tokens = [t.lower() for t in re.findall(r"[A-Za-z]+", text)]
+    if len(tokens) < 3:
+        return False
+    if any(t in _ROMAN_INDIC_MARKERS for t in tokens):
+        return False
+    if any(re.search(r"(aa|ee|oo)", t) for t in tokens):
+        return False
+    en_hits = sum(1 for t in tokens if t in _ENGLISH_STOPWORDS)
+    return en_hits >= 2
+
+
+_UNAMBIGUOUS_HINDI_VERB_RE = re.compile(
+    r"\b(jaaunga|jaaungi|jaunga|jaungi|jaantaa|jaathaan|jaavtanale|karunga|karungi)\b",
+    re.IGNORECASE,
+)
+_HINDI_PRONOUN_RE = re.compile(r"\b(main|maine|hum|aap)\b", re.IGNORECASE)
+_HINDI_VERB_RE = re.compile(
+    r"\b(jaa|raha|rahi|rahe|hoon|hain|tha|thi|the|karo|kijiye)\b",
+    re.IGNORECASE,
+)
+
+
+def _contains_unintended_hindi_for_tenglish(text: str) -> bool:
+    """Detect unintended Hindi-language or hybrid Hindi-corrupted output when
+    Tenglish (Romanized Telugu) was requested, using whole-word evidence so
+    valid Telugu suffixes (e.g. -maine) and code-mixed suffixes (e.g. office-ki,
+    office-ku) are never rejected, while unambiguous Hindi verbs (e.g. jaantaa)
+    are always caught.
+    """
+    if _UNAMBIGUOUS_HINDI_VERB_RE.search(text):
+        return True
+    return bool(_HINDI_PRONOUN_RE.search(text) and _HINDI_VERB_RE.search(text))
+
+
+def validate_translation_output(
+    source_text: str,
+    output_text: str,
+    source_language: str,
+    target_language: str,
+    *,
+    is_roman_target: bool = False,
+    is_identity: bool = False,
+) -> tuple[bool, str]:
+    """Validate that a translated output matches the requested target script/language
+    and is not an unchanged cross-language passthrough.
+    """
+    cleaned = (output_text or "").strip()
+    if not cleaned:
+        return False, "empty_output"
+    if is_identity:
+        return True, "passed_identity"
+
+    effective_src = VARIANT_BASE_LANGUAGE.get(source_language, source_language)
+    effective_tgt = VARIANT_BASE_LANGUAGE.get(target_language, target_language)
+
+    latin_count = sum(1 for ch in cleaned if ("A" <= ch <= "Z") or ("a" <= ch <= "z"))
+    block_counts = {
+        block: sum(1 for ch in cleaned if block[0] <= ord(ch) <= block[1])
+        for block in _DISTINCT_SCRIPT_BLOCKS
+    }
+    total_indic = sum(block_counts.values())
+
+    if effective_src != effective_tgt and cleaned == (source_text or "").strip():
+        if len(cleaned) > 3 and any(ch.isalpha() for ch in cleaned):
+            return False, "unchanged_source_text"
+
+    src_stripped = (source_text or "").strip()
+    if (len(src_stripped.split()) >= 2 or len(src_stripped) >= 10) and len(cleaned) <= 3:
+        return False, "degenerate_short_output"
+
+    if is_roman_target or target_language in VARIANT_BASE_LANGUAGE:
+        if total_indic > 0:
+            return False, "roman_target_contains_indic_script"
+        if latin_count == 0 and any(ch.isalpha() for ch in cleaned):
+            return False, "missing_roman_letters"
+        if _looks_like_plain_english_instead_of_roman_indic(cleaned, target_language):
+            return False, "roman_target_looks_like_plain_english"
+        if effective_tgt == "Telugu" and _contains_unintended_hindi_for_tenglish(cleaned):
+            return False, "tenglish_contains_hindi_or_corrupted_tokens"
+        return True, "passed_romanized"
+
+    if effective_tgt == "English":
+        if total_indic > 0:
+            return False, "english_target_contains_indic_script"
+        if latin_count == 0 and any(ch.isalpha() for ch in cleaned):
+            return False, "missing_english_letters"
+        return True, "passed"
+
+    if effective_tgt in _INDIC_SCRIPT_RANGES:
+        target_block = _INDIC_SCRIPT_RANGES[effective_tgt]
+        target_chars = block_counts.get(target_block, 0)
+        other_indic_chars = total_indic - target_chars
+        if other_indic_chars > 0:
+            return False, "wrong_indic_script"
+        if target_chars == 0:
+            return False, "missing_target_script"
+        return True, "passed"
+
+    return True, "passed"
+
+
 def _prepare_translation_plan(
     request: TranslateRequest,
 ) -> tuple[str, str, str, str | None, list[str], str | None]:
@@ -440,7 +866,9 @@ def _prepare_translation_plan(
     if src != "auto" and src.lower() == tgt.lower():
         return request.text.strip(), src, tgt, None, [], "identity"
 
-    is_tenglish = src == "tenglish" or (src == "auto" and detect_tenglish(request.text))
+    is_tenglish = src == "tenglish" or (
+        src in {"auto", "English"} and detect_tenglish(request.text)
+    )
     roman_target_variant = tgt if tgt in VARIANT_BASE_LANGUAGE else None
     effective_tgt = VARIANT_BASE_LANGUAGE[tgt] if roman_target_variant else tgt
 
@@ -448,7 +876,7 @@ def _prepare_translation_plan(
     if not is_tenglish:
         if src in {"hinglish", "tanglish", "tamlish", "kanglish", "malayamish", "manglish"}:
             roman_other_src = src
-        elif src == "auto":
+        elif src in {"auto", "English"}:
             roman_other_src = detect_romanized_variant(request.text)
 
     if is_tenglish:
@@ -546,6 +974,12 @@ class OpenSourceOpusTranslationProvider:
         return _detect_script_source(text)
 
     def _translate_sync(self, request: TranslateRequest) -> tuple[str, str]:
+        out, route, _meta = self._translate_sync_with_meta(request)
+        return out, route
+
+    def _translate_sync_with_meta(
+        self, request: TranslateRequest
+    ) -> tuple[str, str, dict[str, Any]]:
         if len(request.text) > self.max_input_chars:
             raise TranslationProviderError(
                 "TRANSLATION_INPUT_TOO_LONG",
@@ -562,7 +996,28 @@ class OpenSourceOpusTranslationProvider:
             short_circuit_route,
         ) = _prepare_translation_plan(request)
         if short_circuit_route is not None:
-            return working_text, short_circuit_route
+            route_type = (
+                "identity"
+                if short_circuit_route == "identity"
+                else "transliteration"
+            )
+            return (
+                working_text,
+                short_circuit_route,
+                {
+                    "route_type": route_type,
+                    "intermediate_language": None,
+                    "stage_models": [short_circuit_route],
+                    "stage_latencies_ms": {},
+                    "effective_source": effective_src,
+                    "effective_target": effective_tgt,
+                    "is_roman_target": bool(roman_target_variant),
+                    "is_identity": short_circuit_route == "identity",
+                },
+            )
+
+        stage_latencies_ms: dict[str, int] = {}
+        is_pivot = effective_src != "English" and effective_tgt != "English"
 
         # Direct or 2-hop English pivot
         if effective_src != "English":
@@ -571,9 +1026,24 @@ class OpenSourceOpusTranslationProvider:
                 if effective_src == "Hindi"
                 else "Helsinki-NLP/opus-mt-dra-en"
             )
-            used_models.append(hop1_model.rsplit("/", 1)[-1])
+            hop1_short = hop1_model.rsplit("/", 1)[-1]
+            used_models.append(hop1_short)
+            t0 = time.perf_counter()
             intermediate = self._run_hop(hop1_model, working_text)
+            stage_latencies_ms[hop1_short] = int((time.perf_counter() - t0) * 1000)
             if effective_tgt != "English":
+                inter_ok, inter_reason = validate_translation_output(
+                    working_text,
+                    intermediate,
+                    effective_src,
+                    "English",
+                )
+                if not inter_ok:
+                    raise TranslationProviderError(
+                        "TRANSLATION_OUTPUT_INVALID",
+                        f"Intermediate English pivot failed validation ({inter_reason}).",
+                        502,
+                    )
                 intermediate = _expand_pivot_contractions(intermediate)
         else:
             intermediate = working_text
@@ -582,11 +1052,15 @@ class OpenSourceOpusTranslationProvider:
             out = intermediate
         elif effective_tgt == "Hindi":
             used_models.append("opus-mt-en-hi")
+            t1 = time.perf_counter()
             out = self._run_hop("Helsinki-NLP/opus-mt-en-hi", intermediate)
+            stage_latencies_ms["opus-mt-en-hi"] = int((time.perf_counter() - t1) * 1000)
         else:
             prefix = self._DRAVIDIAN_PREFIX[effective_tgt]
             used_models.append("opus-mt-en-dra")
+            t1 = time.perf_counter()
             out = self._run_hop("Helsinki-NLP/opus-mt-en-dra", f"{prefix} {intermediate}")
+            stage_latencies_ms["opus-mt-en-dra"] = int((time.perf_counter() - t1) * 1000)
 
         if not out:
             raise TranslationProviderError(
@@ -599,7 +1073,37 @@ class OpenSourceOpusTranslationProvider:
             out = transliterate_indic_to_roman(out, effective_tgt)
             used_models.append(f"translit->{roman_target_variant.lower()}")
 
-        return out, "+".join(used_models)
+        meta = {
+            "route_type": "pivot" if is_pivot else "direct",
+            "intermediate_language": "English" if is_pivot else None,
+            "stage_models": list(used_models),
+            "stage_latencies_ms": stage_latencies_ms,
+            "effective_source": effective_src,
+            "effective_target": effective_tgt,
+            "is_roman_target": bool(roman_target_variant),
+            "is_identity": False,
+        }
+        return out, "+".join(used_models), meta
+
+    async def translate_with_metadata(
+        self, client: httpx.AsyncClient, request: TranslateRequest
+    ) -> tuple[str, str, dict[str, Any]]:
+        if not self.is_configured():
+            raise TranslationProviderError(
+                "TRANSLATION_NOT_CONFIGURED",
+                "OPUS-MT dependencies (torch, transformers, sentencepiece) are not installed.",
+                503,
+            )
+        try:
+            return await asyncio.to_thread(self._translate_sync_with_meta, request)
+        except TranslationProviderError:
+            raise
+        except Exception:
+            raise TranslationProviderError(
+                "TRANSLATION_PROVIDER_UNAVAILABLE",
+                "Local OPUS-MT translation failed or model weights are unavailable.",
+                503,
+            ) from None
 
     async def translate(
         self, client: httpx.AsyncClient, request: TranslateRequest
@@ -795,6 +1299,12 @@ class IndicTrans2TranslationProvider:
                 self._release_model(model_id)
 
     def _translate_sync(self, request: TranslateRequest) -> tuple[str, str]:
+        out, route, _meta = self._translate_sync_with_meta(request)
+        return out, route
+
+    def _translate_sync_with_meta(
+        self, request: TranslateRequest
+    ) -> tuple[str, str, dict[str, Any]]:
         if len(request.text) > self.max_input_chars:
             raise TranslationProviderError(
                 "TRANSLATION_INPUT_TOO_LONG",
@@ -811,7 +1321,25 @@ class IndicTrans2TranslationProvider:
             short_circuit_route,
         ) = _prepare_translation_plan(request)
         if short_circuit_route is not None:
-            return working_text, short_circuit_route
+            route_type = (
+                "identity"
+                if short_circuit_route == "identity"
+                else "transliteration"
+            )
+            return (
+                working_text,
+                short_circuit_route,
+                {
+                    "route_type": route_type,
+                    "intermediate_language": None,
+                    "stage_models": [short_circuit_route],
+                    "stage_latencies_ms": {},
+                    "effective_source": effective_src,
+                    "effective_target": effective_tgt,
+                    "is_roman_target": bool(roman_target_variant),
+                    "is_identity": short_circuit_route == "identity",
+                },
+            )
 
         src_code = self._LANG_CODES.get(effective_src)
         tgt_code = self._LANG_CODES.get(effective_tgt)
@@ -823,8 +1351,11 @@ class IndicTrans2TranslationProvider:
             )
 
         model_id = self._model_id_for_pair(effective_src, effective_tgt)
-        used_models.append(model_id.rsplit("/", 1)[-1])
+        model_short = model_id.rsplit("/", 1)[-1]
+        used_models.append(model_short)
+        t0 = time.perf_counter()
         out = self._run_inference(model_id, working_text, src_code, tgt_code)
+        infer_ms = int((time.perf_counter() - t0) * 1000)
         if not out:
             raise TranslationProviderError(
                 "TRANSLATION_PROVIDER_INVALID_RESPONSE",
@@ -836,7 +1367,37 @@ class IndicTrans2TranslationProvider:
             out = transliterate_indic_to_roman(out, effective_tgt)
             used_models.append(f"translit->{roman_target_variant.lower()}")
 
-        return out, "+".join(used_models)
+        meta = {
+            "route_type": "direct",
+            "intermediate_language": None,
+            "stage_models": list(used_models),
+            "stage_latencies_ms": {model_short: infer_ms},
+            "effective_source": effective_src,
+            "effective_target": effective_tgt,
+            "is_roman_target": bool(roman_target_variant),
+            "is_identity": False,
+        }
+        return out, "+".join(used_models), meta
+
+    async def translate_with_metadata(
+        self, client: httpx.AsyncClient, request: TranslateRequest
+    ) -> tuple[str, str, dict[str, Any]]:
+        if not self.is_configured():
+            raise TranslationProviderError(
+                "TRANSLATION_NOT_CONFIGURED",
+                "IndicTrans2 dependencies (torch, transformers, IndicTransToolkit) are not installed.",
+                503,
+            )
+        try:
+            return await asyncio.to_thread(self._translate_sync_with_meta, request)
+        except TranslationProviderError:
+            raise
+        except Exception:
+            raise TranslationProviderError(
+                "TRANSLATION_PROVIDER_UNAVAILABLE",
+                "Local IndicTrans2 translation failed or model weights are unavailable.",
+                503,
+            ) from None
 
     async def translate(
         self, client: httpx.AsyncClient, request: TranslateRequest
@@ -862,6 +1423,10 @@ class IndicTrans2TranslationProvider:
 class TranslationService:
     """Single authoritative translation service with replaceable provider."""
 
+    _last_metadata_var: contextvars.ContextVar[dict[str, Any] | None] = contextvars.ContextVar(
+        "dwani_translation_last_metadata", default=None
+    )
+
     def __init__(self, provider: TranslationProvider | None = None) -> None:
         self._explicit_provider = provider
         self._opus_provider = OpenSourceOpusTranslationProvider()
@@ -873,6 +1438,8 @@ class TranslationService:
     def provider(self) -> TranslationProvider:
         if self._explicit_provider is not None:
             return self._explicit_provider
+        if is_sarvam_only_mode():
+            return self._sarvam_provider
         selected = os.getenv("DWANI_TRANSLATION_PROVIDER", "opus_mt").strip().lower()
         if selected == "indictrans2":
             return self._indictrans2_provider
@@ -885,11 +1452,69 @@ class TranslationService:
     def is_configured(self) -> bool:
         return self.provider.is_configured()
 
+    def consume_last_metadata(self) -> dict[str, Any] | None:
+        meta = self._last_metadata_var.get()
+        self._last_metadata_var.set(None)
+        return meta
+
     async def translate(
         self, client: httpx.AsyncClient, request: TranslateRequest
     ) -> tuple[str, str, str]:
-        translated, model = await self.provider.translate(client, request)
-        return translated, self.provider.provider_name, model
+        prov = self.provider
+        meta: dict[str, Any] = {}
+        if hasattr(prov, "translate_with_metadata"):
+            translated, model, meta = await prov.translate_with_metadata(client, request)
+        else:
+            translated, model = await prov.translate(client, request)
+
+        script_norm = (request.target_script or "").strip().lower()
+        wants_roman_script = script_norm in {"roman", "latn", "latin"}
+        is_roman_target = bool(
+            meta.get("is_roman_target")
+            or request.target_language in VARIANT_BASE_LANGUAGE
+            or (wants_roman_script and request.target_language != "English")
+        )
+        is_identity = bool(meta.get("is_identity") or model == "identity")
+        src_for_val = str(meta.get("effective_source") or request.source_language or "auto")
+        tgt_for_val = str(meta.get("effective_target") or request.target_language)
+        if wants_roman_script and tgt_for_val != "English" and tgt_for_val not in VARIANT_BASE_LANGUAGE:
+            inv_roman = {v: k for k, v in VARIANT_BASE_LANGUAGE.items()}
+            tgt_for_val = inv_roman.get(tgt_for_val, tgt_for_val)
+
+        ok, val_status = validate_translation_output(
+            request.text,
+            translated,
+            src_for_val,
+            tgt_for_val,
+            is_roman_target=is_roman_target,
+            is_identity=is_identity,
+        )
+        if not ok:
+            self._last_metadata_var.set(
+                {
+                    "route_type": meta.get("route_type"),
+                    "intermediate_language": meta.get("intermediate_language"),
+                    "stage_models": meta.get("stage_models"),
+                    "stage_latencies_ms": meta.get("stage_latencies_ms"),
+                    "validation_status": f"rejected:{val_status}",
+                }
+            )
+            raise TranslationProviderError(
+                "TRANSLATION_OUTPUT_INVALID",
+                f"Translation output failed {request.target_language} script/language validation ({val_status}).",
+                502,
+            )
+
+        self._last_metadata_var.set(
+            {
+                "route_type": meta.get("route_type") or ("identity" if is_identity else "direct"),
+                "intermediate_language": meta.get("intermediate_language"),
+                "stage_models": meta.get("stage_models") or ([model] if model else None),
+                "stage_latencies_ms": meta.get("stage_latencies_ms"),
+                "validation_status": val_status,
+            }
+        )
+        return translated, prov.provider_name, model
 
 
 translation_service = TranslationService()

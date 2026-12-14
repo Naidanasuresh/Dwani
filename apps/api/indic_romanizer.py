@@ -43,8 +43,9 @@ _SCRIPT_SPECS: dict[str, dict[str, object]] = {
     "Hindi": {
         "indep": {
             "\u0905": "a", "\u0906": "aa", "\u0907": "i", "\u0908": "ee",
-            "\u0909": "u", "\u090a": "oo", "\u090b": "ri", "\u090f": "e",
-            "\u0910": "ai", "\u0913": "o", "\u0914": "au",
+            "\u0909": "u", "\u090a": "oo", "\u090b": "ri", "\u090d": "e",
+            "\u090e": "e", "\u090f": "e", "\u0910": "ai", "\u0911": "o",
+            "\u0912": "o", "\u0913": "o", "\u0914": "au",
         },
         "cons": {
             "\u0915": "k", "\u0916": "kh", "\u0917": "g", "\u0918": "gh", "\u0919": "ng",
@@ -57,7 +58,8 @@ _SCRIPT_SPECS: dict[str, dict[str, object]] = {
         },
         "matras": {
             "\u093e": "aa", "\u093f": "i", "\u0940": "ee", "\u0941": "u", "\u0942": "oo",
-            "\u0943": "ri", "\u0947": "e", "\u0948": "ai", "\u094b": "o", "\u094c": "au",
+            "\u0943": "ri", "\u0945": "e", "\u0947": "e", "\u0948": "ai", "\u0949": "o",
+            "\u094b": "o", "\u094c": "au",
         },
         "virama": "\u094d",
         "anusvara": "\u0902",
@@ -201,6 +203,14 @@ def transliterate_indic_to_roman(text: str, base_language: str) -> str:
             i += 1
         elif ch in matras:
             out.append(matras[ch])
+            i += 1
+        elif ch in ("\u0901", "\u0c01", "\u0c81", "\u0d01"):
+            out.append("n")
+            i += 1
+        elif ch in ("\u0964", "\u0965"):
+            out.append(".")
+            i += 1
+        elif ch == "\u093c":
             i += 1
         elif ch in ("\u200c", "\u200d"):
             i += 1

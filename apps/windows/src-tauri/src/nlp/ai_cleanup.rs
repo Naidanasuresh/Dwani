@@ -595,6 +595,16 @@ impl<A: TextCleanupProvider> HybridCleanupProvider<A> {
 
 impl<A: TextCleanupProvider> TextCleanupProvider for HybridCleanupProvider<A> {
     fn clean(&self, text: &str, ctx: &CleanupContext<'_>) -> CleanupOutcome {
+        if crate::asr::router::AsrRouter::is_sarvam_only_eval_enabled() {
+            return CleanupOutcome {
+                status: CleanupStatus::Skipped,
+                text: text.to_string(),
+                provider: "sarvam_only_no_llm".to_string(),
+                reason: Some(
+                    "AI text cleanup is unavailable in Sarvam-only mode (Qwen disabled); original transcript preserved.".to_string(),
+                ),
+            };
+        }
         let ai_outcome = self.ai.clean(text, ctx);
         match ai_outcome.status {
             CleanupStatus::Applied | CleanupStatus::Skipped => ai_outcome,
@@ -836,6 +846,30 @@ mod tests {
         if !cfg.model_path.is_file() {
             return;
         }
+        // In sandboxed test environments, %LOCALAPPDATA% binaries may be present on disk
+        // but blocked from execution with PermissionDenied (Windows os error 5).
+        match std::process::Command::new(&bin_path)
+            .arg("--version")
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .status()
+        {
+            Err(err) if err.kind() == std::io::ErrorKind::PermissionDenied => {
+                eprintln!(
+                    "Skipping real_local_qwen_cleanup_if_installed: '{}' is not executable in this environment ({err})",
+                    bin_path.display()
+                );
+                return;
+            }
+            Err(err) => {
+                panic!(
+                    "Unexpected error probing local LLM binary '{}': {err}",
+                    bin_path.display()
+                );
+            }
+            Ok(_) => {}
+        }
         let res = LocalAiCleanupProvider::run_inference_for_mode(
             &bin_path,
             &cfg.model_path,
@@ -846,5 +880,35 @@ mod tests {
         assert!(res.contains("office"));
         assert!(!res.contains("Loading model"));
         assert!(!res.contains("Exiting..."));
+    }
+
+    #[test]
+    fn sarvam_only_mode_bypasses_local_qwen_cleanup() {
+        struct PanicAi;
+        impl TextCleanupProvider for PanicAi {
+            fn clean(&self, _text: &str, _ctx: &CleanupContext<'_>) -> CleanupOutcome {
+                panic!("Local Qwen AI must not be invoked in Sarvam-only mode");
+            }
+        }
+        unsafe {
+            std::env::set_var("DWANI_SARVAM_ONLY_EVAL", "1");
+        }
+        let hybrid = HybridCleanupProvider::with_ai(PanicAi);
+        let outcome = hybrid.clean(
+            "Nenu repu office ki velthanu",
+            &CleanupContext {
+                selected_mode: "tenglish",
+                detected_script: crate::nlp::script_detection::DetectedScript::Latin,
+                certainty: crate::nlp::language_detection::DetectionCertainty::Certain,
+                is_code_mixed: true,
+                allow_multilingual_cleanup: true,
+            },
+        );
+        unsafe {
+            std::env::remove_var("DWANI_SARVAM_ONLY_EVAL");
+        }
+        assert_eq!(outcome.status, CleanupStatus::Skipped);
+        assert_eq!(outcome.provider, "sarvam_only_no_llm");
+        assert_eq!(outcome.text, "Nenu repu office ki velthanu");
     }
 }

@@ -77,11 +77,30 @@ impl AsrRouter {
         std::env::var("DWANI_STRICT_SARVAM").as_deref() == Ok("1")
     }
 
+    pub fn is_sarvam_only_eval_enabled() -> bool {
+        std::env::var("DWANI_SARVAM_ONLY_EVAL").as_deref() == Ok("1")
+    }
+
     pub fn transcribe(
         &self,
         app: &AppHandle,
         request: &AsrRequest<'_>,
     ) -> Result<AsrOutput, SttError> {
+        if Self::is_sarvam_only_eval_enabled() {
+            let eval_cfg = LanguageConfig {
+                mode_code: request.language.mode_code,
+                selected_label: request.language.selected_label,
+                provider: ProviderId::Sarvam,
+                asr_lang: request.language.asr_lang,
+                prompt: None,
+            };
+            let eval_req = AsrRequest {
+                wav_path: request.wav_path,
+                language: &eval_cfg,
+            };
+            return self.sarvam.transcribe(app, &eval_req);
+        }
+
         if matches!(
             request.language.provider,
             ProviderId::Sarvam | ProviderId::SarvamTenglish

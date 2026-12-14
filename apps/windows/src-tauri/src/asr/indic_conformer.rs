@@ -442,6 +442,7 @@ impl AsrProvider for IndicConformerProvider {
             &tokens_path,
             request.wav_path,
         )?;
+        validate_indic_conformer_output(&text, spec.code)?;
 
         Ok(AsrOutput {
             text,
@@ -452,6 +453,51 @@ impl AsrProvider for IndicConformerProvider {
             processing_ms: started.elapsed().as_millis() as u64,
         })
     }
+}
+
+fn validate_indic_conformer_output(text: &str, expected_code: &str) -> Result<(), SttError> {
+    let trimmed = text.trim();
+    if trimmed.is_empty() {
+        return Err(SttError::new(
+            SttErrorCode::TranscriptionFailed,
+            format!("IndicConformer ({expected_code}) returned an empty transcript."),
+        ));
+    }
+    let target_range = match expected_code {
+        "te" => Some('\u{0C00}'..='\u{0C7F}'),
+        "hi" => Some('\u{0900}'..='\u{097F}'),
+        "kn" => Some('\u{0C80}'..='\u{0CFF}'),
+        "ta" => Some('\u{0B80}'..='\u{0BFF}'),
+        "ml" => Some('\u{0D00}'..='\u{0D7F}'),
+        _ => None,
+    };
+    if let Some(range) = target_range {
+        let mut target_count = 0usize;
+        let mut other_indic_count = 0usize;
+        for ch in trimmed.chars() {
+            if range.contains(&ch) {
+                target_count += 1;
+            } else if matches!(
+                ch,
+                '\u{0900}'..='\u{097F}'
+                    | '\u{0B80}'..='\u{0BFF}'
+                    | '\u{0C00}'..='\u{0C7F}'
+                    | '\u{0C80}'..='\u{0CFF}'
+                    | '\u{0D00}'..='\u{0D7F}'
+            ) {
+                other_indic_count += 1;
+            }
+        }
+        if target_count == 0 && other_indic_count > 0 {
+            return Err(SttError::new(
+                SttErrorCode::TranscriptionFailed,
+                format!(
+                    "IndicConformer ({expected_code}) returned unexpected non-target Indic script."
+                ),
+            ));
+        }
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -544,5 +590,12 @@ mod tests {
         let err = IndicConformerProvider::resolve_paths_from_data_dir(base, "fr")
             .expect_err("unsupported language must fail");
         assert_eq!(err.code, SttErrorCode::UnsupportedLanguage);
+    }
+
+    #[test]
+    fn validates_malayalam_output_script_and_rejects_empty_or_wrong_script() {
+        assert!(super::validate_indic_conformer_output("നമസ്കാരം സുഖമാണോ", "ml").is_ok());
+        assert!(super::validate_indic_conformer_output("   ", "ml").is_err());
+        assert!(super::validate_indic_conformer_output("నేను రేపు వస్తాను", "ml").is_err());
     }
 }

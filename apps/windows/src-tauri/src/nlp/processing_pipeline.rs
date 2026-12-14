@@ -56,6 +56,7 @@ impl TranslationSessionState {
     pub fn disable(&self) -> TranslationSession {
         if let Ok(mut guard) = self.inner.lock() {
             guard.active = false;
+            guard.target_language = None;
             return guard.clone();
         }
         TranslationSession::default()
@@ -124,7 +125,8 @@ impl<C: TextCleanupProvider, T: TranslationProvider> ProcessingPipeline<C, T> {
         // Always preserve original ASR transcript permanently.
         let preserved_raw = raw_text.to_string();
         let detection = detect_language(&preserved_raw, selected_mode, asr_detected_language);
-        let code_mix = find_code_mix_profile(selected_mode);
+        let code_mix = find_code_mix_profile(selected_mode)
+            .or_else(|| find_code_mix_profile(&detection.detected_language));
         let is_code_mixed = code_mix.is_some();
 
         // Raw mode skips cleanup and translation entirely (and does not mutate session).
@@ -547,7 +549,21 @@ mod tests {
         assert_eq!(out_mention.translation_status, "not_requested");
         assert!(!session.snapshot().active);
 
-        let start_cmd = "Translate into Telugu. Good morning everyone.";
+        let one_shot = "Good morning. Translate into Telugu.";
+        let out_one_shot = pipeline.process(
+            one_shot,
+            "en-US",
+            "en",
+            ProcessingMode::Auto,
+            None,
+            &session,
+        );
+        assert_eq!(out_one_shot.raw_text, one_shot);
+        assert_eq!(out_one_shot.processed_text, "[Telugu] Good morning.");
+        assert_eq!(out_one_shot.translation_status, "translated");
+        assert!(!session.snapshot().active);
+
+        let start_cmd = "Start translating everything into Telugu. Good morning everyone.";
         let out_start = pipeline.process(
             start_cmd,
             "en-US",
@@ -561,7 +577,7 @@ mod tests {
         assert_eq!(out_start.translation_status, "translated");
         assert!(session.snapshot().active);
 
-        let end_cmd = "How are you doing today, translate into Hindi.";
+        let end_cmd = "How are you doing today, start translating into Hindi.";
         let out_end =
             pipeline.process(end_cmd, "en-US", "en", ProcessingMode::Auto, None, &session);
         assert_eq!(out_end.processed_text, "[Hindi] How are you doing today.");
@@ -577,6 +593,7 @@ mod tests {
         );
         assert_eq!(out_stop.translation_status, "stopped");
         assert!(!session.snapshot().active);
+        assert_eq!(session.snapshot().target_language, None);
     }
 
     #[test]

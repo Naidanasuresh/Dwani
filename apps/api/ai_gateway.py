@@ -42,6 +42,7 @@ SUPPORTED_CODE_MIXED_SOURCES: dict[str, str] = {
     "hinglish": "Hinglish (Hindi-English code-mixed speech)",
     "tamlish": "Tanglish (Tamil-English code-mixed speech)",
     "tanglish": "Tanglish (Tamil-English code-mixed speech)",
+    "tamilish": "Tanglish (Tamil-English code-mixed speech)",
     "kanglish": "Kanglish (Kannada-English code-mixed speech)",
     "manglish": "Manglish (Malayalam-English code-mixed speech)",
 }
@@ -220,7 +221,35 @@ class TaskRouter:
     def __init__(self, provider: OpenAICompatibleProvider | None = None) -> None:
         self.provider = provider or OpenAICompatibleProvider()
 
+    @staticmethod
+    def is_sarvam_only_mode() -> bool:
+        return os.getenv("DWANI_SARVAM_ONLY_EVAL", "0").strip() == "1"
+
     async def execute(self, client: httpx.AsyncClient, request: TextTaskRequest) -> tuple[str, str, str]:
+        if self.is_sarvam_only_mode():
+            if request.task == TextTask.TRANSLATE:
+                from translation_service import (
+                    SarvamMayuraTranslationProvider,
+                    TranslateRequest,
+                    TranslationProviderError,
+                )
+
+                mayura = SarvamMayuraTranslationProvider()
+                try:
+                    out, model = await mayura.translate(
+                        client,
+                        TranslateRequest(
+                            text=request.text,
+                            source_language=request.sourceLanguage or "auto",
+                            target_language=request.targetLanguage or "English",
+                        ),
+                    )
+                    return out, mayura.provider_name, model
+                except TranslationProviderError as exc:
+                    raise TextProviderError(exc.message) from None
+            raise TextProviderError(
+                f"Text task '{request.task.value}' is unavailable in Sarvam-only mode (OpenAI/Qwen/Gemini are disabled); original transcript preserved."
+            )
         output, model = await self.provider.generate(client, request)
         return output, self.provider.provider_name, model
 

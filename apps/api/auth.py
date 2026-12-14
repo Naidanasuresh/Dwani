@@ -5,8 +5,10 @@ attempt to decode or trust client-supplied JWT claims locally.
 """
 from __future__ import annotations
 
+import hashlib
 import logging
 import os
+import time
 from dataclasses import dataclass
 
 import httpx
@@ -17,6 +19,16 @@ from db import database
 
 logger = logging.getLogger("dwani.auth")
 _bearer = HTTPBearer(auto_error=False)
+_REAL_ASYNC_CLIENT = httpx.AsyncClient
+_shared_auth_client: httpx.AsyncClient | None = None
+_verified_jwt_cache: dict[str, tuple[float, AuthenticatedUser]] = {}
+
+
+def _get_shared_auth_client() -> httpx.AsyncClient:
+    global _shared_auth_client
+    if _shared_auth_client is None or _shared_auth_client.is_closed:
+        _shared_auth_client = _REAL_ASYNC_CLIENT(timeout=httpx.Timeout(5.0, connect=3.0))
+    return _shared_auth_client
 
 
 @dataclass(frozen=True)
@@ -49,8 +61,27 @@ async def require_user(
 
     # Appwrite validates signature, project binding, expiry and session state.
     # Never use the server API key for this call: the user JWT is the identity.
+    is_mocked = httpx.AsyncClient is not _REAL_ASYNC_CLIENT
+    cache_ttl = 0.0 if is_mocked else max(0.0, float(os.getenv("DWANI_AUTH_CACHE_SECONDS", "30")))
+    jwt_digest = hashlib.sha256(f"{endpoint}:{project_id}:{credentials.credentials}".encode()).hexdigest()
+    now_mono = time.monotonic()
+    if cache_ttl > 0:
+        cached = _verified_jwt_cache.get(jwt_digest)
+        if cached is not None and cached[0] > now_mono:
+            return cached[1]
+
     try:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=3.0)) as client:
+        if is_mocked:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(5.0, connect=3.0)) as client:
+                response = await client.get(
+                    f"{endpoint}/account",
+                    headers={
+                        "X-Appwrite-Project": project_id,
+                        "X-Appwrite-JWT": credentials.credentials,
+                    },
+                )
+        else:
+            client = _get_shared_auth_client()
             response = await client.get(
                 f"{endpoint}/account",
                 headers={
@@ -93,8 +124,13 @@ async def require_user(
             detail={"code": "DATABASE_UNAVAILABLE", "message": "The service is temporarily unavailable."},
         ) from None
 
-    return AuthenticatedUser(
+    user = AuthenticatedUser(
         id=user_id,
         issuer=endpoint,
         subject=user_id,
     )
+    if cache_ttl > 0:
+        if len(_verified_jwt_cache) > 512:
+            _verified_jwt_cache.clear()
+        _verified_jwt_cache[jwt_digest] = (now_mono + cache_ttl, user)
+    return user

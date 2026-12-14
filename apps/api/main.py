@@ -14,7 +14,7 @@ import uuid
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timezone
 from pathlib import Path
-from typing import AsyncIterator
+from typing import Any, AsyncIterator
 
 import httpx
 from dotenv import load_dotenv
@@ -199,8 +199,15 @@ def resolve_usage_period(
     return start, end
 
 
+BACKEND_BUILD_ID = "conv-router-v2-4509e0d"
+CONVERSION_ROUTER_VERSION = "2.0.0"
+
+
 class Liveness(BaseModel):
     status: str = "alive"
+    backendBuildId: str = BACKEND_BUILD_ID
+    conversionRouterVersion: str = CONVERSION_ROUTER_VERSION
+    apiPid: int = Field(default_factory=os.getpid)
 
 
 class Readiness(BaseModel):
@@ -233,10 +240,31 @@ class TranscriptionResponse(BaseModel):
     language: str | None
     languageProbability: float | None
     provider: str
+    model: str = "saaras:v4"
     providerRequestId: str | None
     outputMode: str
+    rawTranscript: str | None = None
+    romanizedApplied: bool = False
+    conversionApplied: bool = False
+    conversionRule: str | None = None
+    operationsExecuted: list[str] | None = None
+    targetScript: str | None = None
+    intermediateTranslatedText: str | None = None
+    rawTransliteratedTranscript: str | None = None
+    validationStatus: str | None = None
+    finalOutputSource: str = "sarvam_cloud"
+    translationProvider: str | None = None
+    translationModel: str | None = None
+    transliterationProvider: str | None = None
+    conversion: dict[str, Any] | None = None
+    backendBuildId: str = BACKEND_BUILD_ID
+    conversionRouterVersion: str = CONVERSION_ROUTER_VERSION
+    apiPid: int = Field(default_factory=os.getpid)
+    correlationId: str | None = None
     processingMs: int
+    sarvamApiLatencyMs: int | None = None
     audioDurationMs: int
+    stageTimingsMs: dict[str, int] | None = None
 
 
 @app.middleware("http")
@@ -390,6 +418,10 @@ async def transcribe(
     audio: UploadFile = File(...),
     language: str = Form(...),
     output_mode: str | None = Form(default=None, alias="outputMode"),
+    target_language: str | None = Form(default=None, alias="targetLanguage"),
+    target_script: str | None = Form(default=None, alias="targetScript"),
+    processing_mode: str = Form(default="auto", alias="processingMode"),
+    correlation_id: str | None = Form(default=None, alias="correlationId"),
     user: AuthenticatedUser = Depends(require_user),
 ):
     if os.getenv("CLOUD_ASR_ENABLED", "false").strip().lower() not in {"1", "true", "yes"}:
@@ -420,6 +452,7 @@ async def transcribe(
             },
         )
 
+    consent_started = time.perf_counter()
     try:
         consent = await database.get_cloud_audio_consent(user.id)
     except Exception:
@@ -428,6 +461,7 @@ async def transcribe(
             status_code=503,
             detail={"code": "DATABASE_UNAVAILABLE", "message": "The service is temporarily unavailable."},
         ) from None
+    consent_ms = int((time.perf_counter() - consent_started) * 1000)
 
     if not consent["accepted"]:
         await audio.close()
@@ -449,6 +483,7 @@ async def transcribe(
             detail={"code": "CLOUD_ASR_CONFIGURATION_INVALID", "message": "Cloud transcription is not configured correctly."},
         ) from None
 
+    rate_started = time.perf_counter()
     try:
         request_count = await database.consume_user_rate_limit(user.id)
     except Exception:
@@ -457,6 +492,7 @@ async def transcribe(
             status_code=503,
             detail={"code": "DATABASE_UNAVAILABLE", "message": "The service is temporarily unavailable."},
         ) from None
+    rate_limit_ms = int((time.perf_counter() - rate_started) * 1000)
 
     if request_count > user_rpm:
         await audio.close()
@@ -497,6 +533,25 @@ async def transcribe(
             detail={"code": "INVALID_TRANSCRIPTION_INPUT", "message": str(exc)},
         ) from None
 
+    from language_conversion import (
+        ConversionRouteError,
+        resolve_conversion_route,
+        resolve_language_metadata,
+    )
+
+    if processing_mode.strip().lower() == "translate" and (target_language or "").strip():
+        # Translate mode must always transcribe speech in native/original script first,
+        # never using Saaras "codemix" as a substitute for conversion.
+        resolved_mode = "transcribe"
+    elif processing_mode.strip().lower() not in {"raw", "clean"} and (target_language or "").strip():
+        pre_src_meta = resolve_language_metadata(language)
+        pre_tgt_meta = resolve_language_metadata(target_language)
+        if pre_src_meta is not None and (
+            pre_tgt_meta is None
+            or pre_src_meta.canonical_code != pre_tgt_meta.canonical_code
+        ):
+            resolved_mode = "transcribe"
+
     started = time.perf_counter()
     request_id = uuid.UUID(request.state.request_id)
     provider_id = "sarvam_saaras_v4"
@@ -504,6 +559,7 @@ async def transcribe(
 
     # Reserve a metadata-only usage row before calling the billable provider.
     # If the process stops mid-request, the attempt is still visible in usage.
+    reserve_started = time.perf_counter()
     try:
         await database.record_usage_event(
             request_id, user.id, provider_id, usage_language,
@@ -515,6 +571,7 @@ async def transcribe(
             status_code=503,
             detail={"code": "USAGE_METERING_UNAVAILABLE", "message": "Transcription is temporarily unavailable because usage metering is offline."},
         ) from None
+    usage_reserve_ms = int((time.perf_counter() - reserve_started) * 1000)
 
     try:
         result = await sarvam_provider.transcribe(
@@ -536,12 +593,287 @@ async def transcribe(
             detail={"code": exc.code, "message": exc.message},
         ) from None
 
-    processing_ms = int((time.perf_counter() - started) * 1000)
+    raw_sarvam_transcript = result.transcript
+    final_transcript = result.transcript
+    transliteration_ms = 0
+    translation_ms = 0
+    romanized_applied = False
+    conversion_applied = False
+    conversion_rule: str | None = "RULE_A_IDENTITY"
+    operations_executed: list[str] = ["asr"]
+    resolved_target_script: str | None = None
+    intermediate_translated: str | None = None
+    raw_transliterated_transcript: str | None = None
+    validation_status: str | None = None
+    translation_provider_used: str | None = None
+    translation_model_used: str | None = None
+    transliteration_provider_used: str | None = None
+    conversion_summary: dict[str, Any] | None = None
+
     detected_language = result.language_code or (
         None if language_code == "unknown" else language_code
     )
+    from translation_service import (
+        SarvamMayuraTranslationProvider,
+        TranslateRequest,
+        TranslationProviderError,
+        _INDIC_RUN_RE,
+        _detect_script_source,
+        _transliterate_preserving_english,
+        active_transliteration_provider,
+        detect_romanized_variant,
+        detect_tenglish,
+        validate_translation_output,
+    )
+
+    roman_variants = {
+        "tenglish",
+        "hinglish",
+        "tamlish",
+        "tanglish",
+        "tamilish",
+        "kanglish",
+        "manglish",
+        "malayamish",
+    }
+    has_explicit_conversion = (
+        processing_mode.strip().lower() not in {"raw", "clean"}
+        and bool((target_language or "").strip())
+    )
+    wants_same_lang_roman = (
+        language.strip().lower() in roman_variants
+        or (target_script or "").strip().lower() in {"roman", "latn", "latin"}
+    )
+
+    if has_explicit_conversion or wants_same_lang_roman:
+        effective_src_for_route = detected_language or (
+            language if language.strip().lower() not in {"auto", "unknown"} else "auto"
+        )
+        if (
+            has_explicit_conversion
+            and language.strip().lower() not in roman_variants
+            and effective_src_for_route not in {"auto", "en-IN"}
+            and not _INDIC_RUN_RE.search(raw_sarvam_transcript)
+            and not detect_tenglish(raw_sarvam_transcript)
+            and detect_romanized_variant(raw_sarvam_transcript) is None
+            and _detect_script_source(raw_sarvam_transcript) == "English"
+        ):
+            effective_src_for_route = "en-IN"
+        if (target_language or "").strip():
+            effective_tgt_for_route = (target_language or "").strip()
+        elif language.strip().lower() in roman_variants:
+            effective_tgt_for_route = language.strip()
+        elif effective_src_for_route != "auto":
+            effective_tgt_for_route = effective_src_for_route
+        else:
+            effective_tgt_for_route = language
+        try:
+            route = resolve_conversion_route(
+                effective_src_for_route,
+                effective_tgt_for_route,
+                target_script,
+                processing_mode="translate",
+                include_asr=True,
+                text_length=len(raw_sarvam_transcript),
+            )
+        except ConversionRouteError as exc:
+            raise HTTPException(
+                status_code=exc.status_code,
+                detail={"code": exc.code, "message": exc.message},
+            ) from None
+
+        conversion_rule = route.rule
+        operations_executed = list(route.operations)
+        resolved_target_script = route.target_script
+        translation_provider_used = route.translation_provider
+        translation_model_used = route.translation_model
+        conversion_summary = {
+            "sourceLanguage": route.source_language,
+            "targetLanguage": route.target_language,
+            "targetScript": "roman" if route.target_is_roman else "native",
+            "conversionRule": route.rule,
+            "operationsExecuted": list(route.operations),
+            "translationProvider": route.translation_provider,
+            "translationModel": route.translation_model,
+        }
+
+        if route.rule == "RULE_A_IDENTITY":
+            conversion_applied = has_explicit_conversion
+            validation_status = "passed_identity"
+        elif route.rule == "RULE_B_TRANSLITERATE":
+            src_code = route.transliteration_language or detected_language or "te-IN"
+            src_meta_b = resolve_language_metadata(src_code)
+            roman_label_b = (
+                src_meta_b.roman_label if src_meta_b is not None else effective_tgt_for_route
+            )
+            if _INDIC_RUN_RE.search(raw_sarvam_transcript) and src_code not in {"unknown", "en-IN"}:
+                tx_started = time.perf_counter()
+                transliteration_provider_used = active_transliteration_provider(src_code)
+                try:
+                    final_transcript = await _transliterate_preserving_english(
+                        request.app.state.http_client,
+                        raw_sarvam_transcript,
+                        src_code,
+                    )
+                    raw_transliterated_transcript = final_transcript
+                    romanized_applied = True
+                    conversion_applied = True
+                except TranslationProviderError as exc:
+                    raise HTTPException(
+                        status_code=exc.status_code,
+                        detail={"code": exc.code, "message": exc.message},
+                    ) from None
+                transliteration_ms = int((time.perf_counter() - tx_started) * 1000)
+                ok_b, b_status = validate_translation_output(
+                    raw_sarvam_transcript,
+                    final_transcript,
+                    src_meta_b.display_name if src_meta_b else "auto",
+                    roman_label_b,
+                    is_roman_target=True,
+                    is_identity=False,
+                )
+                validation_status = b_status
+                if not ok_b:
+                    raise HTTPException(
+                        status_code=502,
+                        detail={
+                            "code": "TRANSLATION_OUTPUT_INVALID",
+                            "message": f"Romanized {roman_label_b} output failed validation ({b_status}).",
+                        },
+                    )
+            elif not _INDIC_RUN_RE.search(raw_sarvam_transcript):
+                transliteration_provider_used = active_transliteration_provider(src_code)
+                raw_transliterated_transcript = raw_sarvam_transcript
+                ok_b, b_status = validate_translation_output(
+                    raw_sarvam_transcript,
+                    raw_sarvam_transcript,
+                    src_meta_b.display_name if src_meta_b else "auto",
+                    roman_label_b,
+                    is_roman_target=True,
+                    is_identity=False,
+                )
+                validation_status = b_status
+                if not ok_b:
+                    raise HTTPException(
+                        status_code=502,
+                        detail={
+                            "code": "TRANSLATION_OUTPUT_INVALID",
+                            "message": f"Romanized {roman_label_b} output failed validation ({b_status}).",
+                        },
+                    )
+                romanized_applied = True
+                conversion_applied = True
+        elif route.rule in {"RULE_C_TRANSLATE", "RULE_D_TRANSLATE_AND_TRANSLITERATE"}:
+            src_meta = resolve_language_metadata(effective_src_for_route)
+            src_name_for_val = src_meta.display_name if src_meta else "auto"
+            tgt_name_for_val = route.translation_target_language or route.target_name
+            tr_started = time.perf_counter()
+            try:
+                mayura = SarvamMayuraTranslationProvider()
+                translated_native, used_tx_model = await mayura.translate(
+                    request.app.state.http_client,
+                    TranslateRequest.model_construct(
+                        text=raw_sarvam_transcript,
+                        source_language=src_name_for_val,
+                        target_language=tgt_name_for_val,
+                        target_script="native",
+                        translation_mode=route.translation_mode or "modern-colloquial",
+                    ),
+                )
+                translation_model_used = used_tx_model
+            except TranslationProviderError as exc:
+                raise HTTPException(
+                    status_code=exc.status_code,
+                    detail={"code": exc.code, "message": exc.message},
+                ) from None
+            translation_ms = int((time.perf_counter() - tr_started) * 1000)
+            ok_native, native_status = validate_translation_output(
+                raw_sarvam_transcript,
+                translated_native,
+                src_name_for_val,
+                tgt_name_for_val,
+                is_roman_target=False,
+                is_identity=False,
+            )
+            if not ok_native:
+                raise HTTPException(
+                    status_code=502,
+                    detail={
+                        "code": "TRANSLATION_OUTPUT_INVALID",
+                        "message": f"Intermediate {tgt_name_for_val} translation failed validation ({native_status}).",
+                    },
+                )
+            intermediate_translated = translated_native
+            final_transcript = translated_native
+            conversion_applied = True
+            validation_status = native_status
+
+            if route.rule == "RULE_D_TRANSLATE_AND_TRANSLITERATE" and route.transliteration_language:
+                tx_started = time.perf_counter()
+                transliteration_provider_used = active_transliteration_provider(route.transliteration_language)
+                try:
+                    final_transcript = await _transliterate_preserving_english(
+                        request.app.state.http_client,
+                        translated_native,
+                        route.transliteration_language,
+                    )
+                    raw_transliterated_transcript = final_transcript
+                    romanized_applied = True
+                except TranslationProviderError as exc:
+                    raise HTTPException(
+                        status_code=exc.status_code,
+                        detail={"code": exc.code, "message": exc.message},
+                    ) from None
+                transliteration_ms = int((time.perf_counter() - tx_started) * 1000)
+
+                tgt_meta_for_val = resolve_language_metadata(route.target_language)
+                roman_val_target = (
+                    tgt_meta_for_val.roman_label
+                    if tgt_meta_for_val is not None
+                    else effective_tgt_for_route
+                )
+                ok_roman, roman_status = validate_translation_output(
+                    raw_sarvam_transcript,
+                    final_transcript,
+                    src_name_for_val,
+                    roman_val_target,
+                    is_roman_target=True,
+                    is_identity=False,
+                )
+                validation_status = roman_status
+                if not ok_roman:
+                    raise HTTPException(
+                        status_code=502,
+                        detail={
+                            "code": "TRANSLATION_OUTPUT_INVALID",
+                            "message": f"Romanized {roman_val_target} output failed validation ({roman_status}).",
+                        },
+                    )
+                if src_name_for_val == "Telugu" and route.target_name == "Hindi":
+                    leaked_telugu = (
+                        "repu",
+                        "velthanu",
+                        "vellanu",
+                        "ayyaka",
+                        "chesanu",
+                        "cheyyi",
+                        "office-ki",
+                        "office-ku",
+                    )
+                    lowered_out = final_transcript.lower()
+                    if any(tok in lowered_out for tok in leaked_telugu):
+                        raise HTTPException(
+                            status_code=502,
+                            detail={
+                                "code": "TRANSLATION_OUTPUT_INVALID",
+                                "message": "Romanized Hindi output contained untranslated Telugu fragments.",
+                            },
+                        )
+
+    processing_ms = int((time.perf_counter() - started) * 1000)
     usage_language = detected_language or "unknown"
 
+    finalize_started = time.perf_counter()
     try:
         await database.update_usage_event(
             request_id, usage_language, processing_ms, "succeeded",
@@ -550,18 +882,58 @@ async def transcribe(
         # The pre-call usage row remains counted as a failed attempt. Do not
         # discard a successful transcript because final metadata update failed.
         logger.exception("failed to finalize successful ASR usage event")
+    usage_finalize_ms = int((time.perf_counter() - finalize_started) * 1000)
 
     # Audio bytes are request-scoped memory only; no audio or transcript is logged.
+    logger.info(
+        "transcription conversion route resolved",
+        extra={
+            "correlation_id": correlation_id,
+            "source_language": language,
+            "detected_language": detected_language,
+            "target_language": target_language,
+            "target_script": resolved_target_script,
+            "output_mode": resolved_mode,
+            "conversion_rule": conversion_rule,
+            "operations_executed": operations_executed,
+        },
+    )
     return TranscriptionResponse(
         requestId=request_id,
-        transcript=result.transcript,
+        transcript=final_transcript,
+        rawTranscript=raw_sarvam_transcript,
+        romanizedApplied=romanized_applied,
+        conversionApplied=conversion_applied,
+        conversionRule=conversion_rule,
+        operationsExecuted=operations_executed,
+        targetScript=resolved_target_script,
+        intermediateTranslatedText=intermediate_translated,
+        rawTransliteratedTranscript=raw_transliterated_transcript,
+        validationStatus=validation_status,
+        finalOutputSource="sarvam_cloud",
+        translationProvider=translation_provider_used,
+        translationModel=translation_model_used,
+        transliterationProvider=transliteration_provider_used,
+        conversion=conversion_summary,
+        correlationId=correlation_id,
         language=detected_language,
         languageProbability=result.language_probability,
         provider=provider_id,
+        model="saaras:v4",
         providerRequestId=result.provider_request_id,
         outputMode=resolved_mode,
         processingMs=processing_ms,
+        sarvamApiLatencyMs=result.sarvam_api_latency_ms,
         audioDurationMs=audio_metadata.duration_ms,
+        stageTimingsMs={
+            "consent_ms": consent_ms,
+            "rate_limit_ms": rate_limit_ms,
+            "usage_reserve_ms": usage_reserve_ms,
+            "sarvam_api_latency_ms": result.sarvam_api_latency_ms or 0,
+            "translation_ms": translation_ms,
+            "transliteration_ms": transliteration_ms,
+            "usage_finalize_ms": usage_finalize_ms,
+        },
     )
 
 
@@ -577,7 +949,21 @@ async def run_text_task(
     user: AuthenticatedUser = Depends(require_user),
 ):
     """Run one explicit text task through the configured model route."""
-    if not text_task_router.provider.is_configured(body.task):
+    if text_task_router.is_sarvam_only_mode():
+        if body.task.value != "translate":
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "code": "TEXT_CLEANUP_UNAVAILABLE_IN_SARVAM_ONLY_MODE",
+                    "message": f"Text task '{body.task.value}' is unavailable in Sarvam-only mode (OpenAI/Qwen/Gemini are disabled); original transcript preserved.",
+                },
+            )
+        if not os.getenv("SARVAM_API_KEY", "").strip():
+            raise HTTPException(
+                status_code=503,
+                detail={"code": "TEXT_INFERENCE_NOT_CONFIGURED", "message": "Sarvam translation is not configured yet."},
+            )
+    elif not text_task_router.provider.is_configured(body.task):
         raise HTTPException(
             status_code=503,
             detail={"code": "TEXT_INFERENCE_NOT_CONFIGURED", "message": "Text AI is not configured yet."},
@@ -725,7 +1111,9 @@ async def translate_text(
         translated, provider_name, model_name = await translation_service.translate(
             request.app.state.http_client, body,
         )
+        route_meta = translation_service.consume_last_metadata() or {}
     except TranslationProviderError as exc:
+        translation_service.consume_last_metadata()
         processing_ms = int((time.perf_counter() - started) * 1000)
         try:
             await database.update_usage_event(request_id, language_pair, processing_ms, "failed")
@@ -749,9 +1137,100 @@ async def translate_text(
         provider=provider_name,
         model=model_name,
         route=model_name,
+        route_type=route_meta.get("route_type"),
+        intermediate_language=route_meta.get("intermediate_language"),
+        stage_models=route_meta.get("stage_models"),
+        stage_latencies_ms=route_meta.get("stage_latencies_ms"),
+        validation_status=route_meta.get("validation_status"),
         processing_duration_ms=processing_ms,
         request_id=str(request_id),
     )
+
+
+@app.post("/v1/transliterate", tags=["Translation"])
+async def transliterate_text(
+    request: Request,
+    body: dict[str, str],
+    user: AuthenticatedUser = Depends(require_user),
+):
+    """Transliterate text explicitly through Sarvam AI (/transliterate)."""
+    consent = await database.get_cloud_audio_consent(user.id)
+    if not consent["accepted"]:
+        raise HTTPException(
+            status_code=403,
+            detail={"code": "CLOUD_PROCESSING_CONSENT_REQUIRED", "message": "Explicit cloud-processing consent is required."},
+        )
+    text = (body.get("input") or body.get("text") or "").strip()
+    source_code = (body.get("source_language_code") or "").strip()
+    target_code = (body.get("target_language_code") or "").strip()
+    if not text or not source_code or not target_code:
+        raise HTTPException(status_code=400, detail={"code": "INVALID_TRANSLITERATE_INPUT", "message": "input, source_language_code, and target_language_code are required."})
+    try:
+        res = await sarvam_provider.transliterate(request.app.state.http_client, text, source_code, target_code)
+    except SarvamProviderError as exc:
+        raise HTTPException(status_code=exc.status_code, detail={"code": exc.code, "message": exc.message}) from None
+    return {
+        "transliterated_text": res.get("transliterated_text", ""),
+        "provider": "sarvam_transliterate",
+        "request_id": res.get("request_id") or request.state.request_id,
+    }
+
+
+@app.post("/v1/language-id", tags=["Translation"])
+async def identify_text_language(
+    request: Request,
+    body: dict[str, str],
+    user: AuthenticatedUser = Depends(require_user),
+):
+    """Identify text language and script explicitly through Sarvam AI (/text-lid)."""
+    consent = await database.get_cloud_audio_consent(user.id)
+    if not consent["accepted"]:
+        raise HTTPException(
+            status_code=403,
+            detail={"code": "CLOUD_PROCESSING_CONSENT_REQUIRED", "message": "Explicit cloud-processing consent is required."},
+        )
+    text = (body.get("input") or body.get("text") or "").strip()
+    if not text:
+        raise HTTPException(status_code=400, detail={"code": "INVALID_LID_INPUT", "message": "input text is required."})
+    try:
+        res = await sarvam_provider.identify_language(request.app.state.http_client, text)
+    except SarvamProviderError as exc:
+        raise HTTPException(status_code=exc.status_code, detail={"code": exc.code, "message": exc.message}) from None
+    return {
+        "language_code": res.get("language_code"),
+        "script_code": res.get("script_code"),
+        "provider": "sarvam_text_lid",
+        "request_id": res.get("request_id") or request.state.request_id,
+    }
+
+@app.get("/v1/languages/registry", tags=["Translation"])
+async def get_language_registry():
+    """Return authoritative Dwani language and script capability metadata."""
+    from language_conversion import LANGUAGE_REGISTRY
+
+    return {
+        "backendBuildId": BACKEND_BUILD_ID,
+        "conversionRouterVersion": CONVERSION_ROUTER_VERSION,
+        "languages": [
+            {
+                "code": m.canonical_code,
+                "displayName": m.display_name,
+                "sarvamCode": m.sarvam_code,
+                "nativeScript": m.native_script,
+                "romanScript": m.roman_script,
+                "romanLabel": m.roman_label,
+                "aliases": list(m.aliases),
+                "asrSupported": m.asr_supported,
+                "mayuraSupported": m.mayura_supported,
+                "sarvamTranslateSupported": m.sarvam_translate_supported,
+                "translationSupported": m.translation_supported,
+                "transliterationSupported": m.transliteration_supported,
+                "supportedTargetScripts": sorted(m.supported_target_scripts),
+            }
+            for m in LANGUAGE_REGISTRY.values()
+        ],
+    }
+
 
 @app.get("/", include_in_schema=False)
 async def root():

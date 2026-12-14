@@ -1,0 +1,20 @@
+{
+  "sarvam_key_configured": true,
+  "budget_limit_inr": 2.0,
+  "estimated_spent_inr": 0.0,
+  "operations_executed": 0,
+  "latest_credits_balance_header": null,
+  "asr_status": "SKIPPED_NO_AUDIO_CORPUS",
+  "asr_records": [],
+  "asr_latency_summary": {
+    "avg_ms": 0.0,
+    "median_ms": 0.0,
+    "p95_ms": 0.0
+  },
+  "text_records": [],
+  "text_latency_summary": {
+    "avg_ms": 0.0,
+    "median_ms": 0.0,
+    "p95_ms": 0.0
+  }
+}

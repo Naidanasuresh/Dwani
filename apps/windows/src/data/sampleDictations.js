@@ -66,6 +66,24 @@ export const TRANSLATION_TARGETS = [
   "Malayamish",
 ];
 
+export const ROMAN_SUPPORTED_TARGETS = new Set([
+  "Telugu",
+  "Hindi",
+  "Tamil",
+  "Kannada",
+  "Malayalam",
+  "Tenglish",
+  "Hinglish",
+  "Tanglish",
+  "Kanglish",
+  "Malayamish",
+]);
+
+export const TARGET_SCRIPT_OPTIONS = [
+  { id: "native", label: "Native" },
+  { id: "roman", label: "Roman" },
+];
+
 export const SAMPLE_DICTATIONS = [
   {
     id: "sample-1",

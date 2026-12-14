@@ -2,18 +2,58 @@ export const CODE_MIXED_MODES = new Set([
   "tenglish",
   "hinglish",
   "tamlish",
+  "tanglish",
+  "tamilish",
   "kanglish",
   "manglish",
+  "malayamish",
 ]);
 
 export function isCodeMixedMode(language) {
   return typeof language === "string" && CODE_MIXED_MODES.has(language.trim().toLowerCase());
 }
 
+const CANONICAL_BASE_LANGUAGES = {
+  "te-in": "te",
+  telugu: "te",
+  tenglish: "te",
+  "hi-in": "hi",
+  hindi: "hi",
+  hinglish: "hi",
+  "ta-in": "ta",
+  tamil: "ta",
+  tanglish: "ta",
+  tamilish: "ta",
+  tamlish: "ta",
+  "kn-in": "kn",
+  kannada: "kn",
+  kanglish: "kn",
+  "ml-in": "ml",
+  malayalam: "ml",
+  malayamish: "ml",
+  manglish: "ml",
+  "en-us": "en",
+  "en-gb": "en",
+  "en-in": "en",
+  english: "en",
+};
+
+function canonicalBaseLanguage(value) {
+  if (typeof value !== "string") return null;
+  return CANONICAL_BASE_LANGUAGES[value.trim().toLowerCase()] || null;
+}
+
+export function isSarvamOnlyEvalEnabled() {
+  return Boolean(
+    typeof import.meta !== "undefined" &&
+      import.meta.env &&
+      import.meta.env.VITE_DWANI_SARVAM_ONLY_EVAL === "true"
+  );
+}
+
 /**
- * Routes the five code-mixed modes through the Dwani backend (`/v1/transcriptions`)
- * when authenticated and consented, falling back to local dev ASR only when
- * cloud ASR is unconfigured/disabled or the user has not enabled cloud auth/consent.
+ * Routes the five code-mixed modes (or all modes when sarvamOnlyEval is enabled)
+ * through the Dwani backend (`/v1/transcriptions`, saaras:v4).
  *
  * Never silently switches providers after a Sarvam API error.
  */
@@ -22,14 +62,18 @@ export async function transcribeWithCodeMixedCloud({
   language,
   processingMode,
   translationTarget,
+  targetScript = "native",
   preferredLanguages,
+  outputMode = null,
+  sarvamOnlyEval = isSarvamOnlyEvalEnabled(),
   readWavBytes,
   cleanupWav,
   transcribeCloud,
   reprocess,
   transcribeLocal,
 }) {
-  if (!isCodeMixedMode(language)) {
+  const useSarvam = sarvamOnlyEval || isCodeMixedMode(language);
+  if (!useSarvam) {
     return transcribeLocal(
       filePath,
       language,
@@ -40,15 +84,42 @@ export async function transcribeWithCodeMixedCloud({
   }
 
   let cloudResult = null;
+  const isRomanTargetScript =
+    processingMode === "translate" &&
+    String(targetScript || "").trim().toLowerCase() === "roman";
+  const isRomanizedTarget =
+    processingMode === "translate" &&
+    (isCodeMixedMode(translationTarget) || isRomanTargetScript);
+  const srcBase = canonicalBaseLanguage(language);
+  const tgtBase = canonicalBaseLanguage(translationTarget);
+  const isSameKnownLanguage = Boolean(srcBase && tgtBase && srcBase === tgtBase);
+  const isCrossLanguageTranslation =
+    processingMode === "translate" && Boolean(translationTarget) && !isSameKnownLanguage;
   try {
     const audioBytes = await readWavBytes(filePath);
+    // Translate mode (both same-language Roman like Telugu -> Tenglish and
+    // cross-language like Telugu -> Hinglish) must use native "transcribe" ASR
+    // output so backend conversion (Transliterate or Mayura -> Transliterate)
+    // operates on clean native text, never Saaras "codemix" as a substitute.
+    const resolvedOutputMode =
+      outputMode ||
+      (processingMode === "translate"
+        ? "transcribe"
+        : isCodeMixedMode(language)
+          ? "codemix"
+          : "transcribe");
     cloudResult = await transcribeCloud({
       audioBytes,
       language,
-      outputMode: "translit",
+      outputMode: resolvedOutputMode,
+      ...(processingMode === "translate" && translationTarget
+        ? { targetLanguage: translationTarget }
+        : {}),
+      ...(processingMode ? { processingMode } : {}),
+      ...(targetScript ? { targetScript } : {}),
     });
   } catch (err) {
-    if (err?.code === "CLOUD_ASR_DISABLED") {
+    if (err?.code === "CLOUD_ASR_DISABLED" && !sarvamOnlyEval) {
       return transcribeLocal(
         filePath,
         language,
@@ -61,6 +132,13 @@ export async function transcribeWithCodeMixedCloud({
   }
 
   if (!cloudResult) {
+    if (sarvamOnlyEval) {
+      const evalErr = new Error(
+        "Sarvam AI is currently unavailable. Please try again. (Cloud auth/consent or Sarvam API is unavailable; local fallback is disabled.)"
+      );
+      evalErr.code = "SARVAM_EVAL_UNAVAILABLE";
+      throw evalErr;
+    }
     return transcribeLocal(
       filePath,
       language,
@@ -73,31 +151,80 @@ export async function transcribeWithCodeMixedCloud({
   await cleanupWav(filePath).catch(() => {});
 
   const transcript = cloudResult.transcript || "";
-  const reprocessed = await reprocess({
-    rawText: transcript,
-    language,
-    processingMode,
-    translationTarget,
-  });
+  const cloudConversionFinalized = Boolean(
+    cloudResult.conversionApplied || (cloudResult.romanizedApplied && isRomanizedTarget)
+  );
+  // In Sarvam-only / finalized cloud conversion mode, Rust reprocess must NEVER
+  // overwrite the validated cloud output with local phonetic post-processing.
+  const reprocessed =
+    cloudConversionFinalized || sarvamOnlyEval
+      ? null
+      : await reprocess({
+          rawText: transcript,
+          language,
+          processingMode,
+          translationTarget,
+        });
+
+  const authoritativeText =
+    cloudConversionFinalized || sarvamOnlyEval
+      ? transcript
+      : reprocessed?.processedText ?? transcript;
+  const finalOutputSource = "sarvam_cloud";
+
+  const backendProcessingMs = cloudResult.backendProcessingMs ?? cloudResult.processingMs ?? null;
+  const sarvamApiLatencyMs = cloudResult.sarvamApiLatencyMs ?? null;
 
   return {
-    text: reprocessed?.processedText ?? transcript,
-    rawText: reprocessed?.rawText ?? transcript,
+    text: authoritativeText,
+    rawText: cloudResult.rawTranscript ?? reprocessed?.rawText ?? transcript,
+    rawSarvamTranscript: cloudResult.rawTranscript ?? transcript,
+    finalOutputSource,
+    rustReprocessApplied: Boolean(reprocessed),
+    stageTimingsMs: cloudResult.stageTimingsMs ?? null,
     transliteratedTranscript: null,
     selectedLanguage: language,
     whisperLanguage: cloudResult.language || language,
     detectedLanguage: cloudResult.language || language,
-    codeMixProfile: language,
+    codeMixProfile: isCodeMixedMode(language) ? language : null,
     provider: cloudResult.provider || "sarvam_saaras_v4",
-    processingMs: cloudResult.processingMs ?? 0,
+    asrModel: cloudResult.model || "saaras:v4",
+    isCloudProvider: true,
+    processingMs: sarvamApiLatencyMs ?? backendProcessingMs ?? 0,
+    sarvamApiLatencyMs,
+    backendProcessingMs,
+    audioUploadMs: cloudResult.audioUploadMs ?? null,
+    audioDurationMs: cloudResult.audioDurationMs ?? null,
+    clientRoundTripMs: cloudResult.clientRoundTripMs ?? null,
     vadMs: 0,
     postprocessMs: 0,
-    endToEndMs: cloudResult.processingMs ?? 0,
+    endToEndMs: cloudResult.clientRoundTripMs ?? backendProcessingMs ?? 0,
     processingMode,
     cleanupStatus: reprocessed?.cleanupStatus ?? "skipped",
     cleanupProvider: reprocessed?.cleanupProvider ?? "none",
     cleanupNotice: reprocessed?.cleanupNotice ?? null,
-    translationStatus: reprocessed?.translationStatus ?? "not_requested",
+    romanizedByAsr: Boolean(
+      (cloudResult.romanizedApplied || cloudResult.conversionApplied) && isRomanizedTarget
+    ),
+    conversionApplied: Boolean(cloudResult.conversionApplied),
+    conversionRule: cloudResult.conversionRule ?? null,
+    operationsExecuted: cloudResult.operationsExecuted ?? null,
+    intermediateTranslatedText: cloudResult.intermediateTranslatedText ?? null,
+    rawTransliteratedTranscript: cloudResult.rawTransliteratedTranscript ?? null,
+    validationStatus: cloudResult.validationStatus ?? null,
+    targetScript: cloudResult.targetScript ?? targetScript ?? null,
+    translationProvider: cloudResult.translationProvider ?? null,
+    translationModel: cloudResult.translationModel ?? null,
+    transliterationProvider: cloudResult.transliterationProvider ?? null,
+    conversion: cloudResult.conversion ?? null,
+    backendBuildId: cloudResult.backendBuildId ?? null,
+    conversionRouterVersion: cloudResult.conversionRouterVersion ?? null,
+    apiPid: cloudResult.apiPid ?? null,
+    outputMode: cloudResult.outputMode ?? null,
+    translationStatus:
+      cloudResult.conversionApplied || (cloudResult.romanizedApplied && isRomanizedTarget)
+        ? "translated"
+        : reprocessed?.translationStatus ?? "not_requested",
     translationError: reprocessed?.translationError ?? null,
     translationSession: reprocessed?.translationSession ?? null,
     intent: reprocessed?.intent ?? { type: "none" },

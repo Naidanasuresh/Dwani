@@ -47,9 +47,25 @@ pub fn sarvam_language_code_for_mode(mode_code: &str) -> Option<&'static str> {
     match mode_code.trim().to_ascii_lowercase().as_str() {
         "tenglish" => Some("te-IN"),
         "hinglish" => Some("hi-IN"),
-        "tamlish" => Some("ta-IN"),
+        "tamlish" | "tanglish" | "tamilish" => Some("ta-IN"),
         "kanglish" => Some("kn-IN"),
-        "manglish" => Some("ml-IN"),
+        "manglish" | "malayamish" => Some("ml-IN"),
+        _ => None,
+    }
+}
+
+pub fn sarvam_eval_language_code_for_mode(mode_code: &str) -> Option<&'static str> {
+    if let Some(code) = sarvam_language_code_for_mode(mode_code) {
+        return Some(code);
+    }
+    match mode_code.trim().to_ascii_lowercase().as_str() {
+        "en" | "en-us" | "en-gb" | "en-in" => Some("en-IN"),
+        "te" | "te-in" => Some("te-IN"),
+        "hi" | "hi-in" => Some("hi-IN"),
+        "kn" | "kn-in" => Some("kn-IN"),
+        "ta" | "ta-in" => Some("ta-IN"),
+        "ml" | "ml-in" => Some("ml-IN"),
+        "auto" | "unknown" => Some("unknown"),
         _ => None,
     }
 }
@@ -287,8 +303,13 @@ impl AsrProvider for SarvamProvider {
     }
 
     fn transcribe(&self, _app: &AppHandle, request: &AsrRequest<'_>) -> Result<AsrOutput, SttError> {
-        let language_code = sarvam_language_code_for_mode(request.language.mode_code)
-            .ok_or_else(|| {
+        let eval_mode = std::env::var("DWANI_SARVAM_ONLY_EVAL").as_deref() == Ok("1");
+        let language_code = if eval_mode {
+            sarvam_eval_language_code_for_mode(request.language.mode_code)
+        } else {
+            sarvam_language_code_for_mode(request.language.mode_code)
+        }
+        .ok_or_else(|| {
                 SttError::new(
                     SttErrorCode::UnsupportedLanguage,
                     format!(
@@ -433,5 +454,19 @@ mod tests {
         assert!(!err.message.contains("dummy_key"));
         assert!(tmp.exists());
         let _ = std::fs::remove_file(&tmp);
+    }
+
+    #[test]
+    fn sarvam_eval_mode_maps_all_canonical_and_codemixed_languages() {
+        assert_eq!(sarvam_language_code_for_mode("en-US"), None);
+        assert_eq!(sarvam_eval_language_code_for_mode("en-US"), Some("en-IN"));
+        assert_eq!(sarvam_eval_language_code_for_mode("te-IN"), Some("te-IN"));
+        assert_eq!(sarvam_eval_language_code_for_mode("hi-IN"), Some("hi-IN"));
+        assert_eq!(sarvam_eval_language_code_for_mode("kn-IN"), Some("kn-IN"));
+        assert_eq!(sarvam_eval_language_code_for_mode("ta-IN"), Some("ta-IN"));
+        assert_eq!(sarvam_eval_language_code_for_mode("ml-IN"), Some("ml-IN"));
+        assert_eq!(sarvam_eval_language_code_for_mode("tanglish"), Some("ta-IN"));
+        assert_eq!(sarvam_eval_language_code_for_mode("malayamish"), Some("ml-IN"));
+        assert_eq!(sarvam_eval_language_code_for_mode("auto"), Some("unknown"));
     }
 }
