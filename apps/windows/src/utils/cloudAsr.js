@@ -101,13 +101,13 @@ export async function transcribeWithCodeMixedCloud({
     // cross-language like Telugu -> Hinglish) must use native "transcribe" ASR
     // output so backend conversion (Transliterate or Mayura -> Transliterate)
     // operates on clean native text, never Saaras "codemix" as a substitute.
+    // Translation must start from a native-script ASR transcript. Never let
+    // a stale UI outputMode (for example "translit" or "codemix") override it.
+    // This keeps Saaras transcription and Mayura translation as separate stages.
     const resolvedOutputMode =
-      outputMode ||
-      (processingMode === "translate"
+      processingMode === "translate"
         ? "transcribe"
-        : isCodeMixedMode(language)
-          ? "codemix"
-          : "transcribe");
+        : outputMode || (isCodeMixedMode(language) ? "codemix" : "transcribe");
     cloudResult = await transcribeCloud({
       audioBytes,
       language,
@@ -146,6 +146,22 @@ export async function transcribeWithCodeMixedCloud({
       translationTarget,
       preferredLanguages,
     );
+  }
+
+  // A Translate request is not successful unless the backend confirms that
+  // the requested conversion route completed. Do not present raw ASR text as
+  // a successful translation when the backend silently skipped conversion.
+  if (
+    processingMode === "translate" &&
+    translationTarget &&
+    cloudResult.conversionCompleted !== true
+  ) {
+    const conversionErr = new Error(
+      "Translation did not complete. The speech transcript was not converted to the selected target language. Please retry."
+    );
+    conversionErr.code = "CLOUD_CONVERSION_INCOMPLETE";
+    conversionErr.status = 502;
+    throw conversionErr;
   }
 
   await cleanupWav(filePath).catch(() => {});
