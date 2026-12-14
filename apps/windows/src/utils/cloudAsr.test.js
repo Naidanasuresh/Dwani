@@ -648,11 +648,11 @@ test("Tamil codemix output is authoritative and Rust cannot convert it into Hind
   const expected = "Manager enakku romba tension-aa irukkaru.";
   const result = await transcribeWithCodeMixedCloud({
     filePath: "C:\\\\recordings\\\\tamil-codemix.wav",
-    language: "ta-IN",
+    language: "tanglish",
     processingMode: "auto",
     translationTarget: null,
     outputMode: "codemix",
-    sarvamOnlyEval: true,
+    sarvamOnlyEval: false,
     readWavBytes: async () => new Uint8Array([1, 2, 3]),
     cleanupWav: async () => {},
     transcribeCloud: async () => ({
