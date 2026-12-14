@@ -84,6 +84,7 @@ class IndicTrans2ProviderUnitTests(unittest.TestCase):
                 "/opt/models/it2-en-indic",
             )
 
+    @patch.dict(sys.modules, {"transformers": MagicMock()})
     def test_lru_cache_eviction_limits_resident_models(self) -> None:
         provider = IndicTrans2TranslationProvider(max_resident_models=1)
         fake_tok = MagicMock()
@@ -139,6 +140,7 @@ class IndicTrans2ProviderUnitTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "TRANSLATION_INPUT_TOO_LONG")
         self.assertEqual(ctx.exception.status_code, 400)
 
+    @patch.dict(sys.modules, {"transformers": MagicMock()})
     def test_resilience_missing_corrupt_and_oom_errors(self) -> None:
         provider = IndicTrans2TranslationProvider(max_resident_models=1)
 
@@ -165,6 +167,7 @@ class IndicTrans2ProviderUnitTests(unittest.TestCase):
                     self.assertEqual(ctx.exception.code, "TRANSLATION_PROVIDER_UNAVAILABLE")
                     self.assertEqual(ctx.exception.status_code, 503)
 
+    @patch.dict(sys.modules, {"transformers": MagicMock()})
     def test_concurrent_eviction_waits_for_in_use_model(self) -> None:
         import threading
 
