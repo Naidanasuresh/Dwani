@@ -1088,6 +1088,12 @@ class OpenSourceOpusTranslationProvider:
     async def translate_with_metadata(
         self, client: httpx.AsyncClient, request: TranslateRequest
     ) -> tuple[str, str, dict[str, Any]]:
+        if len(request.text) > self.max_input_chars:
+            raise TranslationProviderError(
+                "TRANSLATION_INPUT_TOO_LONG",
+                f"OPUS-MT supports up to {self.max_input_chars} characters per request.",
+                400,
+            )
         # Identity and deterministic romanized normalization/transliteration routes
         # do not need torch/transformers; only actual NMT hops require the model stack.
         requires_model = _prepare_translation_plan(request)[-1] is None
@@ -1111,6 +1117,12 @@ class OpenSourceOpusTranslationProvider:
     async def translate(
         self, client: httpx.AsyncClient, request: TranslateRequest
     ) -> tuple[str, str]:
+        if len(request.text) > self.max_input_chars:
+            raise TranslationProviderError(
+                "TRANSLATION_INPUT_TOO_LONG",
+                f"OPUS-MT supports up to {self.max_input_chars} characters per request.",
+                400,
+            )
         # Keep no-model identity/normalization routes usable in minimal deployments.
         requires_model = _prepare_translation_plan(request)[-1] is None
         if requires_model and not self.is_configured():
@@ -1387,6 +1399,12 @@ class IndicTrans2TranslationProvider:
     async def translate_with_metadata(
         self, client: httpx.AsyncClient, request: TranslateRequest
     ) -> tuple[str, str, dict[str, Any]]:
+        if len(request.text) > self.max_input_chars:
+            raise TranslationProviderError(
+                "TRANSLATION_INPUT_TOO_LONG",
+                f"IndicTrans2 supports up to {self.max_input_chars} characters per request.",
+                400,
+            )
         # Short-circuit identity/transliteration routes are deterministic and do not
         # require the optional IndicTrans2 model dependencies.
         requires_model = _prepare_translation_plan(request)[-1] is None
@@ -1410,6 +1428,12 @@ class IndicTrans2TranslationProvider:
     async def translate(
         self, client: httpx.AsyncClient, request: TranslateRequest
     ) -> tuple[str, str]:
+        if len(request.text) > self.max_input_chars:
+            raise TranslationProviderError(
+                "TRANSLATION_INPUT_TOO_LONG",
+                f"IndicTrans2 supports up to {self.max_input_chars} characters per request.",
+                400,
+            )
         requires_model = _prepare_translation_plan(request)[-1] is None
         if requires_model and not self.is_configured():
             raise TranslationProviderError(
