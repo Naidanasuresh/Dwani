@@ -207,6 +207,7 @@ export async function transcribeWithCodeMixedCloud({
       (cloudResult.romanizedApplied || cloudResult.conversionApplied) && isRomanizedTarget
     ),
     conversionApplied: Boolean(cloudResult.conversionApplied),
+    conversionCompleted: Boolean(cloudResult.conversionCompleted),
     conversionRule: cloudResult.conversionRule ?? null,
     operationsExecuted: cloudResult.operationsExecuted ?? null,
     intermediateTranslatedText: cloudResult.intermediateTranslatedText ?? null,
@@ -222,7 +223,7 @@ export async function transcribeWithCodeMixedCloud({
     apiPid: cloudResult.apiPid ?? null,
     outputMode: cloudResult.outputMode ?? null,
     translationStatus:
-      cloudResult.conversionApplied || (cloudResult.romanizedApplied && isRomanizedTarget)
+      cloudResult.conversionCompleted || cloudResult.conversionApplied || (cloudResult.romanizedApplied && isRomanizedTarget)
         ? "translated"
         : reprocessed?.translationStatus ?? "not_requested",
     translationError: reprocessed?.translationError ?? null,
